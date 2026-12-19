@@ -1,0 +1,73 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{{ patient.display_name }} · {{ visit.number }}{% endblock %}
+{% block content %}
+<div class="card mb-6">
+  <div class="card-body flex flex-wrap items-start gap-4">
+    <span class="h-11 w-11 rounded-full bg-primary-soft text-primary grid place-items-center text-lg font-semibold shrink-0">{{ patient.display_name|slice:":1" }}</span>
+    <div class="flex-1 min-w-[260px]">
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="{% url 'patients:patient_detail' patient.pk %}" class="page-title hover:text-primary">{{ patient.display_name }}</a>
+        {% if visit.is_locked %}{% status_badge "signed" visit.get_status_display %}{% else %}{% status_badge "in_progress" visit.get_status_display %}{% endif %}
+      </div>
+      <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+        <span class="num text-ink font-medium">{{ patient.mrn }}</span><span>{{ patient.get_gender_display }} · <span class="num">{{ patient.age }}</span> {% translate "yrs" %}</span>
+        {% if patient.blood_type %}<span class="num">{{ patient.blood_type }}</span>{% endif %}
+        <span>{{ visit.clinic }} · {{ visit.doctor }}</span><span class="num">{{ visit.number }} · {{ visit.started_at|date:"Y-m-d H:i" }}</span>
+      </div>
+      <div class="mt-2 flex flex-wrap gap-1.5">
+        {% for a in allergies %}<span class="badge badge-danger">{% icon "triangle-alert" 12 %}{{ a.allergen }}</span>{% empty %}<span class="badge badge-neutral">{% translate "No known allergies" %}</span>{% endfor %}
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {% if perms.emr.print_visit %}<a href="{% url 'emr:visit_pdf' visit.pk %}" target="_blank" class="btn-secondary">{% icon "printer" 16 %}{% translate "Print" %}</a>{% endif %}
+      {% if is_doctor and not visit.is_locked %}
+        <form method="post" action="{% url 'emr:sign' visit.pk %}" data-confirm="{% translate 'Sign and lock this visit? Later changes will be recorded as addenda.' %}">{% csrf_token %}
+          <button class="btn-primary">{% icon "lock" 16 %}{% translate "Sign visit" %}</button></form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+  <div class="space-y-6 min-w-0">
+    <div id="vitals-panel">{% include "emr/_vitals.html" %}</div>
+    <div id="notes-panel">{% include "emr/_notes.html" %}</div>
+    <div id="dx-panel">{% include "emr/_diagnoses.html" %}</div>
+    <div id="rx-panel">{% include "emr/_prescriptions.html" %}</div>
+    {% if orders_url %}<div id="orders-panel" hx-get="{{ orders_url }}" hx-trigger="load"><div class="card p-4"><div class="skeleton h-5 w-1/3"></div></div></div>{% endif %}
+
+    {% if is_doctor and not visit.is_locked %}
+    <details class="card group">
+      <summary class="card-header cursor-pointer list-none"><h2 class="card-title">{% translate "Refer to another clinic" %}</h2>{% icon "chevron-down" 16 "text-muted group-open:rotate-180 transition-transform" %}</summary>
+      <form method="post" action="{% url 'emr:refer' visit.pk %}" class="card-body grid gap-4 sm:grid-cols-3">{% csrf_token %}
+        {% field referral_form.to_clinic %}{% field referral_form.to_doctor %}{% field referral_form.urgency %}{% field referral_form.reason span="sm:col-span-3" %}
+        <div class="sm:col-span-3 flex justify-end"><button class="btn-secondary">{% icon "send" 16 %}{% translate "Create referral" %}</button></div>
+      </form>
+    </details>
+    {% endif %}
+    {% if referrals %}<div class="card"><div class="card-header"><h2 class="card-title">{% translate "Referrals" %}</h2></div><ul class="divide-y divide-line">
+      {% for r in referrals %}<li class="px-4 py-2.5 text-sm flex justify-between gap-3"><span>{{ r.to_clinic }}{% if r.to_doctor %} · {{ r.to_doctor }}{% endif %} — {{ r.reason }}</span>{% status_badge r.status r.get_status_display %}</li>{% endfor %}</ul></div>{% endif %}
+
+    {% if visit.is_locked %}
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">{% translate "Addenda" %}</h2><span class="text-xs text-muted">{% blocktranslate with d=visit.signed_at|date:"Y-m-d H:i" %}Signed {{ d }}{% endblocktranslate %}</span></div>
+      <ul class="divide-y divide-line">{% for a in addenda %}<li class="px-4 py-3"><p class="text-sm">{{ a.text|linebreaksbr }}</p><p class="text-xs text-muted mt-1">{{ a.author }} · <span class="num">{{ a.created_at|date:"Y-m-d H:i" }}</span></p></li>{% empty %}<li class="px-4 py-3 text-sm text-muted">{% translate "No addenda." %}</li>{% endfor %}</ul>
+      {% if is_doctor or perms.emr.approve_visit %}
+      <form method="post" action="{% url 'emr:addendum' visit.pk %}" class="px-4 py-3 border-t border-line flex gap-2 items-end">{% csrf_token %}
+        <div class="flex-1"><label class="label" for="addendum">{% translate "New addendum" %}</label><textarea id="addendum" name="text" rows="2" class="textarea" required></textarea></div>
+        <button class="btn-secondary">{% translate "Add" %}</button></form>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <aside class="space-y-6">
+    {% if patient.chronic_conditions %}<div class="card"><div class="card-header"><h2 class="card-title">{% translate "Chronic conditions" %}</h2></div><div class="card-body text-sm">{{ patient.chronic_conditions|linebreaksbr }}</div></div>{% endif %}
+    <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Previous visits" %}</h2><a class="text-sm link" href="{% url 'patients:patient_detail' patient.pk %}?tab=timeline">{% translate "Timeline" %}</a></div>
+      <ul class="divide-y divide-line">{% for v in history %}
+        <li><a href="{% url 'emr:visit_workspace' v.pk %}" class="block px-4 py-2.5 hover:bg-page"><span class="flex justify-between text-sm"><span>{{ v.chief_complaint|default:v.clinic|truncatechars:40 }}</span><span class="num text-muted">{{ v.started_at|date:"Y-m-d" }}</span></span>
+          <span class="block text-xs text-muted">{% for d in v.diagnoses.all %}<span class="num">{{ d.code.code }}</span>{% if not forloop.last %}، {% endif %}{% empty %}{{ v.doctor }}{% endfor %}</span></a></li>
+      {% empty %}<li class="px-4 py-3 text-sm text-muted">{% translate "First visit." %}</li>{% endfor %}</ul></div>
+    <div id="results-panel">{% if orders_url %}<div hx-get="{% url 'laboratory:patient_recent' patient.pk %}" hx-trigger="load"></div>{% endif %}</div>
+  </aside>
+</div>
+{% endblock %}

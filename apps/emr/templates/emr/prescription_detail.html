@@ -1,0 +1,14 @@
+{% extends "core/crud/detail.html" %}{% load i18n %}
+{% block detail_body %}
+<div class="card mb-6"><div class="card-body"><dl class="dl">
+  <div><dt>{% translate "Patient" %}</dt><dd><a class="link" href="{% url 'patients:patient_detail' object.patient_id %}">{{ object.patient.display_name }}</a></dd></div>
+  <div><dt>{% translate "Doctor" %}</dt><dd>{{ object.doctor }}</dd></div>
+  <div><dt>{% translate "Visit" %}</dt><dd><a class="link num" href="{% url 'emr:visit_workspace' object.visit_id %}">{{ object.visit.number }}</a></dd></div>
+  <div><dt>{% translate "Date" %}</dt><dd class="num">{{ object.created_at|date:"Y-m-d H:i" }}</dd></div>
+  {% if object.notes %}<div class="sm:col-span-2"><dt>{% translate "Notes" %}</dt><dd>{{ object.notes }}</dd></div>{% endif %}
+</dl></div></div>
+<div class="card"><table class="table"><thead><tr><th>{% translate "Drug" %}</th><th>{% translate "Dose" %}</th><th>{% translate "Frequency" %}</th><th>{% translate "Days" %}</th><th class="num">{% translate "Quantity" %}</th><th class="num">{% translate "Dispensed" %}</th></tr></thead>
+<tbody>{% for i in object.items.all %}<tr><td class="font-medium">{{ i.item }}</td><td>{{ i.dose }}</td><td>{{ i.get_frequency_display }}</td><td class="num">{{ i.duration_days }}</td><td class="num">{{ i.quantity|floatformat:"-2" }}</td><td class="num">{{ i.dispensed_quantity|floatformat:"-2" }}</td></tr>{% endfor %}</tbody></table></div>
+<div class="mt-4 flex gap-2">{% if perms.emr.print_prescription %}<a class="btn-secondary" target="_blank" href="{% url 'emr:prescription_pdf' object.pk %}">{% icon "printer" 16 %}{% translate "Print" %}</a>{% endif %}
+{% if perms.pharmacy.add_dispense and object.status != "dispensed" and object.status != "cancelled" %}{% url 'pharmacy:dispense_rx' object.pk as durl %}{% if durl %}<a class="btn-primary" href="{{ durl }}">{% icon "pill" 16 %}{% translate "Dispense" %}</a>{% endif %}{% endif %}</div>
+{% endblock %}

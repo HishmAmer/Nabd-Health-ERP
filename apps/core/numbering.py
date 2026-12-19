@@ -19,6 +19,7 @@ DEFAULT_PREFIXES = {
     "purchase_order": "PO",
     "grn": "GRN",
     "supplier_invoice": "SINV",
+    "supplier_payment": "SPAY",
     "transfer": "TRF",
     "stock_count": "CNT",
     "journal": "JV",

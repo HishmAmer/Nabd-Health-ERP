@@ -78,4 +78,56 @@
     socket.onclose = () => setTimeout(connectNotifications, 10000);
   }
   document.addEventListener("DOMContentLoaded", connectNotifications);
+
+  // ECharts, themed from the CSS tokens. Elements: <div data-chart="id-of-json-script">.
+  const ECHARTS_SRC = document.currentScript ? document.currentScript.src.replace(/js\/app\.js.*$/, "vendor/echarts.min.js") : "/static/vendor/echarts.min.js";
+  let echartsLoading = null;
+  function loadECharts() {
+    if (window.echarts) return Promise.resolve(window.echarts);
+    if (!echartsLoading) echartsLoading = new Promise((res) => {
+      const s = document.createElement("script"); s.src = ECHARTS_SRC; s.onload = () => res(window.echarts); document.head.appendChild(s);
+    });
+    return echartsLoading;
+  }
+  function token(name, alpha) {
+    const v = getComputedStyle(document.documentElement).getPropertyValue("--c-" + name).trim().split(/\s+/).join(",");
+    return alpha == null ? `rgb(${v})` : `rgba(${v},${alpha})`;
+  }
+  const SERIES_TOKENS = ["primary", "info", "warning", "success", "danger", "muted"];
+  function themed(option) {
+    const rtl = document.documentElement.dir === "rtl";
+    const axis = (a) => Object.assign({ axisLine: { lineStyle: { color: token("border") } }, axisLabel: { color: token("muted"), fontSize: 12 },
+      splitLine: { lineStyle: { color: token("border", 0.7) } }, axisTick: { show: false } }, a || {});
+    const base = {
+      color: SERIES_TOKENS.map((t) => token(t)),
+      textStyle: { fontFamily: "IBM Plex Sans Arabic, IBM Plex Sans, sans-serif", color: token("ink") },
+      grid: { left: 8, right: 8, top: 36, bottom: 8, containLabel: true },
+      legend: { top: 0, [rtl ? "right" : "left"]: 0, textStyle: { color: token("muted") }, icon: "roundRect", itemWidth: 10, itemHeight: 4 },
+      tooltip: { trigger: "axis", backgroundColor: token("surface"), borderColor: token("border"), textStyle: { color: token("ink"), fontSize: 13 } },
+    };
+    const out = Object.assign({}, base, option);
+    if (option.xAxis) out.xAxis = Array.isArray(option.xAxis) ? option.xAxis.map(axis) : axis(Object.assign({ inverse: rtl && option.xAxis.type !== "value" }, option.xAxis));
+    if (option.yAxis) out.yAxis = Array.isArray(option.yAxis) ? option.yAxis.map(axis) : axis(Object.assign({ position: rtl ? "right" : "left" }, option.yAxis));
+    return out;
+  }
+  function initCharts(root) {
+    (root || document).querySelectorAll("[data-chart]:not([data-chart-ready])").forEach((el) => {
+      el.dataset.chartReady = "1";
+      el.dir = "ltr"; // ECharts measures text LTR; an inherited rtl dir makes legend labels overlap their icons.
+      const src = document.getElementById(el.dataset.chart);
+      if (!src) return;
+      const option = JSON.parse(src.textContent);
+      loadECharts().then((ec) => {
+        const chart = ec.init(el, null, { renderer: "svg" });
+        chart.setOption(themed(option));
+        new ResizeObserver(() => chart.resize()).observe(el);
+        document.addEventListener("nabd:theme", () => chart.setOption(themed(option), true));
+      });
+    });
+  }
+  window.nabd = window.nabd || {};
+  window.nabd.initCharts = initCharts;
+  window.nabd.themedChart = themed;
+  document.addEventListener("DOMContentLoaded", () => initCharts());
+  document.addEventListener("htmx:load", (e) => initCharts(e.target));
 })();

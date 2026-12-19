@@ -103,3 +103,24 @@ def test_global_search_finds_screens(admin_client):
 
 def test_settings_requires_permission(client_for):
     assert client_for("reception").get(reverse("core:settings")).status_code == 403
+
+
+def test_every_icon_in_templates_and_navigation_is_vendored():
+    import json
+    import re
+    from pathlib import Path
+
+    from django.conf import settings
+
+    from apps.core.navigation import NAVIGATION
+
+    icons = json.loads((Path(settings.BASE_DIR) / "apps/core/icons.json").read_text())
+    used = set()
+    for path in Path(settings.BASE_DIR).glob("**/templates/**/*.html"):
+        if ".venv" in path.parts or "node_modules" in path.parts:
+            continue
+        used |= set(re.findall(r'{%\s*icon\s+"([a-z0-9-]+)"', path.read_text(encoding="utf-8")))
+    for section in NAVIGATION:
+        for entry in section[1]:
+            used.add(entry[1])
+    assert sorted(used - set(icons)) == []

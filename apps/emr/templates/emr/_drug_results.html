@@ -1,0 +1,8 @@
+{% load i18n %}
+{% for d in items %}
+  <button type="button" class="menu-item h-auto py-2 justify-between"
+          @click="$dispatch('drug-picked', { id: {{ d.pk }}, label: '{{ d|escapejs }}', generic: '{{ d.generic_name|escapejs }}', stock: {{ d.stock|default:0|floatformat:0 }} })">
+    <span class="text-start"><span class="block text-sm">{{ d }}</span><span class="block text-xs text-muted">{{ d.generic_name }}{% if d.is_controlled %} · {% translate "controlled" %}{% endif %}</span></span>
+    <span class="text-xs num {% if d.stock %}text-success{% else %}text-danger{% endif %}">{% if d.stock %}{{ d.stock|floatformat:0 }}{% else %}{% translate "out of stock" %}{% endif %}</span>
+  </button>
+{% empty %}<p class="px-3 py-2 text-sm text-muted">{% translate "No matching drug." %}</p>{% endfor %}

@@ -1,0 +1,22 @@
+{% load i18n %}
+{% if vitals.dates|length > 1 %}
+<div class="grid gap-4 lg:grid-cols-2 mb-4">
+  <div class="card"><div class="card-header"><h3 class="card-title">{% translate "Blood pressure and pulse" %}</h3></div>
+    <div class="h-64 p-3" data-chart="vitals-bp"></div></div>
+  <div class="card"><div class="card-header"><h3 class="card-title">{% translate "Weight and BMI" %}</h3></div>
+    <div class="h-64 p-3" data-chart="vitals-wt"></div></div>
+</div>
+{% translate "Systolic" as l1 %}{% translate "Diastolic" as l2 %}{% translate "Pulse" as l3 %}{% translate "Weight" as l4 %}
+<script id="vitals-bp" type="application/json">{"xAxis":{"type":"category","data":{{ vitals.dates|jsonify }}},"yAxis":{"type":"value","scale":true},
+"series":[{"name":"{{ l1|escapejs }}","type":"line","data":{{ vitals.bp_systolic|jsonify }},"connectNulls":true,"symbolSize":5},
+{"name":"{{ l2|escapejs }}","type":"line","data":{{ vitals.bp_diastolic|jsonify }},"connectNulls":true,"symbolSize":5},
+{"name":"{{ l3|escapejs }}","type":"line","data":{{ vitals.pulse|jsonify }},"connectNulls":true,"symbolSize":5}]}</script>
+<script id="vitals-wt" type="application/json">{"xAxis":{"type":"category","data":{{ vitals.dates|jsonify }}},"yAxis":[{"type":"value","scale":true},{"type":"value","scale":true,"splitLine":{"show":false}}],
+"series":[{"name":"{{ l4|escapejs }}","type":"line","data":{{ vitals.weight|jsonify }},"connectNulls":true,"symbolSize":5},
+{"name":"BMI","type":"line","yAxisIndex":1,"data":{{ vitals.bmi|jsonify }},"connectNulls":true,"symbolSize":5}]}</script>
+{% endif %}
+<div class="card">{% if items %}<div class="overflow-x-auto"><table class="table">
+<thead><tr><th>{% translate "Visit" %}</th><th>{% translate "Date" %}</th><th>{% translate "Doctor" %}</th><th>{% translate "Clinic" %}</th><th>{% translate "Diagnosis" %}</th><th>{% translate "Status" %}</th></tr></thead>
+<tbody>{% for v in items %}<tr><td><a class="link num" href="{% url 'emr:visit_workspace' v.pk %}">{{ v.number }}</a></td><td class="num">{{ v.started_at|date:"Y-m-d" }}</td><td>{{ v.doctor }}</td><td>{{ v.clinic }}</td>
+<td class="max-w-xs truncate">{% for d in v.diagnoses.all %}<span class="num" title="{{ d.code.title }}">{{ d.code.code }}</span>{% if not forloop.last %}، {% endif %}{% empty %}—{% endfor %}</td><td>{% status_badge v.status v.get_status_display %}</td></tr>{% endfor %}</tbody>
+</table></div>{% else %}{% translate "No visits yet" as t %}{% include "core/partials/empty.html" with title=t icon="clipboard-plus" %}{% endif %}</div>

@@ -1,0 +1,20 @@
+{% load i18n %}
+<div class="card">
+  <div class="card-header"><h2 class="card-title">{% translate "Diagnosis (ICD-10)" %}</h2></div>
+  <div class="card-body space-y-3">
+    {% if diagnoses %}<ul class="space-y-2">{% for d in diagnoses %}
+      <li class="flex items-center gap-3 text-sm">
+        <span class="num font-semibold w-14">{{ d.code.code }}</span><span class="flex-1">{{ d.code.title }}</span>
+        {% if d.is_primary %}<span class="badge badge-primary">{% translate "Primary" %}</span>{% endif %}
+        {% if can_notes %}<button class="btn-icon h-7 w-7" hx-post="{% url 'emr:remove_dx' d.pk %}" hx-target="#dx-panel" aria-label="{% translate 'Remove' %}">{% icon "x" 14 %}</button>{% endif %}
+      </li>{% endfor %}</ul>
+    {% else %}<p class="text-sm text-muted">{% translate "No diagnosis yet. Search by code or name." %}</p>{% endif %}
+    {% if can_notes %}
+    <div class="relative" x-data="{ open: false }">
+      <input type="search" name="q" class="input" placeholder="{% translate 'e.g. J06 or pharyngitis or التهاب' %}" autocomplete="off" @focus="open = true"
+             hx-get="{% url 'emr:icd_search' visit.pk %}" hx-trigger="input changed delay:250ms" hx-target="#icd-results">
+      <div id="icd-results" x-show="open" @click.outside="open = false" class="menu w-full max-h-72 overflow-y-auto empty:hidden"></div>
+    </div>
+    {% endif %}
+  </div>
+</div>

@@ -1,0 +1,79 @@
+{% load i18n %}
+<div class="card">
+  <div class="card-header"><h2 class="card-title">{% translate "Prescription" %}</h2></div>
+  {% for rx in prescriptions %}
+    <div class="px-4 py-3 border-b border-line">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-sm"><span class="num font-medium">{{ rx.number }}</span> {% status_badge rx.status rx.get_status_display %}</span>
+        <span class="flex gap-1">
+          {% if perms.emr.print_prescription %}<a href="{% url 'emr:prescription_pdf' rx.pk %}" target="_blank" class="btn-ghost btn-sm">{% icon "printer" 14 %}{% translate "Print" %}</a>{% endif %}
+          {% if is_doctor and rx.status == "active" %}<form method="post" action="{% url 'emr:cancel_rx' rx.pk %}" data-confirm="{% translate 'Cancel this prescription?' %}" data-danger>{% csrf_token %}<button class="btn-ghost btn-sm text-danger">{% translate "Cancel prescription" %}</button></form>{% endif %}
+        </span>
+      </div>
+      <ul class="space-y-1 text-sm">{% for i in rx.items.all %}<li class="flex gap-2"><span class="font-medium">{{ i.item }}</span><span class="text-muted">{{ i.dose }} · {{ i.get_frequency_display }} · <span class="num">{{ i.duration_days }}</span> {% translate "days" %} · {{ i.get_route_display }}</span></li>{% endfor %}</ul>
+      {% if rx.override_reason %}<p class="text-xs text-warning mt-1">{% translate "Warnings overridden:" %} {{ rx.override_reason }}</p>{% endif %}
+    </div>
+  {% endfor %}
+
+  {% if can_notes %}
+  <form class="card-body space-y-3" hx-post="{% url 'emr:prescribe' visit.pk %}" hx-target="#rx-panel"
+        x-data="rxBuilder('rx-initial')" @drug-picked.window="add($event.detail)"
+        @submit="$refs.lines.value = JSON.stringify(lines)">
+    {{ rx_lines|default:"[]"|json_script:"rx-initial" }}{% csrf_token %}<input type="hidden" name="lines" x-ref="lines">
+    <div class="relative" x-data="{ open: false }">
+      <span class="absolute inset-y-0 start-3 flex items-center text-muted">{% icon "search" 16 %}</span>
+      <input type="search" name="q" class="input ps-9" autocomplete="off" placeholder="{% translate 'Add a drug by name or generic name' %}" @focus="open = true"
+             hx-get="{% url 'emr:drug_search' %}" hx-trigger="input changed delay:250ms" hx-target="#drug-results" @drug-picked.window="open = false; $el.value = ''">
+      <div id="drug-results" x-show="open" @click.outside="open = false" class="menu w-full max-h-72 overflow-y-auto empty:hidden"></div>
+    </div>
+    <template x-if="lines.length">
+      <div class="overflow-x-auto"><table class="table table-dense">
+        <thead><tr><th>{% translate "Drug" %}</th><th>{% translate "Dose" %}</th><th>{% translate "Frequency" %}</th><th>{% translate "Route" %}</th><th>{% translate "Days" %}</th><th class="num">{% translate "Qty" %}</th><th>{% translate "Instructions" %}</th><th></th></tr></thead>
+        <tbody><template x-for="(l, i) in lines" :key="i"><tr>
+          <td class="min-w-[160px]"><span class="font-medium" x-text="l.label"></span><span class="block text-xs" :class="l.stock > 0 ? 'text-muted' : 'text-danger'" x-text="l.stock > 0 ? '{% translate "in stock" %}: ' + l.stock : '{% translate "out of stock" %}'"></span></td>
+          <td><input class="input h-8 w-24" x-model="l.dose" placeholder="1 {% translate 'tab' %}"></td>
+          <td><select class="select h-8 w-36" x-model="l.frequency">{% for v, lbl in frequencies %}<option value="{{ v }}">{{ lbl }}</option>{% endfor %}</select></td>
+          <td><select class="select h-8 w-28" x-model="l.route">{% for v, lbl in routes %}<option value="{{ v }}">{{ lbl }}</option>{% endfor %}</select></td>
+          <td><input type="number" min="1" class="input h-8 w-16" dir="ltr" x-model="l.duration_days"></td>
+          <td><input type="number" min="1" class="input h-8 w-20" dir="ltr" x-model="l.quantity" :placeholder="autoQty(l)"></td>
+          <td><input class="input h-8 min-w-[140px]" x-model="l.instructions" placeholder="{% translate 'after meals' %}"></td>
+          <td><button type="button" class="btn-icon h-8 w-8" @click="remove(i)" aria-label="{% translate 'Remove' %}">{% icon "x" 14 %}</button></td>
+        </tr></template></tbody>
+      </table></div>
+    </template>
+    <div id="rx-warnings" class="space-y-2">{% include "emr/_warnings.html" %}</div>
+    {% if rx_blocked %}
+      <div><label class="label" for="override">{% translate "Reason to continue despite the warnings" %}<span class="req">*</span></label>
+        <input id="override" name="override_reason" class="input" required></div>
+    {% endif %}
+    <div class="flex items-end gap-2" x-show="lines.length">
+      <div class="flex-1"><label class="label" for="rx-notes">{% translate "Notes to pharmacist" %}</label><input id="rx-notes" name="notes" class="input" value="{{ rx_notes|default:'' }}"></div>
+      <button class="btn-primary">{% icon "send" 16 %}{% translate "Save prescription" %}</button>
+    </div>
+  </form>
+  <script>
+    function rxBuilder(initial) {
+      const perDay = { od: 1, bid: 2, tid: 3, qid: 4, q8h: 3, q6h: 4, hs: 1, prn: 1, stat: 1 };
+      return {
+        lines: (() => { const el = document.getElementById(initial); const v = el ? JSON.parse(el.textContent) : []; return Array.isArray(v) ? v : []; })(),
+        add(d) {
+          if (this.lines.some(l => l.item === d.id)) return;
+          this.lines.push({ item: d.id, label: d.label, stock: d.stock, dose: "1", frequency: "bid", route: "oral", duration_days: 5, quantity: "", instructions: "" });
+          this.check();
+        },
+        remove(i) { this.lines.splice(i, 1); this.check(); },
+        autoQty(l) { return (perDay[l.frequency] || 1) * (parseInt(l.duration_days) || 1); },
+        check() {
+          const body = new URLSearchParams();
+          body.append("csrfmiddlewaretoken", this.$root.querySelector("[name=csrfmiddlewaretoken]").value);
+          this.lines.forEach(l => body.append("item", l.item));
+          fetch("{% url 'emr:check_safety' visit.pk %}", { method: "POST", body, headers: { "HX-Request": "true" } })
+            .then(r => r.text()).then(html => { document.getElementById("rx-warnings").innerHTML = html; });
+        },
+      };
+    }
+  </script>
+  {% elif not prescriptions %}
+    <p class="card-body text-sm text-muted">{% translate "No prescription for this visit." %}</p>
+  {% endif %}
+</div>

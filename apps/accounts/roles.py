@@ -46,6 +46,7 @@ ROLE_GRANTS = {
         "appointments.appointment:c",
         "emr.*:vacr",
         "emr.visit:p",
+        "emr.prescription:p",
         "laboratory.laborder:var",
         "laboratory.labtest:v",
         "laboratory.labpanel:v",

@@ -1,0 +1,22 @@
+{% extends "core/pdf/base.html" %}{% load i18n %}
+{% block head_right %}<div><b class="ltr">{{ visit.number }}</b></div><div class="muted ltr">{{ visit.started_at|date:"Y-m-d H:i" }}</div>{% endblock %}
+{% block content %}
+<h1>{% translate "Medical report" %}</h1>
+<div class="grid">
+  <div>{% translate "Patient" %}: <b>{{ visit.patient.display_name }}</b></div><div>{% translate "File" %}: <span class="ltr">{{ visit.patient.mrn }}</span></div>
+  <div>{% translate "Age" %}: <span class="ltr">{{ visit.patient.age }}</span> · {{ visit.patient.get_gender_display }}</div>
+  <div>{% translate "Clinic" %}: {{ visit.clinic }}</div><div>{% translate "Doctor" %}: {{ visit.doctor }}</div>
+</div>
+<table><tbody>
+  <tr><th style="width:28%">{% translate "Vital signs" %}</th><td>{% translate "BP" %} <span class="ltr">{{ visit.blood_pressure|default:"—" }}</span> · {% translate "Pulse" %} <span class="ltr">{{ visit.pulse|default:"—" }}</span> · {% translate "Temp" %} <span class="ltr">{{ visit.temperature|default:"—" }}</span> · SpO₂ <span class="ltr">{{ visit.spo2|default:"—" }}</span> · {% translate "Weight" %} <span class="ltr">{{ visit.weight|default:"—" }}</span> · BMI <span class="ltr">{{ visit.bmi|default:"—" }}</span></td></tr>
+  <tr><th>{% translate "Chief complaint" %}</th><td>{{ visit.chief_complaint|default:"—" }}</td></tr>
+  <tr><th>{% translate "History" %}</th><td>{{ visit.history|linebreaksbr|default:"—" }}</td></tr>
+  <tr><th>{% translate "Examination" %}</th><td>{{ visit.examination|linebreaksbr|default:"—" }}</td></tr>
+  <tr><th>{% translate "Diagnosis" %}</th><td>{% for d in diagnoses %}<div><span class="ltr">{{ d.code.code }}</span> — {{ d.code.title }}</div>{% empty %}—{% endfor %}</td></tr>
+  <tr><th>{% translate "Assessment" %}</th><td>{{ visit.assessment|linebreaksbr|default:"—" }}</td></tr>
+  <tr><th>{% translate "Plan" %}</th><td>{{ visit.plan|linebreaksbr|default:"—" }}</td></tr>
+  {% for rx in prescriptions %}<tr><th>{% translate "Prescription" %} <span class="ltr">{{ rx.number }}</span></th><td>{% for i in rx.items.all %}<div>{{ i.item }} — {{ i.dose }} · {{ i.get_frequency_display }} · {{ i.duration_days }} {% translate "days" %}</div>{% endfor %}</td></tr>{% endfor %}
+  {% for a in addenda %}<tr><th>{% translate "Addendum" %} <span class="ltr">{{ a.created_at|date:"Y-m-d" }}</span></th><td>{{ a.text|linebreaksbr }}</td></tr>{% endfor %}
+</tbody></table>
+<div class="foot"><div>{% if visit.signed_at %}{% translate "Signed electronically" %} <span class="ltr">{{ visit.signed_at|date:"Y-m-d H:i" }}</span>{% else %}{% translate "Draft — not signed" %}{% endif %}</div></div>
+{% endblock %}

@@ -18,7 +18,7 @@ NAVIGATION = [
             (_("Patients"), "users", "patients:patient_list", "patients.view_patient"),
             (_("Appointments"), "calendar-days", "appointments:calendar", "appointments.view_appointment"),
             (_("Waiting list"), "list-ordered", "appointments:queue", "appointments.view_appointment"),
-            (_("Visits"), "clipboard-pulse", "emr:visit_list", "emr.view_visit"),
+            (_("Visits"), "clipboard-plus", "emr:visit_list", "emr.view_visit"),
         ],
     ),
     (

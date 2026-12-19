@@ -1,0 +1,16 @@
+{% load i18n %}
+<div class="card">{% if events %}
+<ol class="relative card-body space-y-0">
+  {% for e in events %}
+  {% ifchanged e.at.date %}<li class="text-xs font-medium text-muted pt-3 pb-2 num">{{ e.at|date:"Y-m-d" }}</li>{% endifchanged %}
+  <li class="relative flex gap-3 ps-1 pb-4">
+    <span class="relative z-10 mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">{% icon e.icon 14 %}</span>
+    {% if not forloop.last %}<span class="absolute start-[17px] top-8 bottom-0 w-px bg-line" aria-hidden="true"></span>{% endif %}
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-2"><a class="link font-medium" href="{{ e.url }}">{{ e.title }}</a>{% status_badge e.status e.status_label %}<span class="text-xs text-muted num ms-auto">{{ e.at|date:"H:i" }}</span></div>
+      {% if e.sub %}<p class="text-sm text-muted truncate">{{ e.sub }}</p>{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}{% translate "Nothing recorded yet" as t %}{% include "core/partials/empty.html" with title=t icon="history" %}{% endif %}</div>

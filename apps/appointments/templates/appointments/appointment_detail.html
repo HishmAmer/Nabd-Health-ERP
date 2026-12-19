@@ -14,7 +14,7 @@
       {% if s == "booked" or s == "confirmed" %}<form method="post" action="{% url 'appointments:action' object.pk 'check_in' %}">{% csrf_token %}<button class="btn-primary">{% icon "log-in" 16 %}{% translate "Check in" %}</button></form>{% endif %}
       {% if s == "arrived" %}<form method="post" action="{% url 'appointments:action' object.pk 'call' %}">{% csrf_token %}<button class="btn-secondary">{% icon "megaphone" 16 %}{% translate "Call" %}</button></form>
         {% if perms.emr.add_visit %}<form method="post" action="{% url 'appointments:action' object.pk 'start' %}">{% csrf_token %}<button class="btn-primary">{% icon "stethoscope" 16 %}{% translate "Start consultation" %}</button></form>{% endif %}{% endif %}
-      {% if s == "in_consultation" and object.visit %}<a class="btn-primary" href="{% url 'emr:visit_workspace' object.visit.pk %}">{% icon "clipboard-pulse" 16 %}{% translate "Open visit" %}</a>{% endif %}
+      {% if s == "in_consultation" and object.visit %}<a class="btn-primary" href="{% url 'emr:visit_workspace' object.visit.pk %}">{% icon "clipboard-plus" 16 %}{% translate "Open visit" %}</a>{% endif %}
       {% if s == "booked" or s == "confirmed" or s == "arrived" %}
         <form method="post" action="{% url 'appointments:action' object.pk 'no_show' %}" data-confirm="{% translate 'Mark as no-show?' %}">{% csrf_token %}<button class="btn-ghost">{% translate "No-show" %}</button></form>
         <form method="post" action="{% url 'appointments:action' object.pk 'cancel' %}" data-confirm="{% translate 'Cancel this appointment? The patient will be notified.' %}" data-danger>{% csrf_token %}<button class="btn-ghost text-danger">{% icon "x" 16 %}{% translate "Cancel appointment" %}</button></form>

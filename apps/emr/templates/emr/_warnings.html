@@ -1,0 +1,5 @@
+{% load i18n %}
+{% for w in rx_warnings %}
+  <div class="flex items-start gap-2 rounded-md px-3 py-2 text-sm {% if w.blocking %}bg-danger/10 text-danger{% else %}bg-warning/10 text-warning{% endif %}">
+    {% icon "triangle-alert" 16 "mt-0.5" %}<span><b>{% if w.level == "allergy" %}{% translate "Allergy" %}{% elif w.level == "duplicate" %}{% translate "Duplicate" %}{% else %}{% translate "Interaction" %} · {{ w.level }}{% endif %}</b> — {{ w.message }}</span></div>
+{% endfor %}

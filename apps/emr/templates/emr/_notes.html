@@ -1,0 +1,18 @@
+{% load i18n %}
+<form class="card" hx-post="{% url 'emr:save_section' visit.pk 'notes' %}" hx-target="#notes-panel" novalidate>
+  <div class="card-header"><h2 class="card-title">{% translate "Clinical notes" %}</h2>
+    {% if can_notes and templates %}
+      <div class="relative" x-data="{ open: false }"><button type="button" class="btn-ghost btn-sm" @click="open = !open">{% icon "file-text" 14 %}{% translate "Template" %}</button>
+        <div x-show="open" x-cloak @click.outside="open = false" class="menu end-0">{% for t in templates %}
+          <button type="button" class="menu-item" hx-post="{% url 'emr:use_template' visit.pk %}" hx-vals='{"template": "{{ t.pk }}"}' hx-swap="none" hx-on::after-request="location.reload()">{{ t.name }}</button>{% endfor %}</div></div>
+    {% endif %}
+  </div>
+  <fieldset class="card-body grid gap-4 sm:grid-cols-2" {% if not can_notes %}disabled{% endif %}>
+    {% field notes_form.chief_complaint span="sm:col-span-2" %}
+    {% field notes_form.history %}{% field notes_form.examination %}
+    {% field notes_form.assessment %}{% field notes_form.plan %}
+    {% field notes_form.follow_up_date %}
+  </fieldset>
+  {% if can_notes %}<div class="px-4 py-3 border-t border-line flex justify-end"><button class="btn-secondary">{% icon "check" 16 %}{% translate "Save notes" %}</button></div>
+  {% elif not visit.is_locked and not is_doctor %}<p class="px-4 py-3 border-t border-line text-sm text-muted">{% translate "Only the treating doctor can edit the notes." %}</p>{% endif %}
+</form>

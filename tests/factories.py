@@ -66,3 +66,40 @@ class ScheduleFactory(DjangoModelFactory):
     start_time = "08:00"
     end_time = "20:00"
     slot_minutes = 15
+
+
+class UnitFactory(DjangoModelFactory):
+    class Meta:
+        model = "inventory.UnitOfMeasure"
+        django_get_or_create = ("code",)
+
+    code = "tab"
+    name_ar = "قرص"
+    name_en = "Tablet"
+
+
+class ItemFactory(DjangoModelFactory):
+    class Meta:
+        model = "inventory.Item"
+
+    sku = factory.Sequence(lambda n: f"ITM{n:05d}")
+    name_ar = factory.Sequence(lambda n: f"صنف {n}")
+    name_en = factory.Sequence(lambda n: f"Item {n}")
+    unit = factory.SubFactory(UnitFactory)
+    sale_price = 10
+
+
+class DrugFactory(ItemFactory):
+    is_drug = True
+    generic_name = factory.Sequence(lambda n: f"generic{n}")
+    dosage_form = "tablet"
+
+
+class WarehouseFactory(DjangoModelFactory):
+    class Meta:
+        model = "inventory.Warehouse"
+
+    branch = factory.SubFactory(BranchFactory)
+    code = factory.Sequence(lambda n: f"WH{n}")
+    name_ar = factory.Sequence(lambda n: f"مخزن {n}")
+    kind = "pharmacy"

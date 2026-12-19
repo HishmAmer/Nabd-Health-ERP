@@ -1,0 +1,14 @@
+{% extends "core/pdf/base.html" %}{% load i18n %}
+{% block page_size %}A5{% endblock %}
+{% block head_right %}<div><b class="ltr">{{ rx.number }}</b></div><div class="muted ltr">{{ rx.created_at|date:"Y-m-d H:i" }}</div>{% endblock %}
+{% block content %}
+<h1>{% translate "Prescription" %}</h1>
+<div class="grid">
+  <div>{% translate "Patient" %}: <b>{{ rx.patient.display_name }}</b></div><div>{% translate "File" %}: <span class="ltr">{{ rx.patient.mrn }}</span></div>
+  <div>{% translate "Age" %}: <span class="ltr">{{ rx.patient.age }}</span></div><div>{% translate "Doctor" %}: {{ rx.doctor }}</div>
+</div>
+<table><thead><tr><th>{% translate "Drug" %}</th><th>{% translate "Dose" %}</th><th>{% translate "Frequency" %}</th><th>{% translate "Days" %}</th><th class="num">{% translate "Qty" %}</th></tr></thead>
+<tbody>{% for i in items %}<tr><td><b>{{ i.item }}</b>{% if i.instructions %}<div class="muted">{{ i.instructions }}</div>{% endif %}</td><td>{{ i.dose }} · {{ i.get_route_display }}</td><td>{{ i.get_frequency_display }}</td><td class="num">{{ i.duration_days }}</td><td class="num">{{ i.quantity|floatformat:"-2" }}</td></tr>{% endfor %}</tbody></table>
+{% if rx.notes %}<p>{{ rx.notes }}</p>{% endif %}
+<div class="foot"><div>{% translate "Doctor's signature" %}: ____________</div><div style="width:22mm">{{ qr|safe }}</div></div>
+{% endblock %}

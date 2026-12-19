@@ -69,7 +69,7 @@ TABS = [
     ("overview", _("Overview"), "user", "patients.view_patient", _overview),
     ("timeline", _("Timeline"), "history", "emr.view_visit", _timeline),
     ("appointments", _("Appointments"), "calendar-days", "appointments.view_appointment", _appointments),
-    ("visits", _("Visits"), "clipboard-pulse", "emr.view_visit", _visits),
+    ("visits", _("Visits"), "clipboard-plus", "emr.view_visit", _visits),
     ("lab", _("Lab results"), "flask-conical", "laboratory.view_laborder", _lab),
     ("radiology", _("Radiology"), "scan-line", "radiology.view_radorder", _radiology),
     ("prescriptions", _("Prescriptions"), "pill", "emr.view_prescription", _prescriptions),
