@@ -1,0 +1,12 @@
+{% extends "core/pdf/base.html" %}{% load i18n %}
+{% block head_right %}<div><b class="ltr">{{ po.number }}</b></div><div class="muted ltr">{{ po.order_date|date:"Y-m-d" }}</div>{% endblock %}
+{% block content %}
+<h1>{% translate "Purchase order" %}</h1>
+<div class="grid"><div>{% translate "Supplier" %}: <b>{{ po.supplier }}</b></div>{% if po.supplier.vat_number %}<div>{% translate "VAT number" %}: <span class="ltr">{{ po.supplier.vat_number }}</span></div>{% endif %}
+  <div>{% translate "Deliver to" %}: {{ po.warehouse }}</div>{% if po.expected_date %}<div>{% translate "Expected delivery" %}: <span class="ltr">{{ po.expected_date|date:"Y-m-d" }}</span></div>{% endif %}</div>
+<table><thead><tr><th>#</th><th>{% translate "Item" %}</th><th class="num">{% translate "Qty" %}</th><th class="num">{% translate "Unit price" %}</th><th class="num">{% translate "VAT %" %}</th><th class="num">{% translate "Total" %}</th></tr></thead>
+<tbody>{% for ln in lines %}<tr><td class="num">{{ forloop.counter }}</td><td>{{ ln.item }}</td><td class="num">{{ ln.quantity|floatformat:"-3" }}</td><td class="num">{{ ln.unit_price|money }}</td><td class="num">{{ ln.vat_rate|floatformat:"-2" }}</td><td class="num">{{ ln.line_total|money }}</td></tr>{% endfor %}</tbody></table>
+<table class="totals"><tr><td>{% translate "Subtotal" %}</td><td class="num">{{ po.subtotal|money }}</td></tr><tr><td>{% translate "VAT" %}</td><td class="num">{{ po.vat_amount|money }}</td></tr><tr class="grand"><td>{% translate "Total" %}</td><td class="num">{{ po.total|money }}</td></tr></table>
+{% if po.notes %}<p>{{ po.notes|linebreaksbr }}</p>{% endif %}
+<div class="foot"><div>{% translate "Approved by" %}: {{ po.approved_by|default:"—" }}</div></div>
+{% endblock %}

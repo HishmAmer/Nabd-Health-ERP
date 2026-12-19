@@ -1,0 +1,9 @@
+{% extends "core/pdf/base.html" %}{% load i18n %}
+{% block content %}
+<h1>{% translate "Supplier statement" %} — {{ supplier }}</h1>
+<p class="muted">{% if date_from %}{% translate "From" %} <span class="ltr">{{ date_from|date:"Y-m-d" }}</span> {% endif %}{% if date_to %}{% translate "To" %} <span class="ltr">{{ date_to|date:"Y-m-d" }}</span>{% endif %}</p>
+<table><thead><tr><th>{% translate "Date" %}</th><th>{% translate "Reference" %}</th><th>{% translate "Document" %}</th><th class="num">{% translate "Invoices" %}</th><th class="num">{% translate "Payments" %}</th><th class="num">{% translate "Balance" %}</th></tr></thead>
+<tbody><tr><td colspan="5"><b>{% translate "Opening balance" %}</b></td><td class="num"><b>{{ st.opening|money }}</b></td></tr>
+{% for r in st.rows %}<tr><td class="ltr">{{ r.date|date:"Y-m-d" }}</td><td class="ltr">{{ r.ref }}</td><td class="ltr">{{ r.doc }}</td><td class="num">{% if r.credit %}{{ r.credit|money }}{% endif %}</td><td class="num">{% if r.debit %}{{ r.debit|money }}{% endif %}</td><td class="num">{{ r.balance|money }}</td></tr>{% endfor %}
+<tr><td colspan="5"><b>{% translate "Closing balance" %}</b></td><td class="num"><b>{{ st.closing|money }}</b></td></tr></tbody></table>
+{% endblock %}

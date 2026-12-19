@@ -1,0 +1,48 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Counter sale" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div>
+  <a href="{% url 'pharmacy:home' %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-1">{% icon "chevron-left" 14 %}{% translate "Pharmacy" %}</a>
+  <h1 class="page-title">{% translate "Counter sale" %}</h1><p class="page-sub">{% translate "Only items allowed without a prescription appear here." %}</p></div></div>
+<form method="post" x-data="otcCart()" @otc-picked.window="add($event.detail)" @submit="$refs.lines.value = JSON.stringify(lines.map(l => ({ item: l.id, quantity: l.qty })))" class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]" novalidate>{% csrf_token %}
+  <input type="hidden" name="lines" x-ref="lines">
+  <div class="card min-w-0">
+    <div class="card-body pb-0 relative" x-data="{ open: false }">
+      <span class="absolute inset-y-0 start-7 top-4 flex items-center h-9 text-muted">{% icon "scan-barcode" 16 %}</span>
+      <input type="search" name="q" class="input ps-9" autocomplete="off" autofocus placeholder="{% translate 'Scan a barcode or type a name' %}" aria-label="{% translate 'Find item' %}"
+             hx-get="{% url 'pharmacy:otc_search' %}" hx-trigger="input changed delay:200ms" hx-target="#otc-results" @focus="open = true" @otc-picked.window="$el.value = ''; open = false">
+      <div id="otc-results" x-show="open" @click.outside="open = false" class="menu w-[calc(100%-2rem)] max-h-72 overflow-y-auto empty:hidden"></div>
+    </div>
+    <div class="overflow-x-auto mt-4"><table class="table">
+      <thead><tr><th>{% translate "Item" %}</th><th class="num">{% translate "Price" %}</th><th class="w-28">{% translate "Qty" %}</th><th class="num">{% translate "Total" %}</th><th class="w-10"></th></tr></thead>
+      <tbody><template x-for="(l, i) in lines" :key="l.id"><tr>
+        <td><span class="font-medium" x-text="l.label"></span><span class="block text-xs" :class="l.stock >= l.qty ? 'text-muted' : 'text-danger'" x-text="'{% translate "in stock" %}: ' + l.stock"></span></td>
+        <td class="num" x-text="fmt(l.price)"></td>
+        <td><input type="number" min="1" step="1" class="input h-8" dir="ltr" x-model.number="l.qty" aria-label="{% translate 'Qty' %}"></td>
+        <td class="num" x-text="fmt(l.price * l.qty)"></td>
+        <td><button type="button" class="btn-icon h-8 w-8" @click="lines.splice(i, 1)" aria-label="{% translate 'Remove' %}">{% icon "x" 14 %}</button></td>
+      </tr></template>
+      <tr x-show="!lines.length"><td colspan="5" class="text-muted text-sm py-8 text-center">{% translate "Scan or search to add items." %}</td></tr></tbody>
+    </table></div>
+  </div>
+  <div class="card h-fit"><div class="card-body space-y-4">
+    <div><label class="label" for="cust">{% translate "Customer name" %}</label><input id="cust" name="customer_name" class="input"></div>
+    <dl class="space-y-2 text-sm">
+      <div class="flex justify-between"><dt class="text-muted">{% translate "Subtotal" %}</dt><dd class="num" x-text="fmt(subtotal())"></dd></div>
+      <div class="flex justify-between"><dt class="text-muted">{% translate "VAT" %}</dt><dd class="num" x-text="fmt(vat())"></dd></div>
+      <div class="flex justify-between text-lg font-semibold pt-2 border-t border-line"><dt>{% translate "Total" %}</dt><dd class="num" x-text="fmt(subtotal() + vat())"></dd></div>
+    </dl>
+  </div><div class="px-4 py-3 border-t border-line"><button class="btn-primary w-full" :disabled="!lines.length">{% icon "check" 16 %}{% translate "Complete sale" %}</button></div></div>
+</form>
+<script>
+  function otcCart() {
+    return {
+      lines: [],
+      add(d) { const l = this.lines.find(x => x.id === d.id); if (l) { l.qty++; } else { this.lines.push({ ...d, price: parseFloat(d.price), qty: 1 }); } },
+      subtotal() { return this.lines.reduce((s, l) => s + l.price * (l.qty || 0), 0); },
+      vat() { return this.lines.reduce((s, l) => s + (l.vat ? l.price * (l.qty || 0) * 0.15 : 0), 0); },
+      fmt(v) { return (Math.round(v * 100) / 100).toFixed(2); },
+    };
+  }
+</script>
+{% endblock %}

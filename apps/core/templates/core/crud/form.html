@@ -4,7 +4,7 @@
 {% url crud.namespace|add:':'|add:crud.slug|add:'_list' as list_url %}
 {% if object %}{% translate "Edit" as verb %}{% else %}{% translate "New" as verb %}{% endif %}
 {% include "core/partials/page_header.html" with title=verb|add:" "|add:crud.title back=list_url back_label=crud.title_plural sub=object|default_if_none:"" %}
-<form method="post" enctype="multipart/form-data" class="card max-w-5xl" novalidate>
+<form method="post" enctype="multipart/form-data" class="card {% if formsets %}max-w-6xl{% else %}max-w-5xl{% endif %}" novalidate>
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ next }}">
   <div class="card-body space-y-6">
@@ -23,6 +23,7 @@
         </div>
       {% endif %}
     {% endblock %}
+    {% for title, fs in formsets %}{% include "core/partials/formset.html" with formset=fs title=title %}{% endfor %}
   </div>
   <div class="flex items-center justify-end gap-2 px-4 py-3 border-t border-line">
     <a href="{% if next %}{{ next }}{% elif object %}{% url crud.namespace|add:':'|add:crud.slug|add:'_detail' object.pk %}{% else %}{{ list_url }}{% endif %}" class="btn-secondary">{% translate "Cancel" %}</a>

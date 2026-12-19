@@ -1,0 +1,17 @@
+{% extends "core/crud/detail.html" %}{% load i18n %}
+{% block detail_body %}
+<form method="post" action="{% url 'inventory:count_save' object.pk %}" class="card" x-data="{ q: '' }">{% csrf_token %}
+  <div class="card-header gap-3"><h2 class="card-title">{{ object.warehouse }} · <span class="num">{{ object.count_date|date:"Y-m-d" }}</span></h2>
+    <input type="search" x-model="q" class="input h-8 w-64" placeholder="{% translate 'Filter items' %}" aria-label="{% translate 'Filter items' %}"></div>
+  <div class="overflow-x-auto max-h-[65vh]"><table class="table table-dense">
+    <thead><tr><th>{% translate "Item" %}</th><th>{% translate "Batch" %}</th><th>{% translate "Expiry" %}</th><th class="num">{% translate "System" %}</th><th class="w-36">{% translate "Counted" %}</th><th class="num">{% translate "Difference" %}</th></tr></thead>
+    <tbody>{% for ln in lines %}<tr x-show="!q || '{{ ln.batch.item.name|lower|escapejs }} {{ ln.batch.batch_no|lower|escapejs }}'.includes(q.toLowerCase())">
+      <td>{{ ln.batch.item }}</td><td class="num">{{ ln.batch.batch_no }}</td><td class="num">{{ ln.batch.expiry_date|date:"Y-m-d"|default:"—" }}</td><td class="num">{{ ln.system_quantity|floatformat:"-3" }}</td>
+      <td>{% if object.status == "draft" %}<input name="c_{{ ln.pk }}" value="{{ ln.counted_quantity|default_if_none:''|floatformat:'-3' }}" class="input h-8" dir="ltr" inputmode="decimal" aria-label="{% translate 'Counted' %}">{% else %}<span class="num">{{ ln.counted_quantity|default_if_none:"—"|floatformat:"-3" }}</span>{% endif %}</td>
+      <td class="num {% if ln.difference < 0 %}text-danger{% elif ln.difference > 0 %}text-success{% endif %}">{% if ln.difference is not None %}{{ ln.difference|floatformat:"-3" }}{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="6" class="text-muted">{% translate "This warehouse has no stock to count." %}</td></tr>{% endfor %}</tbody></table></div>
+  {% if object.status == "draft" and perms.inventory.change_stockcount %}<div class="px-4 py-3 border-t border-line flex justify-end gap-2">
+    <button class="btn-secondary">{% translate "Save" %}</button>
+    {% if perms.inventory.approve_stockcount %}<button name="post" value="1" class="btn-primary" data-confirm="{% translate 'Post the count and adjust stock to the counted quantities?' %}">{% icon "check" 16 %}{% translate "Save and post" %}</button>{% endif %}</div>{% endif %}
+</form>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "core/crud/detail.html" %}{% load i18n %}
+{% block detail_body %}
+<div class="card mb-6"><div class="card-body"><dl class="dl">{% for label, value in fields %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl></div>
+  <div class="px-4 py-3 border-t border-line flex flex-wrap justify-end gap-2">
+    {% if perms.inventory.print_purchaseorder %}<a class="btn-secondary" target="_blank" href="{% url 'inventory:order_pdf' object.pk %}">{% icon "printer" 16 %}{% translate "Print" %}</a>{% endif %}
+    {% if object.status == "draft" or object.status == "approved" %}{% if perms.inventory.change_purchaseorder %}<form method="post" action="{% url 'inventory:order_action' object.pk 'cancel' %}" data-confirm="{% translate 'Cancel this order?' %}" data-danger>{% csrf_token %}<button class="btn-ghost text-danger">{% translate "Cancel order" %}</button></form>{% endif %}{% endif %}
+    {% if object.status == "draft" and perms.inventory.approve_purchaseorder %}<form method="post" action="{% url 'inventory:order_action' object.pk 'approve' %}">{% csrf_token %}<button class="btn-primary">{% icon "check" 16 %}{% translate "Approve order" %}</button></form>{% endif %}
+    {% if can_receive %}<a class="btn-primary" href="{% url 'inventory:receive' object.pk %}">{% icon "package-check" 16 %}{% translate "Receive goods" %}</a>{% endif %}
+  </div></div>
+<div class="card"><div class="overflow-x-auto"><table class="table">
+  <thead><tr><th>{% translate "Item" %}</th><th class="num">{% translate "Qty" %}</th><th class="num">{% translate "Received" %}</th><th class="num">{% translate "Factor" %}</th><th class="num">{% translate "Unit price" %}</th><th class="num">{% translate "VAT %" %}</th><th class="num">{% translate "Line total" %}</th></tr></thead>
+  <tbody>{% for ln in lines %}<tr><td>{{ ln.item }}</td><td class="num">{{ ln.quantity|floatformat:"-3" }}</td><td class="num {% if ln.remaining > 0 and ln.received_quantity > 0 %}text-warning{% endif %}">{{ ln.received_quantity|floatformat:"-3" }}</td><td class="num">{{ ln.factor|floatformat:"-3" }}</td><td class="num">{{ ln.unit_price|money }}</td><td class="num">{{ ln.vat_rate|floatformat:"-2" }}</td><td class="num">{{ ln.line_total|money }}</td></tr>{% endfor %}</tbody>
+  <tfoot class="text-sm"><tr><td colspan="6" class="text-end px-3 py-2">{% translate "Subtotal" %}</td><td class="num px-3">{{ object.subtotal|money }}</td></tr>
+    <tr><td colspan="6" class="text-end px-3 py-1">{% translate "VAT" %}</td><td class="num px-3">{{ object.vat_amount|money }}</td></tr>
+    <tr class="font-semibold"><td colspan="6" class="text-end px-3 py-2">{% translate "Total" %}</td><td class="num px-3">{{ object.total|money }}</td></tr></tfoot>
+</table></div></div>
+{% if receipts %}<div class="card mt-6"><div class="card-header"><h2 class="card-title">{% translate "Goods receipts" %}</h2></div><ul class="divide-y divide-line">{% for r in receipts %}
+  <li class="px-4 py-2.5 flex justify-between text-sm"><a class="link num" href="{% url 'inventory:receipt_detail' r.pk %}">{{ r.number }}</a><span class="num text-muted">{{ r.received_date|date:"Y-m-d" }} · {{ r.total|money }}</span></li>{% endfor %}</ul></div>{% endif %}
+{% endblock %}

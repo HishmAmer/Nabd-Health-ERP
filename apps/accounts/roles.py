@@ -104,7 +104,6 @@ ROLE_GRANTS = {
     ],
     "storekeeper": [
         "inventory.*:vacr",
-        "inventory.purchaseorder:p",
         "inventory.stockcount:p",
         "inventory.stocktransfer:p",
         "assets.asset:v",
@@ -113,7 +112,7 @@ ROLE_GRANTS = {
         "finance.*:vacpr",
         "billing.*:vr",
         "billing.claim:vacp",
-        "billing.supplierpayment:vac",
+        "inventory.supplierpayment:vac",
         "inventory.supplierinvoice:vacpr",
         "inventory.supplier:v",
         "hr.payrollrun:v",

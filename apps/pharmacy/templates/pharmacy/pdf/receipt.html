@@ -1,0 +1,10 @@
+{% extends "core/pdf/base.html" %}{% load i18n %}
+{% block page_size %}80mm 200mm{% endblock %}
+{% block style %}body { font-size: 8.5pt; } .head { flex-direction: column; gap: 4px; } @page { margin: 4mm; }{% endblock %}
+{% block head_right %}<div><b class="ltr">{{ d.number }}</b> · <span class="ltr">{{ d.created_at|date:"Y-m-d H:i" }}</span></div>{% endblock %}
+{% block content %}
+<div>{{ d.customer }}{% if d.prescription %} · <span class="ltr">{{ d.prescription.number }}</span>{% endif %}</div>
+<table><thead><tr><th>{% translate "Item" %}</th><th class="num">{% translate "Qty" %}</th><th class="num">{% translate "Total" %}</th></tr></thead>
+<tbody>{% for ln in lines %}<tr><td>{{ ln.item }}</td><td class="num">{{ ln.quantity|floatformat:"-3" }}</td><td class="num">{{ ln.line_total|money }}</td></tr>{% endfor %}</tbody></table>
+<table class="totals" style="width:100%"><tr><td>{% translate "Subtotal" %}</td><td class="num">{{ d.subtotal|money }}</td></tr><tr><td>{% translate "VAT" %}</td><td class="num">{{ d.vat_amount|money }}</td></tr><tr class="grand"><td>{% translate "Total" %}</td><td class="num">{{ d.total|money }}</td></tr></table>
+{% endblock %}

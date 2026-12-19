@@ -1,0 +1,16 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Expiry" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><a href="{% url 'inventory:home' %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-1">{% icon "chevron-left" 14 %}{% translate "Inventory" %}</a>
+    <h1 class="page-title">{% translate "Expired and expiring stock" %}</h1></div>
+  <form method="get" class="flex items-center gap-2"><label class="text-sm text-muted" for="days">{% translate "Within (days)" %}</label>
+    <select id="days" name="days" class="select h-9 w-28" onchange="this.form.submit()">
+      <option {% if days == 30 %}selected{% endif %}>30</option><option {% if days == 60 %}selected{% endif %}>60</option><option {% if days == 90 %}selected{% endif %}>90</option><option {% if days == 180 %}selected{% endif %}>180</option><option {% if days == 365 %}selected{% endif %}>365</option></select></form>
+</div>
+<div class="card">{% if batches %}<div class="overflow-x-auto"><table class="table">
+  <thead><tr><th>{% translate "Item" %}</th><th>{% translate "Warehouse" %}</th><th>{% translate "Batch" %}</th><th>{% translate "Expires" %}</th><th class="num">{% translate "Days left" %}</th><th class="num">{% translate "Qty" %}</th></tr></thead>
+  <tbody>{% for b in batches %}<tr><td><a class="link" href="{% url 'inventory:item_detail' b.item_id %}">{{ b.item }}</a></td><td>{{ b.warehouse }}</td><td class="num">{{ b.batch_no }}</td><td class="num">{{ b.expiry_date|date:"Y-m-d" }}</td>
+    <td class="num">{% if b.days_to_expiry < 0 %}<span class="badge badge-danger">{% translate "Expired" %}</span>{% else %}<span class="{% if b.days_to_expiry < 30 %}text-danger font-medium{% elif b.days_to_expiry < 90 %}text-warning{% endif %}">{{ b.days_to_expiry }}</span>{% endif %}</td><td class="num">{{ b.quantity|floatformat:"-3" }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}{% translate "Nothing expires in this period" as t %}{% include "core/partials/empty.html" with title=t icon="calendar-check" %}{% endif %}</div>
+{% endblock %}

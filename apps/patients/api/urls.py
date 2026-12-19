@@ -6,14 +6,14 @@ from ..models import Allergy, Patient
 from ..selectors import search_patients
 
 
-class AllergySerializer(serializers.ModelSerializer):
+class PatientAllergySerializer(serializers.ModelSerializer):
     class Meta:
         model = Allergy
         fields = ["id", "kind", "allergen", "reaction", "severity"]
 
 
 class PatientSerializer(serializers.ModelSerializer):
-    allergies = AllergySerializer(many=True, read_only=True)
+    allergies = PatientAllergySerializer(many=True, read_only=True)
     age = serializers.IntegerField(read_only=True)
 
     class Meta:

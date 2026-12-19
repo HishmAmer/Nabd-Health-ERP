@@ -1,0 +1,26 @@
+{% extends "core/crud/detail.html" %}{% load i18n %}
+{% block detail_body %}
+<div class="grid gap-4 sm:grid-cols-3 mb-6">
+  <div class="kpi"><p class="kpi-label">{% translate "Total" %}</p><p class="kpi-value">{{ object.total|money }}</p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Paid" %}</p><p class="kpi-value">{{ object.paid_amount|money }}</p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Balance" %}</p><p class="kpi-value {% if object.balance > 0 %}text-warning{% endif %}">{{ object.balance|money }}</p></div>
+</div>
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+  <div class="space-y-6 min-w-0">
+    <div class="card"><div class="card-body"><dl class="dl">{% for label, value in fields %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl></div></div>
+    <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Payments" %}</h2></div>
+      {% if payments %}<table class="table"><thead><tr><th>{% translate "Number" %}</th><th>{% translate "Date" %}</th><th>{% translate "Method" %}</th><th class="num">{% translate "Amount" %}</th></tr></thead><tbody>
+      {% for p in payments %}<tr><td class="num">{{ p.number }}</td><td class="num">{{ p.payment_date|date:"Y-m-d" }}</td><td>{{ p.get_method_display }}</td><td class="num">{{ p.amount|money }}</td></tr>{% endfor %}</tbody></table>
+      {% else %}<p class="px-4 py-6 text-sm text-muted">{% translate "No payments yet." %}</p>{% endif %}</div>
+  </div>
+  <aside class="space-y-6">
+    {% if object.status == "draft" and perms.inventory.approve_supplierinvoice %}
+    <form method="post" action="{% url 'inventory:invoice_action' object.pk 'post' %}" class="card card-body" data-confirm="{% translate 'Post this invoice to the supplier account?' %}">{% csrf_token %}
+      <p class="text-sm text-muted mb-3">{% translate "Posting adds the invoice to the supplier balance and the accounts." %}</p><button class="btn-primary w-full">{% icon "check" 16 %}{% translate "Post invoice" %}</button></form>{% endif %}
+    {% if object.status == "posted" or object.status == "partially_paid" %}{% if perms.inventory.add_supplierpayment %}
+    <form method="post" action="{% url 'inventory:invoice_action' object.pk 'pay' %}" class="card">{% csrf_token %}<div class="card-header"><h2 class="card-title">{% translate "Record payment" %}</h2></div>
+      <div class="card-body space-y-3">{% field pay_form.amount %}{% field pay_form.method %}{% field pay_form.reference %}</div>
+      <div class="px-4 py-3 border-t border-line"><button class="btn-primary w-full">{% icon "banknote" 16 %}{% translate "Pay" %}</button></div></form>{% endif %}{% endif %}
+  </aside>
+</div>
+{% endblock %}

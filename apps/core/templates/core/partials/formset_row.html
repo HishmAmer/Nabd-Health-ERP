@@ -1,0 +1,9 @@
+<tr x-data="{ removed: {% if form.DELETE.value %}true{% else %}false{% endif %} }" :class="removed && 'opacity-40'">
+  {% for f in form.visible_fields %}{% if f.name != "DELETE" %}
+  <td class="align-top {% if f.errors %}field-error{% endif %}">{{ f }}{% for e in f.errors %}<p class="error-text">{{ e }}</p>{% endfor %}</td>
+  {% endif %}{% endfor %}
+  <td class="align-top">{% for h in form.hidden_fields %}{{ h }}{% endfor %}
+    {% if form.DELETE %}<input type="checkbox" name="{{ form.DELETE.html_name }}" x-model="removed" class="sr-only" id="{{ form.DELETE.auto_id }}">
+    <label for="{{ form.DELETE.auto_id }}" class="btn-icon h-8 w-8 cursor-pointer text-muted hover:text-danger" title="{{ form.DELETE.label }}">{% icon "trash-2" 14 %}</label>{% endif %}
+    {% for e in form.non_field_errors %}<p class="error-text">{{ e }}</p>{% endfor %}</td>
+</tr>

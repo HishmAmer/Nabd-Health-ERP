@@ -1,0 +1,16 @@
+{% load i18n %}{# Usage: include with formset=fs title=title #}
+<section x-data="{ total: {{ formset.total_form_count }}, add() { const html = this.$refs.tpl.innerHTML.replace(/__prefix__/g, this.total); this.$refs.body.insertAdjacentHTML('beforeend', html); this.total++; this.$nextTick(() => htmx.process(this.$refs.body.lastElementChild)); } }">
+  <h2 class="form-section-title">{{ title }}</h2>
+  {% with mf=formset.management_form %}<input type="hidden" name="{{ mf.TOTAL_FORMS.html_name }}" :value="total" value="{{ formset.total_form_count }}">{{ mf.INITIAL_FORMS }}{{ mf.MIN_NUM_FORMS }}{{ mf.MAX_NUM_FORMS }}{% endwith %}
+  {% if formset.non_form_errors %}<div class="mb-3 rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">{% for e in formset.non_form_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  <div class="overflow-x-auto rounded-md border border-line">
+    <table class="table table-dense">
+      <thead><tr>{% for f in formset.empty_form.visible_fields %}{% if f.name != "DELETE" %}<th>{{ f.label }}{% if f.field.required %}<span class="req">*</span>{% endif %}</th>{% endif %}{% endfor %}<th class="w-10"></th></tr></thead>
+      <tbody x-ref="body">
+        {% for form in formset %}{% include "core/partials/formset_row.html" %}{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <template x-ref="tpl">{% with form=formset.empty_form %}{% include "core/partials/formset_row.html" %}{% endwith %}</template>
+  <button type="button" class="btn-ghost btn-sm mt-2" @click="add()">{% icon "plus" 14 %}{% translate "Add line" %}</button>
+</section>

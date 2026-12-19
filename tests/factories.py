@@ -103,3 +103,11 @@ class WarehouseFactory(DjangoModelFactory):
     code = factory.Sequence(lambda n: f"WH{n}")
     name_ar = factory.Sequence(lambda n: f"مخزن {n}")
     kind = "pharmacy"
+
+
+class SupplierFactory(DjangoModelFactory):
+    class Meta:
+        model = "inventory.Supplier"
+
+    code = factory.Sequence(lambda n: f"SUP{n}")
+    name = factory.Sequence(lambda n: f"مورد {n}")

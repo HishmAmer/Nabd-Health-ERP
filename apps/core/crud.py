@@ -10,8 +10,9 @@ from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import FieldDoesNotExist, PermissionDenied
+from django.core.exceptions import FieldDoesNotExist, PermissionDenied, ValidationError
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import ProtectedError, Q
 from django.forms import modelform_factory
 from django.http import Http404
@@ -220,6 +221,8 @@ class Crud:
     detail_template = "core/crud/detail.html"
     empty_text = None
     form_sections = None
+    # [(title, InlineFormSet)] edited together with the main form, e.g. document lines.
+    formsets = ()
 
     def __init__(self):
         self.opts = self.model._meta
@@ -503,25 +506,47 @@ class Crud:
         form_class = self.get_form_class(request, obj)
         if request.method == "POST":
             form = form_class(request.POST, request.FILES, instance=obj, request=request)
-            if form.is_valid():
+            formsets = self.build_formsets(request, obj, data=request.POST, files=request.FILES)
+            if form.is_valid() and all(fs.is_valid() for _t, fs in formsets):
                 created = obj is None
-                saved = form.save()
-                self.on_saved(request, saved, created)
-                messages.success(request, _("Saved."))
-                return redirect(request.POST.get("next") or self.success_url(saved))
+                try:
+                    with transaction.atomic():
+                        saved = form.save()
+                        for _t, fs in formsets:
+                            fs.instance = saved
+                            fs.save()
+                        self.on_saved(request, saved, created)
+                except ValidationError as exc:
+                    if created:
+                        form.instance.pk = None
+                    form.add_error(None, exc)
+                else:
+                    messages.success(request, _("Saved."))
+                    return redirect(request.POST.get("next") or self.success_url(saved))
         else:
             form = form_class(instance=obj, initial=self.get_initial(request) if obj is None else None, request=request)
+            formsets = self.build_formsets(request, obj)
         return render(
             request,
             self.form_template,
             {
                 "crud": self,
                 "form": form,
+                "formsets": formsets,
                 "object": obj,
                 "sections": self.form_sections,
                 "next": request.GET.get("next", ""),
             },
         )
+
+    def build_formsets(self, request, obj, data=None, files=None):
+        return [
+            (
+                title,
+                fs_class(data, files, instance=obj or self.model(), prefix=f"fs{i}", form_kwargs={"request": request}),
+            )
+            for i, (title, fs_class) in enumerate(self.formsets)
+        ]
 
     def detail_view(self, request, pk):
         if not request.user.has_perm(self.perm("view")):

@@ -1,0 +1,21 @@
+{% extends "layouts/app.html" %}{% load i18n nabd %}
+{% block title %}{% translate "Receive goods" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div>
+  <a href="{% url 'inventory:purchaseorder_detail' po.pk %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-1">{% icon "chevron-left" 14 %}<span class="num">{{ po.number }}</span></a>
+  <h1 class="page-title">{% translate "Receive goods" %}</h1><p class="page-sub">{{ po.supplier }} → {{ po.warehouse }}</p></div></div>
+<form method="post" class="card" novalidate>{% csrf_token %}
+  {% if errors %}<div class="m-4 rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger" role="alert">{% for e in errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  <div class="card-body pb-0"><div class="w-72"><label class="label" for="ref">{% translate "Supplier delivery note" %}</label><input id="ref" name="supplier_reference" class="input" value="{{ post.supplier_reference|default:'' }}"></div></div>
+  <div class="overflow-x-auto mt-4"><table class="table">
+    <thead><tr><th>{% translate "Item" %}</th><th class="num">{% translate "Outstanding" %}</th><th class="w-32">{% translate "Received now" %}</th><th class="w-40">{% translate "Batch" %}</th><th class="w-44">{% translate "Expiry date" %}</th></tr></thead>
+    <tbody>{% for ln in lines %}{% with pk=ln.pk|stringformat:'s' %}<tr>
+      <td>{{ ln.item }}<span class="block text-xs text-muted">{% blocktranslate with f=ln.factor|floatformat:"-3" u=ln.item.unit %}× {{ f }} {{ u }} per unit{% endblocktranslate %}</span></td>
+      <td class="num">{{ ln.remaining|floatformat:"-3" }}</td>
+      <td><input name="qty_{{ ln.pk }}" class="input h-8" dir="ltr" inputmode="decimal" value="{% with k='qty_'|add:pk %}{{ post|get_item:k|default:'' }}{% endwith %}" placeholder="{{ ln.remaining|floatformat:'-3' }}" aria-label="{% translate 'Received now' %}"></td>
+      <td><input name="batch_{{ ln.pk }}" class="input h-8" dir="ltr" value="{% with k='batch_'|add:pk %}{{ post|get_item:k|default:'' }}{% endwith %}" aria-label="{% translate 'Batch' %}"></td>
+      <td><input type="date" name="expiry_{{ ln.pk }}" class="input h-8" value="{% with k='expiry_'|add:pk %}{{ post|get_item:k|default:'' }}{% endwith %}" {% if ln.item.is_drug %}required{% endif %} aria-label="{% translate 'Expiry date' %}"></td>
+    </tr>{% endwith %}{% empty %}<tr><td colspan="5" class="text-muted">{% translate "Everything on this order has been received." %}</td></tr>{% endfor %}</tbody></table></div>
+  <div class="px-4 py-3 border-t border-line flex justify-end"><button class="btn-primary">{% icon "package-check" 16 %}{% translate "Receive and post" %}</button></div>
+</form>
+{% endblock %}

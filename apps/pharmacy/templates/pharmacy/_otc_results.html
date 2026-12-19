@@ -1,0 +1,4 @@
+{% load i18n %}
+{% for d in items %}<button type="button" class="menu-item h-auto py-2 justify-between" @click="$dispatch('otc-picked', {{ d|jsonify|force_escape }})">
+  <span class="text-sm">{{ d.label }}</span><span class="text-xs num {% if d.stock %}text-muted{% else %}text-danger{% endif %}">{{ d.price }} · {% if d.stock %}{{ d.stock|floatformat:0 }}{% else %}{% translate "out of stock" %}{% endif %}</span></button>
+{% empty %}<p class="px-3 py-2 text-sm text-muted">{% translate "No matching item." %}</p>{% endfor %}

@@ -1,0 +1,14 @@
+{% extends "core/crud/detail.html" %}{% load i18n %}
+{% block detail_body %}
+<div class="card mb-6"><div class="card-body"><dl class="dl">{% for label, value in fields %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl></div>
+  {% if object.status == "posted" and perms.inventory.add_supplierinvoice %}
+  {% if object.supplier_invoices.exists %}<div class="px-4 py-3 border-t border-line flex justify-end gap-2">{% for inv in object.supplier_invoices.all %}<a class="btn-secondary" href="{% url 'inventory:supplierinvoice_detail' inv.pk %}">{% icon "file-text" 16 %}{{ inv.number }}</a>{% endfor %}</div>
+  {% else %}<form method="post" action="{% url 'inventory:invoice_receipt' object.pk %}" class="px-4 py-3 border-t border-line flex flex-wrap items-end justify-end gap-3">{% csrf_token %}
+    <div class="w-56">{% field invoice_form.supplier_invoice_no %}</div><div class="w-44">{% field invoice_form.invoice_date %}</div>
+    <button class="btn-primary">{% icon "file-text" 16 %}{% translate "Record supplier invoice" %}</button></form>{% endif %}
+  {% endif %}</div>
+<div class="card"><table class="table">
+  <thead><tr><th>{% translate "Item" %}</th><th class="num">{% translate "Qty" %}</th><th>{% translate "Batch" %}</th><th>{% translate "Expiry" %}</th><th class="num">{% translate "Unit price" %}</th></tr></thead>
+  <tbody>{% for ln in lines %}<tr><td>{{ ln.order_line.item }}</td><td class="num">{{ ln.quantity|floatformat:"-3" }}</td><td class="num">{{ ln.batch_no }}</td><td class="num">{{ ln.expiry_date|date:"Y-m-d"|default:"—" }}</td><td class="num">{{ ln.order_line.unit_price|money }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

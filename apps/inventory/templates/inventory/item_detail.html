@@ -1,0 +1,19 @@
+{% extends "core/crud/detail.html" %}{% load i18n %}
+{% block detail_body %}
+<div class="grid gap-4 sm:grid-cols-3 mb-6">
+  <div class="kpi"><p class="kpi-label">{% translate "On hand" %}</p><p class="kpi-value">{{ on_hand|floatformat:"-3" }} <span class="text-sm text-muted font-normal">{{ object.unit }}</span></p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Average cost" %}</p><p class="kpi-value">{{ object.avg_cost|floatformat:2 }}</p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Sale price" %}</p><p class="kpi-value">{{ object.sale_price|money }}</p></div>
+</div>
+<div class="card mb-6"><div class="card-body"><dl class="dl">{% for label, value in fields %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl></div></div>
+<div class="grid gap-6 xl:grid-cols-2">
+  <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Batches" %}</h2></div>
+    {% if batches %}<table class="table table-dense"><thead><tr><th>{% translate "Warehouse" %}</th><th>{% translate "Batch" %}</th><th>{% translate "Expires" %}</th><th class="num">{% translate "Qty" %}</th></tr></thead><tbody>
+    {% for b in batches %}<tr><td>{{ b.warehouse }}</td><td class="num">{{ b.batch_no }}</td><td class="num {% if b.days_to_expiry is not None and b.days_to_expiry < 90 %}text-warning{% endif %}">{{ b.expiry_date|date:"Y-m-d"|default:"—" }}</td><td class="num">{{ b.quantity|floatformat:"-3" }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="px-4 py-6 text-sm text-muted">{% translate "No stock." %}</p>{% endif %}</div>
+  <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Item card" %}</h2><span class="text-xs text-muted">{% translate "Latest 50 movements" %}</span></div>
+    {% if moves %}<div class="overflow-x-auto max-h-96"><table class="table table-dense"><thead><tr><th>{% translate "Time" %}</th><th>{% translate "Type" %}</th><th>{% translate "Reference" %}</th><th class="num">{% translate "Qty" %}</th></tr></thead><tbody>
+    {% for m in moves %}<tr><td class="num">{{ m.created_at|date:"Y-m-d H:i" }}</td><td>{{ m.get_kind_display }}<span class="block text-xs text-muted">{{ m.warehouse }}</span></td><td class="num">{{ m.reference }}</td><td class="num {% if m.quantity < 0 %}text-danger{% else %}text-success{% endif %}">{{ m.quantity|floatformat:"-3" }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<p class="px-4 py-6 text-sm text-muted">{% translate "No movements yet." %}</p>{% endif %}</div>
+</div>
+{% endblock %}

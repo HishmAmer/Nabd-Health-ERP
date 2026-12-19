@@ -1,0 +1,7 @@
+{% load i18n %}
+{% if queue %}<div class="overflow-x-auto"><table class="table">
+<thead><tr><th>{% translate "Prescription" %}</th><th>{% translate "Patient" %}</th><th>{% translate "Doctor" %}</th><th class="num">{% translate "Drugs" %}</th><th>{% translate "Status" %}</th><th>{% translate "Waiting" %}</th><th></th></tr></thead>
+<tbody>{% for rx in queue %}<tr><td class="num">{{ rx.number }}</td><td><span class="font-medium">{{ rx.patient.display_name }}</span><span class="block text-xs text-muted num">{{ rx.patient.mrn }}</span></td><td>{{ rx.doctor }}</td><td class="num">{{ rx.n }}</td>
+<td>{% status_badge rx.status rx.get_status_display %}</td><td class="text-sm text-muted">{{ rx.created_at|timesince }}</td>
+<td class="text-end">{% if perms.pharmacy.add_dispense %}<a class="btn-primary btn-sm" href="{% url 'pharmacy:dispense_rx' rx.pk %}">{% icon "pill" 14 %}{% translate "Dispense" %}</a>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}{% translate "No prescriptions waiting" as t %}{% include "core/partials/empty.html" with title=t icon="pill" %}{% endif %}

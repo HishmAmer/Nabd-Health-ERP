@@ -1,0 +1,14 @@
+{% extends "core/crud/detail.html" %}{% load i18n %}
+{% block detail_body %}
+<div class="card"><div class="card-body"><dl class="dl">{% for label, value in fields %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl></div>
+  <div class="px-4 py-3 border-t border-line flex flex-wrap items-end justify-end gap-2">
+    {% if object.status == "draft" and perms.inventory.change_purchaserequest %}<form method="post" action="{% url 'inventory:request_action' object.pk 'submit' %}">{% csrf_token %}<button class="btn-primary">{% icon "send" 16 %}{% translate "Send for approval" %}</button></form>{% endif %}
+    {% if object.status == "submitted" and perms.inventory.approve_purchaserequest %}
+      <form method="post" action="{% url 'inventory:request_action' object.pk 'reject' %}" data-confirm="{% translate 'Reject this request?' %}" data-danger>{% csrf_token %}<button class="btn-ghost text-danger">{% translate "Reject" %}</button></form>
+      <form method="post" action="{% url 'inventory:request_action' object.pk 'approve' %}">{% csrf_token %}<button class="btn-primary">{% icon "check" 16 %}{% translate "Approve" %}</button></form>{% endif %}
+    {% if object.status == "approved" and perms.inventory.add_purchaseorder %}
+      <form method="post" action="{% url 'inventory:request_action' object.pk 'order' %}" class="flex items-end gap-2">{% csrf_token %}
+        <div class="w-64">{% field order_form.supplier %}</div><button class="btn-primary">{% icon "shopping-cart" 16 %}{% translate "Create purchase order" %}</button></form>{% endif %}
+    {% for po in object.orders.all %}<a class="btn-secondary" href="{% url 'inventory:purchaseorder_detail' po.pk %}">{{ po.number }}</a>{% endfor %}
+  </div></div>
+{% endblock %}

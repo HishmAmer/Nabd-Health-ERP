@@ -1,0 +1,20 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Supplier statement" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div>
+  <a href="{% url 'inventory:supplier_detail' supplier.pk %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-1">{% icon "chevron-left" 14 %}{{ supplier }}</a>
+  <h1 class="page-title">{% translate "Supplier statement" %}</h1></div>
+  <form class="flex flex-wrap items-end gap-2" method="get">
+    <div><label class="label" for="df">{% translate "From" %}</label><input id="df" type="date" name="date_from" value="{{ date_from|date:'Y-m-d' }}" class="input h-9"></div>
+    <div><label class="label" for="dt">{% translate "To" %}</label><input id="dt" type="date" name="date_to" value="{{ date_to|date:'Y-m-d' }}" class="input h-9"></div>
+    <button class="btn-secondary h-9">{% translate "Apply" %}</button>
+    <a class="btn-secondary h-9" target="_blank" href="?{% qs_replace export='pdf' %}">{% icon "printer" 16 %}PDF</a></form>
+</div>
+<div class="card"><div class="overflow-x-auto"><table class="table">
+  <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Reference" %}</th><th>{% translate "Document" %}</th><th class="num">{% translate "Invoices" %}</th><th class="num">{% translate "Payments" %}</th><th class="num">{% translate "Balance" %}</th></tr></thead>
+  <tbody><tr class="bg-page"><td colspan="5" class="font-medium">{% translate "Opening balance" %}</td><td class="num font-medium">{{ st.opening|money }}</td></tr>
+  {% for r in st.rows %}<tr><td class="num">{{ r.date|date:"Y-m-d" }}</td><td class="num">{% if r.kind == "invoice" %}<a class="link" href="{% url 'inventory:supplierinvoice_detail' r.pk %}">{{ r.ref }}</a>{% else %}{{ r.ref }}{% endif %}</td><td class="num">{{ r.doc }}</td>
+    <td class="num">{% if r.credit %}{{ r.credit|money }}{% endif %}</td><td class="num">{% if r.debit %}{{ r.debit|money }}{% endif %}</td><td class="num">{{ r.balance|money }}</td></tr>{% endfor %}</tbody>
+  <tfoot><tr class="font-semibold"><td colspan="5" class="px-3 py-2">{% translate "Closing balance" %}</td><td class="num px-3">{{ st.closing|money }}</td></tr></tfoot>
+</table></div></div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Dispense" %} {{ rx.number }}{% endblock %}
+{% block content %}
+<div class="page-header"><div>
+  <a href="{% url 'pharmacy:home' %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-1">{% icon "chevron-left" 14 %}{% translate "Pharmacy" %}</a>
+  <h1 class="page-title">{% translate "Dispense" %} <span class="num">{{ rx.number }}</span></h1>
+  <p class="page-sub">{{ rx.patient.display_name }} · <span class="num">{{ rx.patient.mrn }}</span> · {{ rx.doctor }} · <span class="num">{{ rx.created_at|date:"Y-m-d" }}</span></p></div>
+  {% if perms.emr.print_prescription %}<a class="btn-secondary" target="_blank" href="{% url 'emr:prescription_pdf' rx.pk %}">{% icon "printer" 16 %}{% translate "Prescription" %}</a>{% endif %}
+</div>
+{% if allergies %}<div class="mb-4 rounded-lg border border-danger/40 bg-danger/5 px-4 py-3 text-sm text-danger flex gap-2" role="alert">{% icon "triangle-alert" 18 %}<span>{% translate "Drug allergies" %}: {% for a in allergies %}<b>{{ a.allergen }}</b>{% if not forloop.last %}، {% endif %}{% endfor %}</span></div>{% endif %}
+{% if rx.override_reason %}<div class="mb-4 rounded-lg border border-warning/40 bg-warning/5 px-4 py-3 text-sm">{% translate "The doctor overrode a safety warning" %}: {{ rx.override_reason }}</div>{% endif %}
+<form method="post" class="card" novalidate>{% csrf_token %}
+  <div class="card-header"><h2 class="card-title">{% translate "Drugs" %}</h2><span class="text-sm text-muted">{% blocktranslate with w=warehouse %}From {{ w }} · earliest expiry first{% endblocktranslate %}</span></div>
+  <div class="overflow-x-auto"><table class="table">
+    <thead><tr><th>{% translate "Drug" %}</th><th>{% translate "Directions" %}</th><th class="num">{% translate "Prescribed" %}</th><th class="num">{% translate "Given" %}</th><th class="num">{% translate "In stock" %}</th><th class="w-32">{% translate "Give now" %}</th></tr></thead>
+    <tbody>{% for pi in items %}<tr>
+      <td><span class="font-medium">{{ pi.item }}</span>{% if pi.item.is_controlled %} <span class="badge badge-danger">{% translate "Controlled" %}</span>{% endif %}<span class="block text-xs text-muted">{{ pi.item.generic_name }}</span></td>
+      <td class="text-sm">{{ pi.dose }} · {{ pi.get_frequency_display }} · {{ pi.duration_days }} {% translate "days" %}{% if pi.instructions %}<span class="block text-xs text-muted">{{ pi.instructions }}</span>{% endif %}</td>
+      <td class="num">{{ pi.quantity|floatformat:"-3" }}</td><td class="num">{{ pi.dispensed_quantity|floatformat:"-3" }}</td>
+      <td class="num {% if pi.available < pi.remaining_quantity %}text-danger font-medium{% endif %}">{{ pi.available|floatformat:"-3" }}</td>
+      <td>{% if pi.remaining_quantity > 0 %}<input name="q_{{ pi.pk }}" value="{{ pi.suggested|floatformat:'-3' }}" class="input h-8" dir="ltr" inputmode="decimal" aria-label="{% translate 'Give now' %}">{% else %}<span class="badge badge-success">{% translate "Done" %}</span>{% endif %}</td>
+    </tr>{% endfor %}</tbody></table></div>
+  <div class="card-body grid gap-4 sm:grid-cols-2 border-t border-line">
+    {% if needs_witness %}<div><label class="label" for="witness">{% translate "Witness for controlled drugs" %}<span class="req">*</span></label>
+      <select id="witness" name="witness" class="select" required><option value="">—</option>{% for u in witnesses %}<option value="{{ u.pk }}">{{ u.display_name }}</option>{% endfor %}</select></div>{% endif %}
+    <div><label class="label" for="notes">{% translate "Notes" %}</label><input id="notes" name="notes" class="input"></div>
+  </div>
+  <div class="px-4 py-3 border-t border-line flex justify-end"><button class="btn-primary">{% icon "check" 16 %}{% translate "Dispense" %}</button></div>
+</form>
+{% endblock %}

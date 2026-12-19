@@ -1,0 +1,24 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Stock on hand" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><a href="{% url 'inventory:home' %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-1">{% icon "chevron-left" 14 %}{% translate "Inventory" %}</a>
+    <h1 class="page-title">{% translate "Stock on hand" %}</h1></div>
+  {% if perms.inventory.print_item %}<a class="btn-secondary" href="?{% qs_replace export="xlsx" %}">{% icon "file-spreadsheet" 16 %}{% translate "Excel" %}</a>{% endif %}
+</div>
+<div class="card">
+  <form class="card-header flex-wrap gap-3" method="get">
+    <div class="relative w-64"><span class="absolute inset-y-0 start-3 flex items-center text-muted">{% icon "search" 16 %}</span>
+      <input name="q" value="{{ q }}" class="input ps-9 h-9" placeholder="{% translate 'Name, code or generic' %}" aria-label="{% translate 'Search' %}"></div>
+    <select name="warehouse" class="select h-9 w-48" onchange="this.form.submit()" aria-label="{% translate 'Warehouse' %}"><option value="">{% translate "All warehouses" %}</option>
+      {% for w in warehouses %}<option value="{{ w.pk }}" {% if w == warehouse %}selected{% endif %}>{{ w }}</option>{% endfor %}</select>
+    <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="low" value="1" class="checkbox" onchange="this.form.submit()" {% if request.GET.low %}checked{% endif %}>{% translate "Below reorder level" %}</label>
+    <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="all" value="1" class="checkbox" onchange="this.form.submit()" {% if request.GET.all %}checked{% endif %}>{% translate "Include zero stock" %}</label>
+  </form>
+  {% if items %}<div class="overflow-x-auto max-h-[70vh]"><table class="table">
+    <thead><tr><th>{% translate "Code" %}</th><th>{% translate "Item" %}</th><th>{% translate "Unit" %}</th><th class="num">{% translate "On hand" %}</th><th class="num">{% translate "Reorder level" %}</th><th class="num">{% translate "Average cost" %}</th><th class="num">{% translate "Value" %}</th></tr></thead>
+    <tbody>{% for i in items %}<tr><td class="num">{{ i.sku }}</td><td><a class="link" href="{% url 'inventory:item_detail' i.pk %}">{{ i }}</a>{% if i.is_controlled %} <span class="badge badge-danger">{% translate "Controlled" %}</span>{% endif %}</td><td>{{ i.unit }}</td>
+      <td class="num font-medium {% if i.reorder_level and i.on_hand <= i.reorder_level %}text-warning{% endif %}">{{ i.on_hand|floatformat:"-3" }}</td><td class="num">{{ i.reorder_level|floatformat:"-3" }}</td><td class="num">{{ i.avg_cost|floatformat:2 }}</td><td class="num">{{ i.stock_value|money }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}{% translate "No stock matches these filters" as t %}{% include "core/partials/empty.html" with title=t icon="boxes" %}{% endif %}
+</div>
+{% endblock %}

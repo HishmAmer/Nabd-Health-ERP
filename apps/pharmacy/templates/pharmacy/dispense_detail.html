@@ -1,0 +1,32 @@
+{% extends "core/crud/detail.html" %}{% load i18n %}
+{% block detail_body %}
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+  <form method="post" action="{% url 'pharmacy:return' object.pk %}" class="card min-w-0" x-data="{ returning: false }">{% csrf_token %}
+    <div class="card-header"><h2 class="card-title">{% translate "Items" %}</h2>
+      {% if perms.pharmacy.add_pharmacyreturn and object.status != "returned" %}<button type="button" class="btn-ghost btn-sm" @click="returning = !returning">{% icon "undo-2" 14 %}{% translate "Return items" %}</button>{% endif %}</div>
+    <div class="overflow-x-auto"><table class="table">
+      <thead><tr><th>{% translate "Item" %}</th><th>{% translate "Batch" %}</th><th class="num">{% translate "Qty" %}</th><th class="num">{% translate "Price" %}</th><th class="num">{% translate "Total" %}</th><th class="num">{% translate "Returned" %}</th><th x-show="returning" x-cloak class="w-28">{% translate "Return" %}</th></tr></thead>
+      <tbody>{% for ln in lines %}<tr><td>{{ ln.item }}</td><td class="num">{{ ln.batch.batch_no }}<span class="block text-xs text-muted">{{ ln.batch.expiry_date|date:"Y-m-d" }}</span></td><td class="num">{{ ln.quantity|floatformat:"-3" }}</td><td class="num">{{ ln.unit_price|money }}</td><td class="num">{{ ln.line_total|money }}</td><td class="num">{% if ln.returned_quantity %}{{ ln.returned_quantity|floatformat:"-3" }}{% endif %}</td>
+        <td x-show="returning" x-cloak>{% if ln.returnable > 0 %}<input name="r_{{ ln.pk }}" class="input h-8" dir="ltr" inputmode="decimal" placeholder="{{ ln.returnable|floatformat:'-3' }}" aria-label="{% translate 'Return' %}">{% endif %}</td></tr>{% endfor %}</tbody>
+      <tfoot class="text-sm"><tr><td colspan="4" class="text-end px-3 py-1">{% translate "Subtotal" %}</td><td class="num px-3">{{ object.subtotal|money }}</td><td colspan="2"></td></tr>
+        <tr><td colspan="4" class="text-end px-3 py-1">{% translate "VAT" %}</td><td class="num px-3">{{ object.vat_amount|money }}</td><td colspan="2"></td></tr>
+        <tr class="font-semibold"><td colspan="4" class="text-end px-3 py-2">{% translate "Total" %}</td><td class="num px-3">{{ object.total|money }}</td><td colspan="2"></td></tr></tfoot>
+    </table></div>
+    <div x-show="returning" x-cloak class="px-4 py-3 border-t border-line flex items-end gap-3">
+      <div class="flex-1"><label class="label" for="reason">{% translate "Reason" %}<span class="req">*</span></label><input id="reason" name="reason" class="input" required></div>
+      <button class="btn-primary">{% translate "Record return" %}</button></div>
+  </form>
+  <aside class="space-y-6">
+    <div class="card"><div class="card-body"><dl class="space-y-3 text-sm">
+      <div><dt class="text-muted">{% translate "Patient / customer" %}</dt><dd>{% if object.patient %}<a class="link" href="{% url 'patients:patient_detail' object.patient_id %}">{{ object.patient.display_name }}</a>{% else %}{{ object.customer }}{% endif %}</dd></div>
+      {% if object.prescription %}<div><dt class="text-muted">{% translate "Prescription" %}</dt><dd><a class="link num" href="{% url 'emr:prescription_detail' object.prescription_id %}">{{ object.prescription.number }}</a></dd></div>{% endif %}
+      <div><dt class="text-muted">{% translate "Pharmacist" %}</dt><dd>{{ object.created_by|default:"—" }}</dd></div>
+      {% if object.witness %}<div><dt class="text-muted">{% translate "Witness" %}</dt><dd>{{ object.witness }}</dd></div>{% endif %}
+      <div><dt class="text-muted">{% translate "Time" %}</dt><dd class="num">{{ object.created_at|date:"Y-m-d H:i" }}</dd></div>
+    </dl></div>
+    {% if perms.pharmacy.print_dispense %}<div class="px-4 py-3 border-t border-line"><a class="btn-secondary w-full" target="_blank" href="{% url 'pharmacy:receipt' object.pk %}">{% icon "printer" 16 %}{% translate "Print receipt" %}</a></div>{% endif %}</div>
+    {% if returns %}<div class="card"><div class="card-header"><h2 class="card-title">{% translate "Returns" %}</h2></div><ul class="divide-y divide-line">{% for r in returns %}
+      <li class="px-4 py-2.5 text-sm"><span class="flex justify-between"><span class="num">{{ r.number }}</span><span class="num">{{ r.total|money }}</span></span><span class="block text-xs text-muted">{{ r.reason }}</span></li>{% endfor %}</ul></div>{% endif %}
+  </aside>
+</div>
+{% endblock %}
