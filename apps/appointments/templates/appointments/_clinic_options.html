@@ -1,0 +1,1 @@
+<option value="">—</option>{% for c in clinics %}<option value="{{ c.pk }}" {% if forloop.first %}selected{% endif %}>{{ c }}</option>{% endfor %}

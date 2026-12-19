@@ -1,0 +1,24 @@
+{% load i18n %}
+<div class="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-10 p-10 h-full">
+  <section>
+    <h2 class="text-white/50 text-xl mb-4">{% translate "Now serving" %}</h2>
+    <div class="space-y-3">
+      {% for a in called %}
+        <div class="flex items-center justify-between rounded-lg px-8 py-5 {% if forloop.first %}bg-[#0E6B6B]{% else %}bg-white/5{% endif %}">
+          <span class="text-6xl font-semibold num">{{ a.queue_number }}</span>
+          <span class="text-end"><span class="block text-3xl">{{ a.clinic.name_ar }}</span>{% if a.clinic.room %}<span class="block text-white/60 text-xl">{{ a.clinic.room }}</span>{% endif %}</span>
+        </div>
+      {% empty %}
+        <p class="text-white/40 text-2xl">{% translate "Please wait to be called." %}</p>
+      {% endfor %}
+    </div>
+  </section>
+  <section>
+    <h2 class="text-white/50 text-xl mb-4">{% translate "Next" %}</h2>
+    <div class="grid grid-cols-2 gap-3">
+      {% for a in waiting %}
+        <div class="rounded-lg bg-white/5 px-6 py-4"><div class="text-4xl font-semibold num">{{ a.queue_number }}</div><div class="text-white/60 text-lg truncate">{{ a.clinic.name_ar }}</div></div>
+      {% endfor %}
+    </div>
+  </section>
+</div>

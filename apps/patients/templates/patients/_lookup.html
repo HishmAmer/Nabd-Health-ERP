@@ -1,0 +1,7 @@
+{% load i18n %}
+{% for p in results %}
+  <button type="button" class="menu-item h-auto py-2 flex-col items-start" @click="$dispatch('patient-picked', { id: {{ p.pk }}, label: '{{ p.display_name|escapejs }} · {{ p.mrn }}', target: '{{ target }}' })">
+    <span class="text-sm">{{ p.display_name }}</span><span class="text-xs text-muted num">{{ p.mrn }} · {{ p.mobile }}</span></button>
+{% empty %}
+  {% if q|length >= 2 %}<p class="px-3 py-3 text-sm text-muted">{% translate "No matching patient." %} {% if perms.patients.add_patient %}<a class="link" href="{% url 'patients:patient_create' %}" target="_blank">{% translate "Register new" %}</a>{% endif %}</p>{% endif %}
+{% endfor %}

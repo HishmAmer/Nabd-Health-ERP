@@ -1,0 +1,21 @@
+{% extends "core/crud/form.html" %}{% load i18n %}
+{% block form_body %}
+{% if form.duplicates %}
+  <div class="rounded-lg border border-warning/40 bg-warning/5 p-4">
+    <p class="font-medium text-warning flex items-center gap-2">{% icon "triangle-alert" 18 %}{% translate "Check before saving: similar files found" %}</p>
+    <ul class="mt-2 space-y-1 text-sm">
+      {% for p in form.duplicates %}<li><a class="link" href="{% url 'patients:patient_detail' p.pk %}" target="_blank">{{ p.display_name }}</a> · <span class="num">{{ p.mrn }}</span> · <span class="num">{{ p.mobile }}</span>{% if p.national_id %} · <span class="num">{{ p.national_id }}</span>{% endif %}</li>{% endfor %}
+    </ul>
+    <label class="mt-3 inline-flex items-center gap-2 text-sm">{{ form.confirm_duplicate }}{{ form.confirm_duplicate.label }}</label>
+  </div>
+{% endif %}
+<section><h2 class="form-section-title">{% translate "Identity" %}</h2>
+  <div class="form-section">{% field form.name_ar %}{% field form.name_en %}{% field form.gender %}{% field form.date_of_birth %}{% field form.id_type %}{% field form.national_id %}{% field form.nationality %}{% field form.preferred_language %}</div></section>
+<section><h2 class="form-section-title">{% translate "Contact" %}</h2>
+  <div class="form-section">{% field form.mobile %}{% field form.email %}{% field form.address %}</div></section>
+<section><h2 class="form-section-title">{% translate "Medical" %}</h2>
+  <div class="form-section">{% field form.blood_type %}{% field form.chronic_conditions span="sm:col-span-2" %}</div></section>
+<section><h2 class="form-section-title">{% translate "Emergency contact" %}</h2>
+  <div class="form-section">{% field form.emergency_name %}{% field form.emergency_phone %}{% field form.emergency_relation %}</div></section>
+<section><div class="form-section">{% field form.notes span="sm:col-span-2 lg:col-span-3" %}</div></section>
+{% endblock %}

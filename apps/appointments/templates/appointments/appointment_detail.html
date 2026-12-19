@@ -1,0 +1,48 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{{ object.number }}{% endblock %}
+{% block content %}
+<a href="{% url 'appointments:appointment_list' %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-2">{% icon "chevron-left" 14 %}{% translate "Appointments" %}</a>
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><span class="num">{{ object.number }}</span></h1>
+    <div class="mt-1 flex items-center gap-2">{% status_badge object.status object.get_status_display %}{% if object.kind == "walk_in" %}<span class="badge badge-neutral">{{ object.get_kind_display }}</span>{% endif %}</div>
+  </div>
+  {% if perms.appointments.change_appointment %}
+  <div class="flex flex-wrap gap-2">
+    {% with s=object.status %}
+      {% if s == "booked" %}<form method="post" action="{% url 'appointments:action' object.pk 'confirm' %}">{% csrf_token %}<button class="btn-secondary">{% icon "check" 16 %}{% translate "Confirm" %}</button></form>{% endif %}
+      {% if s == "booked" or s == "confirmed" %}<form method="post" action="{% url 'appointments:action' object.pk 'check_in' %}">{% csrf_token %}<button class="btn-primary">{% icon "log-in" 16 %}{% translate "Check in" %}</button></form>{% endif %}
+      {% if s == "arrived" %}<form method="post" action="{% url 'appointments:action' object.pk 'call' %}">{% csrf_token %}<button class="btn-secondary">{% icon "megaphone" 16 %}{% translate "Call" %}</button></form>
+        {% if perms.emr.add_visit %}<form method="post" action="{% url 'appointments:action' object.pk 'start' %}">{% csrf_token %}<button class="btn-primary">{% icon "stethoscope" 16 %}{% translate "Start consultation" %}</button></form>{% endif %}{% endif %}
+      {% if s == "in_consultation" and object.visit %}<a class="btn-primary" href="{% url 'emr:visit_workspace' object.visit.pk %}">{% icon "clipboard-pulse" 16 %}{% translate "Open visit" %}</a>{% endif %}
+      {% if s == "booked" or s == "confirmed" or s == "arrived" %}
+        <form method="post" action="{% url 'appointments:action' object.pk 'no_show' %}" data-confirm="{% translate 'Mark as no-show?' %}">{% csrf_token %}<button class="btn-ghost">{% translate "No-show" %}</button></form>
+        <form method="post" action="{% url 'appointments:action' object.pk 'cancel' %}" data-confirm="{% translate 'Cancel this appointment? The patient will be notified.' %}" data-danger>{% csrf_token %}<button class="btn-ghost text-danger">{% icon "x" 16 %}{% translate "Cancel appointment" %}</button></form>
+      {% endif %}
+    {% endwith %}
+  </div>
+  {% endif %}
+</div>
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="card lg:col-span-2"><div class="card-body"><dl class="dl">
+    <div><dt>{% translate "Patient" %}</dt><dd><a class="link" href="{% url 'patients:patient_detail' object.patient_id %}">{{ object.patient.display_name }}</a> <span class="text-muted num">{{ object.patient.mrn }}</span></dd></div>
+    <div><dt>{% translate "Doctor" %}</dt><dd>{{ object.doctor }}</dd></div>
+    <div><dt>{% translate "Clinic" %}</dt><dd>{{ object.clinic }}{% if object.clinic.room %} · {{ object.clinic.room }}{% endif %}</dd></div>
+    <div><dt>{% translate "Time" %}</dt><dd class="num">{{ object.start|date:"Y-m-d H:i" }} – {{ object.end|time:"H:i" }}</dd></div>
+    <div><dt>{% translate "Booked via" %}</dt><dd>{{ object.get_source_display }}</dd></div>
+    <div><dt>{% translate "Queue number" %}</dt><dd class="num text-lg font-semibold">{{ object.queue_number|default:"—" }}</dd></div>
+    {% if object.notes %}<div class="sm:col-span-2"><dt>{% translate "Notes" %}</dt><dd>{{ object.notes }}</dd></div>{% endif %}
+    {% if object.cancel_reason %}<div class="sm:col-span-2"><dt>{% translate "Cancellation reason" %}</dt><dd>{{ object.cancel_reason }}</dd></div>{% endif %}
+  </dl></div></div>
+  <div class="card h-fit"><div class="card-header"><h2 class="card-title">{% translate "Progress" %}</h2></div>
+    <ol class="card-body space-y-3 text-sm">
+      <li class="flex justify-between"><span class="text-muted">{% translate "Booked" %}</span><span class="num">{{ object.created_at|date:"m-d H:i" }}</span></li>
+      <li class="flex justify-between"><span class="text-muted">{% translate "Arrived" %}</span><span class="num">{{ object.checked_in_at|date:"H:i"|default:"—" }}</span></li>
+      <li class="flex justify-between"><span class="text-muted">{% translate "Called" %}</span><span class="num">{{ object.called_at|date:"H:i"|default:"—" }}</span></li>
+      <li class="flex justify-between"><span class="text-muted">{% translate "Consultation" %}</span><span class="num">{{ object.started_at|date:"H:i"|default:"—" }}</span></li>
+      <li class="flex justify-between"><span class="text-muted">{% translate "Finished" %}</span><span class="num">{{ object.finished_at|date:"H:i"|default:"—" }}</span></li>
+      {% if object.waiting_minutes is not None %}<li class="flex justify-between pt-3 border-t border-line"><span class="text-muted">{% translate "Waiting time" %}</span><span><span class="num">{{ object.waiting_minutes }}</span> {% translate "min" %}</span></li>{% endif %}
+    </ol>
+  </div>
+</div>
+{% endblock %}

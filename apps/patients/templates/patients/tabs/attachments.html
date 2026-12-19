@@ -1,0 +1,13 @@
+{% load i18n %}
+<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+  <div class="card">{% if items %}<table class="table"><thead><tr><th>{% translate "Title" %}</th><th>{% translate "Category" %}</th><th>{% translate "Uploaded" %}</th><th></th></tr></thead><tbody>
+  {% for a in items %}<tr><td><a class="link" href="{{ a.file.url }}" target="_blank">{{ a.title }}</a>{% if a.notes %}<div class="text-xs text-muted">{{ a.notes }}</div>{% endif %}</td><td>{{ a.get_category_display }}</td><td class="num">{{ a.created_at|date:"Y-m-d" }}</td>
+  <td class="text-end">{% if perms.patients.delete_patientattachment %}<form method="post" action="{% url 'patients:delete_attachment' a.pk %}" data-confirm="{% translate 'Delete this file?' %}" data-danger>{% csrf_token %}<button class="btn-icon h-8 w-8" aria-label="{% translate 'Delete' %}">{% icon "trash-2" 16 %}</button></form>{% endif %}</td></tr>{% endfor %}
+  </tbody></table>{% else %}{% translate "No files yet" as t %}{% translate "Upload ID copies, old reports or images." as tx %}{% include "core/partials/empty.html" with title=t text=tx icon="paperclip" %}{% endif %}</div>
+  {% if perms.patients.add_patientattachment %}
+  <form method="post" enctype="multipart/form-data" action="{% url 'patients:upload_attachment' patient.pk %}" class="card h-fit">{% csrf_token %}
+    <div class="card-header"><h2 class="card-title">{% translate "Upload file" %}</h2></div>
+    <div class="card-body space-y-3">{% field form.category %}{% field form.title %}{% field form.file %}{% field form.notes %}</div>
+    <div class="px-4 py-3 border-t border-line flex justify-end"><button class="btn-primary">{% icon "upload" 16 %}{% translate "Upload" %}</button></div>
+  </form>{% endif %}
+</div>

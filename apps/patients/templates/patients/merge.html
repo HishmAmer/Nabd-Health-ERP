@@ -1,0 +1,12 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block content %}
+{% translate "Merge duplicate file" as t %}{% url 'patients:patient_detail' object.pk as back %}
+{% include "core/partials/page_header.html" with title=t back=back back_label=object.display_name %}
+<form method="post" class="card max-w-xl" data-confirm="{% translate 'Merge the files? This cannot be undone.' %}" data-danger>{% csrf_token %}
+  <div class="card-body space-y-4">
+    <p class="text-sm text-muted">{% blocktranslate with mrn=object.mrn %}Every appointment, visit, result and invoice of the duplicate will move to file {{ mrn }}. The duplicate is archived.{% endblocktranslate %}</p>
+    {% field form.duplicate %}
+  </div>
+  <div class="px-4 py-3 border-t border-line flex justify-end gap-2"><a href="{{ back }}" class="btn-secondary">{% translate "Cancel" %}</a><button class="btn-danger">{% translate "Merge" %}</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% load i18n %}
+{% if not doctor %}
+  <p class="text-sm text-muted py-6 text-center">{% translate "Choose a doctor to see free times." %}</p>
+{% elif slots %}
+  <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+    {% for s in slots %}
+      <button type="button" class="h-9 rounded-md border text-sm num transition-colors"
+              :class="slot === '{{ s.start|date:"c" }}' ? 'bg-primary text-primary-on border-primary' : 'border-line hover:border-primary hover:text-primary'"
+              @click="slot = '{{ s.start|date:"c" }}'; document.getElementById('id_clinic').value = '{{ s.clinic_id }}'">{{ s.start|time:"H:i" }}</button>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-sm text-muted py-6 text-center">{% blocktranslate with d=day|date:"Y-m-d" %}No free times on {{ d }}. Try another day.{% endblocktranslate %}</p>
+{% endif %}

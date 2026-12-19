@@ -1,0 +1,36 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Book appointment" %}{% endblock %}
+{% block content %}
+{% translate "Book appointment" as t %}{% url 'appointments:calendar' as back %}{% translate "Appointments" as bl %}
+{% include "core/partials/page_header.html" with title=t back=back back_label=bl %}
+<form method="post" class="grid gap-6 lg:grid-cols-2 max-w-6xl" novalidate x-data="{ slot: '{{ form.slot.value|default:"" }}' }">
+  {% csrf_token %}
+  <div class="card h-fit"><div class="card-body space-y-4">
+    {% if form.non_field_errors %}<div class="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+    {% include "partials/patient_picker.html" with field=form.patient selected=patient %}
+    <div hx-get="{% url 'appointments:slots' %}" hx-trigger="change from:#id_doctor delay:150ms, change from:#id_clinic, change from:#id_date, load" hx-target="#slots" hx-include="#id_doctor, #id_clinic, #id_date" class="grid gap-4 sm:grid-cols-2">
+      <div class="{% if form.doctor.errors %}field-error{% endif %}"><label class="label" for="id_doctor">{{ form.doctor.label }}<span class="req">*</span></label>
+        <select name="doctor" id="id_doctor" class="select" required hx-get="{% url 'appointments:doctor_clinics' %}" hx-target="#id_clinic" hx-trigger="change">
+          <option value="">—</option>{% for d in form.fields.doctor.queryset %}<option value="{{ d.pk }}" {% if form.doctor.value|stringformat:"s" == d.pk|stringformat:"s" %}selected{% endif %}>{{ d }}{% if d.specialty %} · {{ d.specialty }}{% endif %}</option>{% endfor %}
+        </select>{% for e in form.doctor.errors %}<p class="error-text">{{ e }}</p>{% endfor %}</div>
+      {% field form.clinic %}
+      {% field form.date %}
+      {% field form.source %}
+    </div>
+    {% field form.notes %}
+    {% field form.is_follow_up %}
+  </div></div>
+  <div class="card h-fit">
+    <div class="card-header"><h2 class="card-title">{% translate "Available times" %}</h2></div>
+    <div class="card-body">
+      <input type="hidden" name="slot" :value="slot">
+      <div id="slots"><div class="grid grid-cols-4 gap-2">{% for i in "12345678" %}<div class="skeleton h-9"></div>{% endfor %}</div></div>
+      {% if form.slot.errors %}<p class="error-text">{% translate "Choose a time." %}</p>{% endif %}
+    </div>
+    <div class="px-4 py-3 border-t border-line flex justify-end gap-2">
+      <a href="{{ back }}" class="btn-secondary">{% translate "Cancel" %}</a>
+      <button class="btn-primary" :disabled="!slot">{% icon "check" 16 %}{% translate "Book" %}</button>
+    </div>
+  </div>
+</form>
+{% endblock %}

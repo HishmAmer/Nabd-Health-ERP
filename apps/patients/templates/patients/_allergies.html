@@ -1,0 +1,20 @@
+{% load i18n %}
+<div id="allergies" class="flex flex-wrap items-center gap-2" x-data="{ add: false }">
+  {% for a in allergies %}
+    <span class="badge badge-danger" title="{{ a.reaction }}">{% icon "triangle-alert" 12 %}{{ a.allergen }}{% if a.severity == "severe" %} · {{ a.get_severity_display }}{% endif %}
+      {% if perms.patients.delete_allergy %}<button class="ms-1 opacity-70 hover:opacity-100" hx-post="{% url 'patients:remove_allergy' a.pk %}" hx-target="#allergies" hx-swap="outerHTML" hx-confirm="{% translate 'Remove this allergy?' %}" aria-label="{% translate 'Remove' %}">×</button>{% endif %}</span>
+  {% empty %}
+    <span class="badge badge-neutral">{% translate "No known allergies" %}</span>
+  {% endfor %}
+  {% if perms.patients.add_allergy %}
+    <button type="button" class="text-sm link" @click="add = !add" x-show="!add">+ {% translate "Allergy" %}</button>
+    <form x-show="add" x-cloak class="flex flex-wrap items-end gap-2 w-full mt-2" hx-post="{% url 'patients:add_allergy' object.pk %}" hx-target="#allergies" hx-swap="outerHTML">
+      <div class="w-32">{{ allergy_form.kind }}</div>
+      <div class="w-48">{{ allergy_form.allergen }}</div>
+      <div class="w-48">{{ allergy_form.reaction }}</div>
+      <div class="w-32">{{ allergy_form.severity }}</div>
+      <button class="btn-primary btn-sm">{% translate "Add" %}</button>
+      <button type="button" class="btn-ghost btn-sm" @click="add = false">{% translate "Cancel" %}</button>
+    </form>
+  {% endif %}
+</div>

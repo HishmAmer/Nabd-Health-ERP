@@ -1,0 +1,26 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Waiting list" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">{% translate "Waiting list" %}</h1><p class="page-sub">{% now "l j F" %}</p></div>
+  <div class="flex gap-2">
+    {% if branch %}<a href="{% url 'appointments:display' branch.code %}" target="_blank" class="btn-secondary">{% icon "monitor" 16 %}{% translate "Open waiting screen" %}</a>{% endif %}
+  </div>
+</div>
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+  <div id="queue-board" hx-get="{% url 'appointments:queue_board' %}" hx-trigger="every 20s" hx-swap="innerHTML">{% include "appointments/_queue_board.html" %}</div>
+  {% if perms.appointments.add_appointment %}
+  <form method="post" class="card h-fit" novalidate>{% csrf_token %}
+    <div class="card-header"><h2 class="card-title">{% translate "Add walk-in" %}</h2></div>
+    <div class="card-body space-y-3">
+      {% include "partials/patient_picker.html" with field=form.patient %}
+      <div class="{% if form.doctor.errors %}field-error{% endif %}"><label class="label" for="wi-doctor">{{ form.doctor.label }}<span class="req">*</span></label>
+        <select name="doctor" id="wi-doctor" class="select" hx-get="{% url 'appointments:doctor_clinics' %}" hx-target="#id_clinic" hx-trigger="change">
+          <option value="">—</option>{% for d in form.fields.doctor.queryset %}<option value="{{ d.pk }}">{{ d }}</option>{% endfor %}</select></div>
+      {% field form.clinic %}{% field form.notes %}
+    </div>
+    <div class="px-4 py-3 border-t border-line flex justify-end"><button class="btn-primary">{% icon "user-plus" 16 %}{% translate "Add to queue" %}</button></div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

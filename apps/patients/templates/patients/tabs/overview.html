@@ -1,0 +1,18 @@
+{% load i18n %}
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="card lg:col-span-2"><div class="card-header"><h2 class="card-title">{% translate "Patient details" %}</h2></div><div class="card-body"><dl class="dl">
+    <div><dt>{% translate "Name (Arabic)" %}</dt><dd>{{ patient.name_ar }}</dd></div>
+    <div><dt>{% translate "Name (English)" %}</dt><dd>{{ patient.name_en|default:"—" }}</dd></div>
+    <div><dt>{% translate "Date of birth" %}</dt><dd class="num">{{ patient.date_of_birth|date:"Y-m-d" }}</dd></div>
+    <div><dt>{{ patient.get_id_type_display }}</dt><dd class="num">{{ patient.national_id|default:"—" }}</dd></div>
+    <div><dt>{% translate "Nationality" %}</dt><dd>{{ patient.nationality|default:"—" }}</dd></div>
+    <div><dt>{% translate "Email" %}</dt><dd class="ltr-inline">{{ patient.email|default:"—" }}</dd></div>
+    <div class="sm:col-span-2"><dt>{% translate "Address" %}</dt><dd>{{ patient.address|default:"—" }}</dd></div>
+    <div class="sm:col-span-2 lg:col-span-3"><dt>{% translate "Chronic conditions" %}</dt><dd>{{ patient.chronic_conditions|default:"—"|linebreaksbr }}</dd></div>
+    {% if patient.notes %}<div class="sm:col-span-2 lg:col-span-3"><dt>{% translate "Notes" %}</dt><dd>{{ patient.notes|linebreaksbr }}</dd></div>{% endif %}
+  </dl></div></div>
+  <div class="card h-fit"><div class="card-header"><h2 class="card-title">{% translate "Emergency contact" %}</h2></div><div class="card-body">
+    {% if patient.emergency_name %}<p class="font-medium">{{ patient.emergency_name }}</p><p class="text-sm text-muted">{{ patient.emergency_relation }}</p><p class="num mt-1">{{ patient.emergency_phone }}</p>
+    {% else %}<p class="text-sm text-muted">{% translate "Not recorded." %}</p>{% endif %}
+  </div></div>
+</div>

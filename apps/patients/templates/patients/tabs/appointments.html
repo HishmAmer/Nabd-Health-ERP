@@ -1,0 +1,5 @@
+{% load i18n %}
+<div class="card">{% if items %}<div class="overflow-x-auto"><table class="table">
+<thead><tr><th>{% translate "Number" %}</th><th>{% translate "Date" %}</th><th>{% translate "Doctor" %}</th><th>{% translate "Clinic" %}</th><th>{% translate "Status" %}</th></tr></thead>
+<tbody>{% for a in items %}<tr><td><a class="link num" href="{% url 'appointments:appointment_detail' a.pk %}">{{ a.number }}</a></td><td class="num">{{ a.start|date:"Y-m-d H:i" }}</td><td>{{ a.doctor }}</td><td>{{ a.clinic }}</td><td>{% status_badge a.status a.get_status_display %}</td></tr>{% endfor %}</tbody>
+</table></div>{% else %}{% translate "No appointments yet" as t %}{% url 'appointments:book' as bu %}{% translate "Book" as bl %}{% include "core/partials/empty.html" with title=t icon="calendar-days" %}{% endif %}</div>

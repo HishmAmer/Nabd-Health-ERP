@@ -41,6 +41,7 @@ ROLE_GRANTS = {
     "doctor": [
         "patients.*:vr",
         "patients.patientattachment:va",
+        "patients.allergy:vacd",
         "appointments.*:v",
         "appointments.appointment:c",
         "emr.*:vacr",
@@ -59,6 +60,7 @@ ROLE_GRANTS = {
     ],
     "nurse": [
         "patients.*:vr",
+        "patients.allergy:vac",
         "appointments.*:vc",
         "emr.visit:vc",
         "emr.*:v",

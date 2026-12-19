@@ -1,0 +1,21 @@
+{% load i18n %}{# Usage: include with field=form.patient selected=patient #}
+<div x-data="{ open: false, label: '{% if selected %}{{ selected.display_name|escapejs }} · {{ selected.mrn }}{% endif %}', id: '{{ selected.pk|default:"" }}' }"
+     @patient-picked.window="if ($event.detail.target === '{{ field.html_name }}') { id = $event.detail.id; label = $event.detail.label; open = false; $nextTick(() => $refs.hidden.dispatchEvent(new Event('change', { bubbles: true }))) }"
+     class="relative {% if field.errors %}field-error{% endif %}">
+  <label class="label" for="pp-{{ field.html_name }}">{{ field.label }}<span class="req">*</span></label>
+  <input type="hidden" name="{{ field.html_name }}" x-ref="hidden" :value="id">
+  <div x-show="id" class="flex items-center justify-between h-9 px-3 rounded-md border border-line bg-primary-soft/60">
+    <span class="text-sm font-medium" x-text="label"></span>
+    <button type="button" class="text-sm link" @click="id = ''; label = ''; $nextTick(() => $refs.q.focus())">{% translate "Change" %}</button>
+  </div>
+  <div x-show="!id">
+    <div class="relative">
+      <span class="absolute inset-y-0 start-3 flex items-center text-muted">{% icon "search" 16 %}</span>
+      <input id="pp-{{ field.html_name }}" x-ref="q" type="search" name="patient_q" autocomplete="off" class="input ps-9"
+             placeholder="{% translate 'Name, mobile or file number' %}" @focus="open = true"
+             hx-get="{% url 'patients:lookup' %}?target={{ field.html_name }}" hx-trigger="input changed delay:250ms" hx-target="next .pp-results">
+    </div>
+    <div x-show="open" @click.outside="open = false" class="pp-results menu w-full max-h-72 overflow-y-auto empty:hidden"></div>
+  </div>
+  {% for e in field.errors %}<p class="error-text">{{ e }}</p>{% endfor %}
+</div>

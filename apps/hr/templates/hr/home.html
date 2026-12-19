@@ -1,0 +1,27 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Human resources" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">{% translate "Human resources" %}</h1></div>
+  <div class="flex flex-wrap gap-2">
+    {% block hr_links %}
+    <a class="btn-secondary" href="{% url 'hr:department_list' %}">{% icon "network" 16 %}{% translate "Departments" %}</a>
+    <a class="btn-secondary" href="{% url 'hr:jobtitle_list' %}">{% icon "briefcase" 16 %}{% translate "Job titles" %}</a>
+    {% for label, ic, name in extra_links %}<a class="btn-secondary" href="{% url name %}">{% icon ic 16 %}{{ label }}</a>{% endfor %}
+    {% endblock %}
+    {% if perms.hr.add_employee %}<a class="btn-primary" href="{% url 'hr:employee_create' %}">{% icon "plus" 16 %}{% translate "New employee" %}</a>{% endif %}
+  </div>
+</div>
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
+  <div class="kpi"><p class="kpi-label">{% translate "Active staff" %}</p><p class="kpi-value">{{ headcount }}</p></div>
+  {% for k in by_kind|slice:":3" %}<div class="kpi"><p class="kpi-label">{{ k.kind }}</p><p class="kpi-value">{{ k.n }}</p></div>{% endfor %}
+</div>
+<div class="grid gap-6 lg:grid-cols-2">
+  <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Licenses expiring within 60 days" %}</h2></div>
+    {% if expiring %}<table class="table"><thead><tr><th>{% translate "Employee" %}</th><th>{% translate "License" %}</th><th>{% translate "Expires" %}</th></tr></thead><tbody>
+    {% for e in expiring %}<tr><td><a class="link" href="{% url 'hr:employee_detail' e.pk %}">{{ e }}</a></td><td class="num">{{ e.license_number }}</td><td class="num {% if e.license_expiry < today %}text-danger{% else %}text-warning{% endif %}">{{ e.license_expiry|date:"Y-m-d" }}</td></tr>{% endfor %}
+    </tbody></table>{% else %}<p class="px-4 py-6 text-sm text-muted">{% translate "No licenses are close to expiry." %}</p>{% endif %}</div>
+  <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Departments" %}</h2></div>
+    <table class="table"><tbody>{% for d in departments %}<tr><td>{{ d.name }}</td><td class="num">{{ d.n }}</td></tr>{% empty %}<tr><td class="text-muted">{% translate "No departments yet." %}</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

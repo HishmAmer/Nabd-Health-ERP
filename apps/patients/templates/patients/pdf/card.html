@@ -1,0 +1,16 @@
+{% extends "core/pdf/base.html" %}{% load i18n %}
+{% block page_size %}86mm 54mm{% endblock %}
+{% block style %}@page { margin: 4mm; @bottom-center { content: none; } } body { font-size: 7.5pt; } .head { padding-bottom: 3px; margin-bottom: 4px; } .brand b { font-size: 8.5pt; } .card { display: flex; gap: 6px; } .qr svg { width: 22mm; height: 22mm; } .name { font-size: 10pt; font-weight: 600; } .mrn { font-size: 11pt; font-weight: 600; color: #0E6B6B; }{% endblock %}
+{% block head_right %}{% endblock %}
+{% block content %}
+<div class="card">
+  <div style="flex:1">
+    <div class="name">{{ patient.name_ar }}</div>
+    {% if patient.name_en %}<div class="muted ltr">{{ patient.name_en }}</div>{% endif %}
+    <div class="mrn ltr">{{ patient.mrn }}</div>
+    <div>{% translate "Date of birth" %}: <span class="ltr">{{ patient.date_of_birth|date:"Y-m-d" }}</span></div>
+    {% if patient.blood_type %}<div>{% translate "Blood type" %}: <b class="ltr">{{ patient.blood_type }}</b></div>{% endif %}
+  </div>
+  <div class="qr">{{ qr|safe }}</div>
+</div>
+{% endblock %}

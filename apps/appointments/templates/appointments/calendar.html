@@ -1,0 +1,72 @@
+{% extends "layouts/app.html" %}{% load i18n static %}{% get_current_language as LANG %}
+{% block title %}{% translate "Appointments" %}{% endblock %}
+{% block head %}
+<script src="{% static 'vendor/fullcalendar.min.js' %}" defer></script>
+<script src="{% static 'vendor/fullcalendar-ar.min.js' %}" defer></script>
+<style>
+  .fc { --fc-border-color: rgb(var(--c-border)); --fc-page-bg-color: rgb(var(--c-surface)); --fc-neutral-bg-color: rgb(var(--c-bg));
+        --fc-today-bg-color: rgb(var(--c-primary) / 0.05); --fc-now-indicator-color: rgb(var(--c-danger)); --fc-list-event-hover-bg-color: rgb(var(--c-bg)); font-size: 13px; }
+  .fc .fc-toolbar-title { font-size: 16px; font-weight: 600; }
+  .fc .fc-button { background: rgb(var(--c-surface)); color: rgb(var(--c-ink)); border: 1px solid rgb(var(--c-border)); box-shadow: none !important; font-size: 13px; text-transform: none; }
+  .fc .fc-button:hover, .fc .fc-button-active { background: rgb(var(--c-primary-soft)) !important; color: rgb(var(--c-primary)) !important; border-color: rgb(var(--c-border)) !important; }
+  .fc .fc-col-header-cell-cushion, .fc .fc-timegrid-slot-label-cushion { color: rgb(var(--c-muted)); font-weight: 500; }
+  .fc-event { border: 0; border-inline-start: 3px solid; border-radius: 4px; padding: 1px 4px; font-size: 12px; cursor: pointer; }
+  .fc-event .fc-event-main { color: rgb(var(--c-ink)); }
+  .ev-info { background: rgb(var(--c-info) / .12); border-color: rgb(var(--c-info)); }
+  .ev-primary { background: rgb(var(--c-primary) / .14); border-color: rgb(var(--c-primary)); }
+  .ev-warning { background: rgb(var(--c-warning) / .15); border-color: rgb(var(--c-warning)); }
+  .ev-success { background: rgb(var(--c-success) / .10); border-color: rgb(var(--c-success)); }
+  .ev-success .fc-event-main { color: rgb(var(--c-muted)); }
+  .ev-danger { background: rgb(var(--c-danger) / .08); border-color: rgb(var(--c-danger)); }
+  .ev-danger .fc-event-main { color: rgb(var(--c-muted)); text-decoration: line-through; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">{% translate "Appointments" %}</h1><p class="page-sub">{% translate "Drag an appointment to move it. Click an empty time to book." %}</p></div>
+  <div class="flex flex-wrap gap-2">
+    <a href="{% url 'appointments:appointment_list' %}" class="btn-secondary">{% icon "list" 16 %}{% translate "List" %}</a>
+    <a href="{% url 'appointments:schedule_list' %}" class="btn-secondary">{% icon "calendar-clock" 16 %}{% translate "Doctor schedules" %}</a>
+    {% if perms.appointments.add_appointment %}<a href="{% url 'appointments:book' %}" class="btn-primary">{% icon "plus" 16 %}{% translate "Book" %}</a>{% endif %}
+  </div>
+</div>
+<div class="flex flex-wrap gap-2 mb-4">
+  <select id="f-doctor" class="select w-auto min-w-[200px]" aria-label="{% translate 'Doctor' %}"><option value="">{% translate "All doctors" %}</option>{% for d in doctors %}<option value="{{ d.pk }}">{{ d }}</option>{% endfor %}</select>
+  <select id="f-clinic" class="select w-auto min-w-[180px]" aria-label="{% translate 'Clinic' %}"><option value="">{% translate "All clinics" %}</option>{% for c in clinics %}<option value="{{ c.pk }}">{{ c }}</option>{% endfor %}</select>
+</div>
+<div class="card p-3"><div id="calendar" class="min-h-[640px]"></div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const csrf = document.querySelector("meta[name=csrf-token]").content;
+  const filters = () => ({ doctor: document.getElementById("f-doctor").value, clinic: document.getElementById("f-clinic").value });
+  const cal = new FullCalendar.Calendar(document.getElementById("calendar"), {
+    locale: "{{ LANG }}", direction: document.documentElement.dir, initialView: "timeGridDay", nowIndicator: true,
+    slotMinTime: "{{ clinic.work_start|time:'H:i' }}", slotMaxTime: "{{ clinic.work_end|time:'H:i' }}", slotDuration: "00:15:00",
+    allDaySlot: false, height: "auto", editable: true, selectable: {% if perms.appointments.add_appointment %}true{% else %}false{% endif %},
+    firstDay: 6, eventTimeFormat: { hour: "2-digit", minute: "2-digit", hour12: false },
+    headerToolbar: { start: "prev,next today", center: "title", end: "timeGridDay,timeGridWeek,listWeek" },
+    events: (info, ok, fail) => {
+      const q = new URLSearchParams({ start: info.startStr, end: info.endStr, ...filters() });
+      fetch("{% url 'appointments:events' %}?" + q).then(r => r.json()).then(ok).catch(fail);
+    },
+    eventContent: (arg) => ({ html: `<div class="truncate"><b>${arg.timeText}</b> ${arg.event.title}</div><div class="truncate opacity-70">${arg.event.extendedProps.doctor}</div>` }),
+    eventClick: (info) => { window.location = info.event.extendedProps.url; },
+    select: (info) => {
+      const f = filters();
+      window.location = "{% url 'appointments:book' %}?" + new URLSearchParams({ date: info.startStr.slice(0, 10), doctor: f.doctor, clinic: f.clinic });
+    },
+    eventDrop: (info) => move(info), eventResize: (info) => move(info),
+  });
+  function move(info) {
+    const body = new URLSearchParams({ start: info.event.start.toISOString(), end: info.event.end.toISOString() });
+    fetch(`/appointments/appointment/${info.event.id}/move/`, { method: "POST", body, headers: { "X-CSRFToken": csrf } })
+      .then(r => r.json()).then(d => { if (d.ok) nabd.toast(d.message); else { nabd.toast(d.error, "error"); info.revert(); } })
+      .catch(() => info.revert());
+  }
+  cal.render();
+  ["f-doctor", "f-clinic"].forEach(id => document.getElementById(id).addEventListener("change", () => cal.refetchEvents()));
+});
+</script>
+{% endblock %}

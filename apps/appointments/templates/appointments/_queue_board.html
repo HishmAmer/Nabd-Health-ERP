@@ -1,0 +1,44 @@
+{% load i18n %}
+{% if clinics %}
+<div class="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+  {% for clinic, b in clinics.items %}
+    <section class="card">
+      <div class="card-header">
+        <div><h2 class="card-title">{{ clinic.name }}</h2><p class="text-xs text-muted">{% blocktranslate count n=b.done %}{{ n }} seen{% plural %}{{ n }} seen{% endblocktranslate %}</p></div>
+        <span class="badge badge-warning">{% translate "Waiting" %} <span class="num">{{ b.waiting|length }}</span></span>
+      </div>
+      <ul class="divide-y divide-line">
+        {% for a in b.inside %}
+          <li class="flex items-center gap-3 px-4 py-2.5 bg-primary-soft/50">
+            <span class="w-9 text-center text-lg font-semibold num text-primary">{{ a.queue_number }}</span>
+            <span class="flex-1 min-w-0"><span class="block text-sm truncate">{{ a.patient.display_name }}</span><span class="block text-xs text-muted">{{ a.doctor }} · {% translate "In consultation" %}</span></span>
+          </li>
+        {% endfor %}
+        {% for a in b.waiting %}
+          <li class="flex items-center gap-3 px-4 py-2.5">
+            <span class="w-9 text-center text-lg font-semibold num">{{ a.queue_number }}</span>
+            <span class="flex-1 min-w-0"><span class="block text-sm truncate">{{ a.patient.display_name }}</span>
+              <span class="block text-xs text-muted">{{ a.doctor }} · <span class="num">{{ a.waiting_minutes }}</span> {% translate "min" %}{% if a.called_at %} · {% translate "called" %}{% endif %}{% if a.kind == "walk_in" %} · {% translate "walk-in" %}{% endif %}</span></span>
+            {% if perms.appointments.change_appointment %}
+              <button class="btn-secondary btn-sm" hx-post="{% url 'appointments:action' a.pk 'call' %}" hx-vals='{"next": "queue"}' hx-target="#queue-board">{% icon "megaphone" 14 %}{% translate "Call" %}</button>
+            {% endif %}
+          </li>
+        {% empty %}
+          {% if not b.inside %}<li class="px-4 py-4 text-sm text-muted">{% translate "Nobody is waiting." %}</li>{% endif %}
+        {% endfor %}
+      </ul>
+      {% if b.expected %}
+        <div class="px-4 py-2.5 border-t border-line">
+          <p class="text-xs text-muted mb-1.5">{% translate "Expected today" %}</p>
+          <ul class="space-y-1">{% for a in b.expected %}
+            <li class="flex items-center gap-2 text-sm"><span class="num text-muted w-12">{{ a.start|time:"H:i" }}</span><span class="flex-1 truncate">{{ a.patient.display_name }}</span>
+              {% if perms.appointments.change_appointment %}<button class="text-xs link" hx-post="{% url 'appointments:action' a.pk 'check_in' %}" hx-vals='{"next": "queue"}' hx-target="#queue-board">{% translate "Check in" %}</button>{% endif %}</li>
+          {% endfor %}</ul>
+        </div>
+      {% endif %}
+    </section>
+  {% endfor %}
+</div>
+{% else %}
+  <div class="card">{% translate "No appointments today" as t %}{% translate "Booked and walk-in patients will appear here as they arrive." as tx %}{% include "core/partials/empty.html" with title=t text=tx icon="list-ordered" %}</div>
+{% endif %}
