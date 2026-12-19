@@ -1,0 +1,35 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Accounting" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">{% translate "Accounting" %}</h1>
+  <p class="page-sub">{% blocktranslate with p=open_period %}Period {{ p }}{% endblocktranslate %} · {{ open_period.get_status_display }}</p></div>
+  <div class="flex flex-wrap gap-2">
+    {% if perms.finance.add_voucher %}<a class="btn-secondary" href="{% url 'finance:voucher_create' %}">{% icon "receipt-text" 16 %}{% translate "Voucher" %}</a>{% endif %}
+    {% if perms.finance.add_journalentry %}<a class="btn-primary" href="{% url 'finance:journal_create' %}">{% icon "plus" 16 %}{% translate "Journal entry" %}</a>{% endif %}</div></div>
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
+  <div class="kpi"><p class="kpi-label">{% translate "Revenue this month" %}</p><p class="kpi-value num">{{ month.total_revenue|money }}</p><p class="text-xs text-muted mt-1">{% translate "Expenses" %} <span class="num">{{ month.total_expenses|money }}</span></p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Net profit this month" %}</p><p class="kpi-value num {% if month.net < 0 %}text-danger{% endif %}">{{ month.net|money }}</p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Cash and bank" %}</p><p class="kpi-value num">{{ cash|money }}</p><p class="text-xs text-muted mt-1">{% translate "VAT due this month" %} <span class="num">{{ vat.net|money }}</span></p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Receivables" %}</p><p class="kpi-value num">{{ ar_insurance|add:ar_patients|money }}</p><p class="text-xs text-muted mt-1">{% translate "Insurers" %} <span class="num">{{ ar_insurance|money }}</span> · {% translate "Patients" %} <span class="num">{{ ar_patients|money }}</span> · {% translate "Suppliers owed" %} <span class="num">{{ ap|money }}</span></p></div>
+</div>
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+  <div class="card min-w-0"><div class="card-header"><h2 class="card-title">{% translate "Revenue and expenses, last 6 months" %}</h2></div><div class="h-72 p-3" data-chart="fin-chart"></div></div>
+  <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Reports" %}</h2></div>
+    <ul class="divide-y divide-line text-sm">
+      <li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'finance:trial_balance' %}">{% icon "scale" 16 %}{% translate "Trial balance" %}</a></li>
+      <li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'finance:ledger' %}">{% icon "book-open" 16 %}{% translate "General ledger" %}</a></li>
+      <li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'finance:income' %}">{% icon "trending-up" 16 %}{% translate "Income statement" %}</a></li>
+      <li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'finance:balance_sheet' %}">{% icon "landmark" 16 %}{% translate "Balance sheet" %}</a></li>
+      <li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'finance:vat' %}">{% icon "percent" 16 %}{% translate "VAT return" %}</a></li>
+      <li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'finance:account_list' %}">{% icon "list-tree" 16 %}{% translate "Chart of accounts" %}</a></li>
+      <li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'finance:costcenter_list' %}">{% icon "target" 16 %}{% translate "Cost centers" %}</a></li>
+      <li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'finance:period_list' %}">{% icon "calendar-check" 16 %}{% translate "Fiscal periods" %}</a></li>
+    </ul></div>
+</div>
+<div class="card mt-6"><div class="card-header"><h2 class="card-title">{% translate "Latest entries" %}</h2>
+  <span class="flex items-center gap-3">{% if drafts %}<span class="badge badge-warning">{% blocktranslate count n=drafts %}{{ n }} draft{% plural %}{{ n }} drafts{% endblocktranslate %}</span>{% endif %}<a class="link text-sm" href="{% url 'finance:journal_list' %}">{% translate "All" %}</a></span></div>
+  {% if recent %}<div class="overflow-x-auto"><table class="table table-dense"><thead><tr><th>{% translate "Number" %}</th><th>{% translate "Date" %}</th><th>{% translate "Description" %}</th><th>{% translate "Type" %}</th><th class="num">{% translate "Amount" %}</th><th>{% translate "Status" %}</th></tr></thead>
+  <tbody>{% for e in recent %}<tr><td><a class="link num" href="{% url 'finance:journal_detail' e.pk %}">{{ e.number }}</a></td><td class="num">{{ e.date|date:"Y-m-d" }}</td><td class="max-w-md truncate">{{ e.description }}</td><td>{{ e.get_kind_display }}</td><td class="num">{{ e.total|money }}</td><td>{% status_badge e.status e.get_status_display %}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}{% translate "No entries yet" as t %}{% include "core/partials/empty.html" with title=t icon="book-open" %}{% endif %}</div>
+{{ chart|json_script:"fin-chart" }}
+{% endblock %}

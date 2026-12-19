@@ -1,0 +1,10 @@
+{% load i18n %}
+<form method="get" class="card mb-4"><div class="card-body flex flex-wrap items-end gap-3">
+  {% if not single %}<div><label class="label" for="from">{% translate "From" %}</label><input type="date" id="from" name="from" value="{{ from|date:'Y-m-d' }}" class="input w-44"></div>{% endif %}
+  <div><label class="label" for="to">{% if single %}{% translate "As of" %}{% else %}{% translate "To" %}{% endif %}</label><input type="date" id="to" name="to" value="{{ to|date:'Y-m-d' }}" class="input w-44"></div>
+  {% block extra %}{{ extra|default:"" }}{% endblock %}
+  {% if accounts %}<div class="min-w-72"><label class="label" for="account">{% translate "Account" %}</label><select id="account" name="account" class="select">{% for a in accounts %}<option value="{{ a.pk }}" {% if a.pk == account.pk %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>{% endif %}
+  {% if cost_centers %}<div><label class="label" for="cc">{% translate "Cost center" %}</label><select id="cc" name="cost_center" class="select w-56"><option value="">{% translate "All" %}</option>{% for c in cost_centers %}<option value="{{ c.pk }}" {% if c.pk == cost_center.pk %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>{% endif %}
+  <button class="btn-secondary">{% icon "filter" 16 %}{% translate "Show" %}</button>
+  {% if exportable %}<div class="ms-auto flex gap-2"><a class="btn-ghost" href="?{% qs_replace export='xlsx' %}">{% icon "file-spreadsheet" 16 %}Excel</a><a class="btn-ghost" target="_blank" href="?{% qs_replace export='pdf' %}">{% icon "file-text" 16 %}PDF</a></div>{% endif %}
+</div></form>

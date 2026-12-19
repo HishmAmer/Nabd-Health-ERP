@@ -1,0 +1,9 @@
+{% extends "core/pdf/base.html" %}{% load i18n %}
+{% block head_right %}<div><b>{{ title }}</b></div><div class="muted ltr">{{ from|date:"Y-m-d" }} – {{ to|date:"Y-m-d" }}</div>{% if cost_center %}<div>{{ cost_center }}</div>{% endif %}{% endblock %}
+{% block content %}
+<table><tbody><tr><th colspan="3">{% translate "Revenue" %}</th></tr>{% include "finance/pdf/_statement.html" with rows=rep.revenue %}
+<tr style="font-weight:600"><td></td><td>{% translate "Total revenue" %}</td><td class="num">{{ rep.total_revenue|money }}</td></tr>
+<tr><th colspan="3">{% translate "Expenses" %}</th></tr>{% include "finance/pdf/_statement.html" with rows=rep.expenses %}
+<tr style="font-weight:600"><td></td><td>{% translate "Total expenses" %}</td><td class="num">{{ rep.total_expenses|money }}</td></tr>
+<tr style="font-weight:600;font-size:11pt"><td></td><td>{% translate "Net profit" %}</td><td class="num">{{ rep.net|money }}</td></tr></tbody></table>
+{% endblock %}

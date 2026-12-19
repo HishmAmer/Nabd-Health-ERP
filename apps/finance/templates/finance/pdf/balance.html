@@ -1,0 +1,11 @@
+{% extends "core/pdf/base.html" %}{% load i18n %}
+{% block head_right %}<div><b>{{ title }}</b></div><div class="muted ltr">{{ to|date:"Y-m-d" }}</div>{% endblock %}
+{% block content %}
+<table><tbody><tr><th colspan="3">{% translate "Assets" %}</th></tr>{% include "finance/pdf/_statement.html" with rows=rep.sections.asset %}
+<tr style="font-weight:600"><td></td><td>{% translate "Total assets" %}</td><td class="num">{{ rep.totals.asset|money }}</td></tr>
+<tr><th colspan="3">{% translate "Liabilities" %}</th></tr>{% include "finance/pdf/_statement.html" with rows=rep.sections.liability %}
+<tr style="font-weight:600"><td></td><td>{% translate "Total liabilities" %}</td><td class="num">{{ rep.totals.liability|money }}</td></tr>
+<tr><th colspan="3">{% translate "Equity" %}</th></tr>{% include "finance/pdf/_statement.html" with rows=rep.sections.equity %}
+<tr><td></td><td>{% translate "Profit for the period" %}</td><td class="num">{{ rep.profit|money }}</td></tr>
+<tr style="font-weight:600"><td></td><td>{% translate "Total equity" %}</td><td class="num">{{ rep.totals.equity|money }}</td></tr></tbody></table>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><a href="{% url 'finance:home' %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-1">{% icon "chevron-left" 14 %}{% translate "Accounting" %}</a><h1 class="page-title">{{ title }}</h1></div></div>
+{% include "finance/_report_nav.html" %}{% include "finance/_range.html" with exportable=True %}
+<div class="card"><div class="overflow-x-auto"><table class="table table-dense">
+  <thead><tr><th rowspan="2">{% translate "Account" %}</th><th colspan="2" class="text-center">{% translate "Opening" %}</th><th colspan="2" class="text-center">{% translate "Movement" %}</th><th colspan="2" class="text-center">{% translate "Closing" %}</th></tr>
+    <tr><th class="num">{% translate "Debit" %}</th><th class="num">{% translate "Credit" %}</th><th class="num">{% translate "Debit" %}</th><th class="num">{% translate "Credit" %}</th><th class="num">{% translate "Debit" %}</th><th class="num">{% translate "Credit" %}</th></tr></thead>
+  <tbody>{% for r in rows %}<tr class="{% if r.group %}font-semibold bg-page/60{% endif %}">
+    <td><span style="padding-inline-start:{{ r.account.level }}rem">{% if r.group %}{{ r.account }}{% else %}<a class="link" href="{% url 'finance:ledger_for' r.account.pk %}?from={{ from|date:'Y-m-d' }}&to={{ to|date:'Y-m-d' }}">{{ r.account }}</a>{% endif %}</span></td>
+    <td class="num">{% if r.od %}{{ r.od|money }}{% endif %}</td><td class="num">{% if r.oc %}{{ r.oc|money }}{% endif %}</td>
+    <td class="num">{% if r.md %}{{ r.md|money }}{% endif %}</td><td class="num">{% if r.mc %}{{ r.mc|money }}{% endif %}</td>
+    <td class="num">{% if r.cd %}{{ r.cd|money }}{% endif %}</td><td class="num">{% if r.cc %}{{ r.cc|money }}{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="7" class="py-10 text-center text-muted">{% translate "No entries in this period." %}</td></tr>{% endfor %}</tbody>
+  {% if rows %}<tfoot><tr class="font-semibold"><td class="px-3 py-2">{% translate "Total" %}</td><td class="num px-3">{{ totals.od|money }}</td><td class="num px-3">{{ totals.oc|money }}</td><td class="num px-3">{{ totals.md|money }}</td><td class="num px-3">{{ totals.mc|money }}</td><td class="num px-3">{{ totals.cd|money }}</td><td class="num px-3 {% if totals.cd != totals.cc %}text-danger{% endif %}">{{ totals.cc|money }}</td></tr></tfoot>{% endif %}
+</table></div></div>
+{% endblock %}

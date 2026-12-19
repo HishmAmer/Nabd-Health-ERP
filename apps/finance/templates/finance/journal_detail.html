@@ -1,0 +1,25 @@
+{% extends "core/crud/detail.html" %}{% load i18n %}
+{% block detail_body %}
+<div class="card mb-6"><div class="card-body"><dl class="dl">
+  <div><dt>{% translate "Date" %}</dt><dd class="num">{{ object.date|date:"Y-m-d" }}</dd></div>
+  <div><dt>{% translate "Description" %}</dt><dd>{{ object.description }}</dd></div>
+  <div><dt>{% translate "Type" %}</dt><dd>{{ object.get_kind_display }}</dd></div>
+  <div><dt>{% translate "Reference" %}</dt><dd class="num">{{ object.reference|default:"—" }}</dd></div>
+  <div><dt>{% translate "Branch" %}</dt><dd>{{ object.branch }}</dd></div>
+  <div><dt>{% translate "Posted" %}</dt><dd>{% if object.posted_at %}<span class="num">{{ object.posted_at|date:"Y-m-d H:i" }}</span> · {{ object.posted_by|default:_("System") }}{% else %}—{% endif %}</dd></div>
+  {% if object.reversal_of %}<div><dt>{% translate "Reverses" %}</dt><dd><a class="link num" href="{% url 'finance:journal_detail' object.reversal_of_id %}">{{ object.reversal_of.number }}</a></dd></div>{% endif %}
+  {% if object.status == "reversed" %}<div><dt>{% translate "Reversed by" %}</dt><dd><a class="link num" href="{% url 'finance:journal_detail' object.reversed_by.pk %}">{{ object.reversed_by.number }}</a></dd></div>{% endif %}
+</dl></div>
+{% if object.status == "draft" and perms.finance.approve_journalentry or object.status == "posted" and perms.finance.approve_journalentry and not object.reversal_of %}
+<div class="px-4 py-3 border-t border-line flex flex-wrap justify-end gap-2" x-data="{ rev: false }">
+  {% if object.status == "draft" %}<form method="post" action="{% url 'finance:journal_post' object.pk %}">{% csrf_token %}<button class="btn-primary">{% icon "check" 16 %}{% translate "Post" %}</button></form>
+  {% else %}<button type="button" class="btn-ghost text-danger" @click="rev = !rev">{% icon "undo-2" 16 %}{% translate "Reverse" %}</button>
+  <form x-show="rev" x-cloak method="post" action="{% url 'finance:journal_reverse' object.pk %}" class="flex items-end gap-2 w-full sm:w-auto" data-confirm="{% translate 'Post a reversing entry dated today?' %}">{% csrf_token %}
+    <div class="flex-1">{% field reverse_form.reason %}</div><button class="btn-danger">{% translate "Reverse" %}</button></form>{% endif %}
+</div>{% endif %}</div>
+<div class="card"><div class="overflow-x-auto"><table class="table">
+  <thead><tr><th>{% translate "Account" %}</th><th>{% translate "Cost center" %}</th><th>{% translate "Description" %}</th><th class="num">{% translate "Debit" %}</th><th class="num">{% translate "Credit" %}</th></tr></thead>
+  <tbody>{% for ln in lines %}<tr><td><a class="link" href="{% url 'finance:ledger_for' ln.account_id %}">{{ ln.account }}</a></td><td>{{ ln.cost_center|default:"" }}</td><td>{{ ln.description }}</td><td class="num">{% if ln.debit %}{{ ln.debit|money }}{% endif %}</td><td class="num">{% if ln.credit %}{{ ln.credit|money }}{% endif %}</td></tr>{% endfor %}</tbody>
+  <tfoot><tr class="font-semibold"><td colspan="3" class="px-3 py-2 text-end">{% translate "Total" %}</td><td class="num px-3">{{ debit|money }}</td><td class="num px-3 {% if debit != credit %}text-danger{% endif %}">{{ credit|money }}</td></tr></tfoot>
+</table></div></div>
+{% endblock %}

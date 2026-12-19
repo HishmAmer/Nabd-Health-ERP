@@ -1,0 +1,1 @@
+{% load i18n %}{% for r in rows %}<tr><td class="num text-muted w-28">{{ r.account.code }}</td><td><a class="link" href="{% url 'finance:ledger_for' r.account.pk %}">{{ r.account.name }}</a></td><td class="num">{{ r.amount|money }}</td></tr>{% endfor %}

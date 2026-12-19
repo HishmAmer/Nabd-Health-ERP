@@ -1,0 +1,1 @@
+{% for r in rows %}<tr><td class="ltr" style="width:22mm">{{ r.account.code }}</td><td>{{ r.account.name }}</td><td class="num">{{ r.amount|money }}</td></tr>{% endfor %}

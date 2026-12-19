@@ -1,0 +1,19 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><a href="{% url 'finance:home' %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-1">{% icon "chevron-left" 14 %}{% translate "Accounting" %}</a><h1 class="page-title">{{ title }}</h1></div>
+  {% if not rep.balanced %}<span class="badge badge-danger">{% translate "Out of balance" %}</span>{% endif %}</div>
+{% include "finance/_report_nav.html" %}{% include "finance/_range.html" with exportable=True single=True %}
+<div class="grid gap-6 lg:grid-cols-2">
+  <div class="card h-fit"><div class="card-header"><h2 class="card-title">{% translate "Assets" %}</h2></div><table class="table">
+    <tbody>{% include "finance/_statement_rows.html" with rows=rep.sections.asset %}</tbody>
+    <tfoot><tr class="font-semibold"><td></td><td class="px-3 py-2">{% translate "Total assets" %}</td><td class="num px-3">{{ rep.totals.asset|money }}</td></tr></tfoot></table></div>
+  <div class="card h-fit"><div class="card-header"><h2 class="card-title">{% translate "Liabilities and equity" %}</h2></div><table class="table">
+    <tbody>{% include "finance/_statement_rows.html" with rows=rep.sections.liability %}
+      <tr class="font-semibold"><td></td><td>{% translate "Total liabilities" %}</td><td class="num">{{ rep.totals.liability|money }}</td></tr>
+      {% include "finance/_statement_rows.html" with rows=rep.sections.equity %}
+      <tr><td></td><td>{% translate "Profit for the period" %}</td><td class="num">{{ rep.profit|money }}</td></tr>
+      <tr class="font-semibold"><td></td><td>{% translate "Total equity" %}</td><td class="num">{{ rep.totals.equity|money }}</td></tr></tbody>
+    <tfoot><tr class="font-semibold"><td></td><td class="px-3 py-2">{% translate "Total liabilities and equity" %}</td><td class="num px-3">{{ rep.totals.liability|add:rep.totals.equity|money }}</td></tr></tfoot></table></div>
+</div>
+{% endblock %}

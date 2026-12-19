@@ -1,0 +1,8 @@
+{% extends "core/pdf/base.html" %}{% load i18n %}
+{% block page_size %}A4 landscape{% endblock %}
+{% block head_right %}<div><b>{{ title }}</b></div><div class="muted ltr">{{ from|date:"Y-m-d" }} – {{ to|date:"Y-m-d" }}</div>{% endblock %}
+{% block content %}
+<table><thead><tr><th>{% translate "Account" %}</th><th class="num">{% translate "Opening debit" %}</th><th class="num">{% translate "Opening credit" %}</th><th class="num">{% translate "Debit" %}</th><th class="num">{% translate "Credit" %}</th><th class="num">{% translate "Closing debit" %}</th><th class="num">{% translate "Closing credit" %}</th></tr></thead>
+<tbody>{% for r in rows %}<tr {% if r.group %}style="font-weight:600;background:#F6F7F5"{% endif %}><td>{{ r.account }}</td><td class="num">{% if r.od %}{{ r.od|money }}{% endif %}</td><td class="num">{% if r.oc %}{{ r.oc|money }}{% endif %}</td><td class="num">{% if r.md %}{{ r.md|money }}{% endif %}</td><td class="num">{% if r.mc %}{{ r.mc|money }}{% endif %}</td><td class="num">{% if r.cd %}{{ r.cd|money }}{% endif %}</td><td class="num">{% if r.cc %}{{ r.cc|money }}{% endif %}</td></tr>{% endfor %}
+<tr style="font-weight:600"><td>{% translate "Total" %}</td><td class="num">{{ totals.od|money }}</td><td class="num">{{ totals.oc|money }}</td><td class="num">{{ totals.md|money }}</td><td class="num">{{ totals.mc|money }}</td><td class="num">{{ totals.cd|money }}</td><td class="num">{{ totals.cc|money }}</td></tr></tbody></table>
+{% endblock %}

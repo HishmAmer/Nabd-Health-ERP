@@ -1,0 +1,11 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><a href="{% url 'finance:home' %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-1">{% icon "chevron-left" 14 %}{% translate "Accounting" %}</a><h1 class="page-title">{{ title }}</h1><p class="page-sub">{% translate "Figures for the ZATCA return, from posted entries." %}</p></div></div>
+{% include "finance/_report_nav.html" %}{% include "finance/_range.html" %}
+<div class="grid gap-4 sm:grid-cols-3 mb-6">
+  <div class="kpi"><p class="kpi-label">{% translate "Output VAT (sales)" %}</p><p class="kpi-value num">{{ rep.output|money }}</p><p class="text-xs text-muted mt-1">{% translate "Sales before VAT" %} <span class="num">{{ sales.net|default:0|money }}</span></p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Input VAT (purchases)" %}</p><p class="kpi-value num">{{ rep.input|money }}</p></div>
+  <div class="kpi"><p class="kpi-label">{% if rep.net >= 0 %}{% translate "VAT payable" %}{% else %}{% translate "VAT refundable" %}{% endif %}</p><p class="kpi-value num">{{ rep.net|money }}</p></div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><a href="{% url 'finance:home' %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-1">{% icon "chevron-left" 14 %}{% translate "Accounting" %}</a><h1 class="page-title">{{ title }}</h1></div></div>
+{% include "finance/_report_nav.html" %}{% include "finance/_range.html" with exportable=True %}
+<div class="card max-w-3xl"><table class="table">
+  <tbody><tr class="bg-page/60 font-semibold"><td colspan="3">{% translate "Revenue" %}</td></tr>{% include "finance/_statement_rows.html" with rows=rep.revenue %}
+  <tr class="font-semibold"><td></td><td>{% translate "Total revenue" %}</td><td class="num">{{ rep.total_revenue|money }}</td></tr>
+  <tr class="bg-page/60 font-semibold"><td colspan="3">{% translate "Expenses" %}</td></tr>{% include "finance/_statement_rows.html" with rows=rep.expenses %}
+  <tr class="font-semibold"><td></td><td>{% translate "Total expenses" %}</td><td class="num">{{ rep.total_expenses|money }}</td></tr></tbody>
+  <tfoot><tr class="text-lg font-semibold"><td></td><td class="px-3 py-3">{% if rep.net >= 0 %}{% translate "Net profit" %}{% else %}{% translate "Net loss" %}{% endif %}</td><td class="num px-3 {% if rep.net < 0 %}text-danger{% endif %}">{{ rep.net|money }}</td></tr></tfoot>
+</table></div>
+{% endblock %}

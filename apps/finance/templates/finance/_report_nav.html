@@ -1,0 +1,9 @@
+{% load i18n %}
+<nav class="flex flex-wrap gap-1 mb-4 text-sm" aria-label="{% translate 'Reports' %}">
+  {% url 'finance:trial_balance' as u1 %}{% url 'finance:ledger' as u2 %}{% url 'finance:income' as u3 %}{% url 'finance:balance_sheet' as u4 %}{% url 'finance:vat' as u5 %}
+  <a href="{{ u1 }}" class="px-3 h-8 inline-flex items-center rounded-md {% if request.path == u1 %}bg-primary-soft text-primary font-medium{% else %}text-muted hover:text-ink{% endif %}">{% translate "Trial balance" %}</a>
+  <a href="{{ u2 }}" class="px-3 h-8 inline-flex items-center rounded-md {% if u2 in request.path %}bg-primary-soft text-primary font-medium{% else %}text-muted hover:text-ink{% endif %}">{% translate "General ledger" %}</a>
+  <a href="{{ u3 }}" class="px-3 h-8 inline-flex items-center rounded-md {% if request.path == u3 %}bg-primary-soft text-primary font-medium{% else %}text-muted hover:text-ink{% endif %}">{% translate "Income statement" %}</a>
+  <a href="{{ u4 }}" class="px-3 h-8 inline-flex items-center rounded-md {% if request.path == u4 %}bg-primary-soft text-primary font-medium{% else %}text-muted hover:text-ink{% endif %}">{% translate "Balance sheet" %}</a>
+  <a href="{{ u5 }}" class="px-3 h-8 inline-flex items-center rounded-md {% if request.path == u5 %}bg-primary-soft text-primary font-medium{% else %}text-muted hover:text-ink{% endif %}">{% translate "VAT" %}</a>
+</nav>

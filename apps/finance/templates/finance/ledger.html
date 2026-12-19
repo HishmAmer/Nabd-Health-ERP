@@ -1,0 +1,22 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-header"><div><a href="{% url 'finance:home' %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-1">{% icon "chevron-left" 14 %}{% translate "Accounting" %}</a><h1 class="page-title">{{ title }}</h1>{% if account %}<p class="page-sub">{{ account }}</p>{% endif %}</div></div>
+{% include "finance/_report_nav.html" %}
+<form method="get" action="{% url 'finance:ledger' %}" class="card mb-4"><div class="card-body flex flex-wrap items-end gap-3">
+  <div class="min-w-72 flex-1"><label class="label" for="account">{% translate "Account" %}</label><select id="account" name="account" class="select">{% for a in accounts %}<option value="{{ a.pk }}" {% if a.pk == account.pk %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
+  <div><label class="label" for="from">{% translate "From" %}</label><input type="date" id="from" name="from" value="{{ from|date:'Y-m-d' }}" class="input w-44"></div>
+  <div><label class="label" for="to">{% translate "To" %}</label><input type="date" id="to" name="to" value="{{ to|date:'Y-m-d' }}" class="input w-44"></div>
+  <button class="btn-secondary">{% icon "filter" 16 %}{% translate "Show" %}</button>
+  {% if account %}<div class="flex gap-2"><a class="btn-ghost" href="?{% qs_replace export='xlsx' account=account.pk %}">{% icon "file-spreadsheet" 16 %}Excel</a><a class="btn-ghost" target="_blank" href="?{% qs_replace export='pdf' account=account.pk %}">{% icon "file-text" 16 %}PDF</a></div>{% endif %}
+</div></form>
+{% if account %}<div class="card"><div class="overflow-x-auto"><table class="table table-dense">
+  <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Entry" %}</th><th>{% translate "Description" %}</th><th>{% translate "Cost center" %}</th><th class="num">{% translate "Debit" %}</th><th class="num">{% translate "Credit" %}</th><th class="num">{% translate "Balance" %}</th></tr></thead>
+  <tbody><tr class="text-muted"><td colspan="6">{% translate "Opening balance" %}</td><td class="num">{{ opening|money }}</td></tr>
+  {% for r in rows %}<tr><td class="num">{{ r.line.entry.date|date:"Y-m-d" }}</td><td><a class="link num" href="{% url 'finance:journal_detail' r.line.entry_id %}">{{ r.line.entry.number }}</a></td>
+    <td class="max-w-md truncate">{{ r.line.description|default:r.line.entry.description }}</td><td>{{ r.line.cost_center|default:"" }}</td>
+    <td class="num">{% if r.line.debit %}{{ r.line.debit|money }}{% endif %}</td><td class="num">{% if r.line.credit %}{{ r.line.credit|money }}{% endif %}</td><td class="num">{{ r.balance|money }}</td></tr>{% endfor %}</tbody>
+  <tfoot><tr class="font-semibold"><td colspan="6" class="px-3 py-2">{% translate "Closing balance" %}</td><td class="num px-3">{{ closing|money }}</td></tr></tfoot>
+</table></div></div>
+{% else %}<div class="card">{% translate "Choose an account" as t %}{% include "core/partials/empty.html" with title=t icon="book-open" %}</div>{% endif %}
+{% endblock %}

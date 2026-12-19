@@ -1,0 +1,8 @@
+{% extends "core/pdf/base.html" %}{% load i18n %}
+{% block head_right %}<div><b>{{ title }}</b></div><div>{{ account }}</div><div class="muted ltr">{{ from|date:"Y-m-d" }} – {{ to|date:"Y-m-d" }}</div>{% endblock %}
+{% block content %}
+<table><thead><tr><th>{% translate "Date" %}</th><th>{% translate "Entry" %}</th><th>{% translate "Description" %}</th><th class="num">{% translate "Debit" %}</th><th class="num">{% translate "Credit" %}</th><th class="num">{% translate "Balance" %}</th></tr></thead>
+<tbody><tr><td colspan="5">{% translate "Opening balance" %}</td><td class="num">{{ opening|money }}</td></tr>
+{% for r in rows %}<tr><td class="ltr">{{ r.line.entry.date|date:"Y-m-d" }}</td><td class="ltr">{{ r.line.entry.number }}</td><td>{{ r.line.description|default:r.line.entry.description }}</td><td class="num">{% if r.line.debit %}{{ r.line.debit|money }}{% endif %}</td><td class="num">{% if r.line.credit %}{{ r.line.credit|money }}{% endif %}</td><td class="num">{{ r.balance|money }}</td></tr>{% endfor %}
+<tr style="font-weight:600"><td colspan="5">{% translate "Closing balance" %}</td><td class="num">{{ closing|money }}</td></tr></tbody></table>
+{% endblock %}
