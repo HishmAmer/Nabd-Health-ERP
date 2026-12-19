@@ -6,3 +6,6 @@ class BillingConfig(AppConfig):
     name = "apps.billing"
     label = "billing"
     verbose_name = _("Billing & insurance")
+
+    def ready(self):
+        from . import receivers  # noqa: F401

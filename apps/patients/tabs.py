@@ -53,6 +53,7 @@ def _billing(request, patient):
     return "patients/tabs/billing.html", {
         "invoices": patient.invoices.order_by("-created_at")[:30],
         "policies": PatientInsurance.objects.filter(patient=patient).select_related("plan__company"),
+        "unbilled": patient.charges.filter(status="pending").count(),
     }
 
 

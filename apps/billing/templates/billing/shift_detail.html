@@ -1,0 +1,14 @@
+{% extends "core/crud/detail.html" %}{% load i18n nabd %}
+{% block detail_body %}
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
+  <div class="kpi"><p class="kpi-label">{% translate "Opening float" %}</p><p class="kpi-value num">{{ object.opening_float|money }}</p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Collected" %}</p><p class="kpi-value num">{{ summary.collected|money }}</p><p class="text-xs text-muted mt-1">{% for m, t in summary.by_method.items %}{{ methods|get_item:m }} {{ t|money }}{% if not forloop.last %} · {% endif %}{% endfor %}</p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Expected cash" %}</p><p class="kpi-value num">{% if object.status == "closed" %}{{ object.expected_cash|money }}{% else %}{{ summary.expected_cash|money }}{% endif %}</p>{% if summary.refunded %}<p class="text-xs text-muted mt-1">{% translate "Refunds paid" %} {{ summary.refunded|money }}</p>{% endif %}</div>
+  <div class="kpi"><p class="kpi-label">{% translate "Difference" %}</p><p class="kpi-value num {% if object.difference < 0 %}text-danger{% elif object.difference > 0 %}text-warning{% endif %}">{% if object.status == "closed" %}{{ object.difference|money }}{% else %}—{% endif %}</p>{% if object.status == "closed" %}<p class="text-xs text-muted mt-1">{% translate "Counted" %} {{ object.counted_cash|money }}</p>{% endif %}</div>
+</div>
+<div class="card"><div class="card-header"><h2 class="card-title">{% translate "Payments" %}</h2><span class="text-sm text-muted num">{{ payments|length }}</span></div>
+  {% if payments %}<div class="overflow-x-auto"><table class="table table-dense"><thead><tr><th>{% translate "Receipt" %}</th><th>{% translate "Invoice" %}</th><th>{% translate "Method" %}</th><th>{% translate "Reference" %}</th><th>{% translate "Time" %}</th><th class="num">{% translate "Amount" %}</th></tr></thead>
+  <tbody>{% for p in payments %}<tr><td class="num">{{ p.number }}</td><td><a class="link num" href="{% url 'billing:invoice_detail' p.invoice_id %}">{{ p.invoice.number }}</a></td><td>{{ p.get_method_display }}</td><td class="num">{{ p.reference }}</td><td class="num">{{ p.created_at|date:"H:i" }}</td><td class="num">{{ p.amount|money }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="px-4 py-6 text-sm text-muted">{% translate "No payments in this shift." %}</p>{% endif %}</div>
+{% if object.notes %}<p class="mt-4 text-sm text-muted">{{ object.notes }}</p>{% endif %}
+{% endblock %}

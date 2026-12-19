@@ -1,0 +1,23 @@
+{% load i18n %}
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+<div class="card min-w-0">
+  <div class="card-header"><h2 class="card-title">{% translate "Invoices" %}</h2>
+    {% if perms.billing.add_invoice %}<a class="btn-secondary btn-sm" href="{% url 'billing:invoice_from_patient' patient.pk %}">{% icon "plus" 14 %}{% if unbilled %}{% blocktranslate count n=unbilled %}Invoice {{ n }} pending charge{% plural %}Invoice {{ n }} pending charges{% endblocktranslate %}{% else %}{% translate "New invoice" %}{% endif %}</a>{% endif %}</div>
+  {% if invoices %}<div class="overflow-x-auto"><table class="table">
+    <thead><tr><th>{% translate "Number" %}</th><th>{% translate "Date" %}</th><th>{% translate "Type" %}</th><th>{% translate "Status" %}</th><th class="num">{% translate "Total" %}</th><th class="num">{% translate "Patient share" %}</th><th class="num">{% translate "Balance" %}</th></tr></thead>
+    <tbody>{% for inv in invoices %}<tr><td><a class="link num" href="{% url 'billing:invoice_detail' inv.pk %}">{{ inv.number }}</a></td><td class="num">{{ inv.created_at|date:"Y-m-d" }}</td><td>{{ inv.get_kind_display }}</td>
+      <td>{% status_badge inv.status inv.get_status_display %}</td><td class="num">{{ inv.total|money }}</td><td class="num">{{ inv.patient_share|money }}</td>
+      <td class="num {% if inv.balance > 0 and inv.status != 'cancelled' %}text-danger font-medium{% endif %}">{% if inv.status != "cancelled" %}{{ inv.balance|money }}{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>{% else %}{% translate "No invoices yet" as t %}{% include "core/partials/empty.html" with title=t icon="receipt" %}{% endif %}
+</div>
+<div class="card h-fit">
+  <div class="card-header"><h2 class="card-title">{% translate "Insurance" %}</h2>
+    {% if perms.billing.add_patientinsurance %}<a class="btn-ghost btn-sm" href="{% url 'billing:policy_create' %}?patient={{ patient.pk }}">{% icon "plus" 14 %}{% translate "Add" %}</a>{% endif %}</div>
+  {% if policies %}<ul class="divide-y divide-line">{% for p in policies %}<li class="px-4 py-3 text-sm">
+    <div class="flex items-center justify-between gap-2"><span class="font-medium">{{ p.plan.company }}</span>{% if p.is_valid_on %}<span class="badge badge-success">{% translate "Valid" %}</span>{% else %}<span class="badge badge-danger">{% translate "Expired" %}</span>{% endif %}</div>
+    <p class="text-muted">{{ p.plan.name }} · <span class="num">{{ p.member_no }}</span></p>
+    <p class="text-xs text-muted">{% translate "Patient share" %} <span class="num">{{ p.plan.coinsurance_percent|floatformat:"-2" }}%</span> · <span class="num">{{ p.valid_to|date:"Y-m-d" }}</span>
+      {% if perms.billing.change_patientinsurance %} · <a class="link" href="{% url 'billing:policy_update' p.pk %}">{% translate "Edit" %}</a>{% endif %}</p></li>{% endfor %}</ul>
+  {% else %}<p class="px-4 py-6 text-sm text-muted">{% translate "Pays cash. No insurance on file." %}</p>{% endif %}
+</div>
+</div>

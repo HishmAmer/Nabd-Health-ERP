@@ -1,0 +1,6 @@
+{% extends "core/crud/list.html" %}{% load i18n %}
+{% block extra_actions %}
+  {% if perms.billing.view_serviceitem %}<a class="btn-secondary" href="{% url 'billing:serviceitem_list' %}">{% icon "tags" 16 %}{% translate "Prices" %}</a>{% endif %}
+  {% if perms.billing.view_refund %}<a class="btn-secondary" href="{% url 'billing:refund_list' %}">{% icon "undo-2" 16 %}{% translate "Refunds" %}</a>{% endif %}
+  {% if perms.billing.view_payment %}<a class="btn-primary" href="{% url 'billing:cashier' %}">{% icon "wallet" 16 %}{% translate "Cashier" %}</a>{% endif %}
+{% endblock %}

@@ -252,6 +252,17 @@ WHATSAPP_API_VERSION = env("WHATSAPP_API_VERSION", default="v21.0")
 PACS_VIEWER_URL = env("PACS_VIEWER_URL", default="")
 MAX_UPLOAD_MB = env.int("MAX_UPLOAD_MB", default=15)
 
+# Billing policy defaults; see "Open decisions" in the README.
+BILLING_DISCOUNT_LIMIT_PERCENT = env.int("BILLING_DISCOUNT_LIMIT_PERCENT", default=10)
+BILLING_FOLLOW_UP_DAYS = env.int("BILLING_FOLLOW_UP_DAYS", default=14)
+# Saudi citizens do not pay VAT on private healthcare services (the state bears it); medicines follow the item flag.
+BILLING_VAT_EXEMPT_NATIONALITIES = env.list(
+    "BILLING_VAT_EXEMPT_NATIONALITIES", default=["sa", "saudi", "سعودي", "سعودية", "السعودية"]
+)
+BILLING_VAT_EXEMPT_CATEGORIES = env.list(
+    "BILLING_VAT_EXEMPT_CATEGORIES", default=["consultation", "procedure", "lab", "radiology", "other"]
+)
+
 BACKUP_DIR = env.path("BACKUP_DIR", default=BASE_DIR / "backups")
 BACKUP_KEEP_DAYS = env.int("BACKUP_KEEP_DAYS", default=14)
 

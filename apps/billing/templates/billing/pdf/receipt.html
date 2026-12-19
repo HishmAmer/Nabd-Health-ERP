@@ -1,0 +1,15 @@
+{% extends "core/pdf/base.html" %}{% load i18n %}
+{% block page_size %}80mm 160mm{% endblock %}
+{% block style %}body { font-size: 8.5pt; } .head { flex-direction: column; gap: 4px; } @page { margin: 4mm; }{% endblock %}
+{% block head_right %}<div><b class="ltr">{{ p.number }}</b> · <span class="ltr">{{ p.created_at|date:"Y-m-d H:i" }}</span></div>{% endblock %}
+{% block content %}
+<h1>{% translate "Payment receipt" %}</h1>
+<table class="totals" style="width:100%">
+  <tr><td>{% translate "Invoice" %}</td><td class="num">{{ inv.number }}</td></tr>
+  <tr><td>{% translate "Patient / customer" %}</td><td style="text-align:end">{{ inv.customer }}</td></tr>
+  <tr><td>{% translate "Method" %}</td><td style="text-align:end">{{ p.get_method_display }}{% if p.reference %} <span class="ltr">{{ p.reference }}</span>{% endif %}</td></tr>
+  <tr class="grand"><td>{% translate "Amount" %}</td><td class="num">{{ p.amount|money }} {{ cs.currency }}</td></tr>
+  <tr><td>{% translate "Balance" %}</td><td class="num">{{ inv.balance|money }}</td></tr>
+</table>
+<p class="muted">{% translate "Cashier" %}: {{ p.created_by|default:"—" }}</p>
+{% endblock %}

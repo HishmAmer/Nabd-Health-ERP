@@ -1,0 +1,18 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "New claim" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div>
+  <a href="{% url 'billing:claim_list' %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-1">{% icon "chevron-left" 14 %}{% translate "Insurance claims" %}</a>
+  <h1 class="page-title">{% translate "New claim" %}</h1><p class="page-sub">{% translate "Collects issued insurance invoices that are not claimed yet." %}</p></div></div>
+<form method="post" class="card mb-6" novalidate>{% csrf_token %}
+  <div class="card-body grid gap-4 sm:grid-cols-3">{% field form.company %}{% field form.date_from %}{% field form.date_to %}</div>
+  <div class="px-4 py-3 border-t border-line flex justify-end gap-2"><button class="btn-secondary">{% icon "eye" 16 %}{% translate "Preview" %}</button>
+    {% if preview %}<button name="confirm" value="1" class="btn-primary">{% icon "check" 16 %}{% translate "Create claim" %}</button>{% endif %}</div>
+</form>
+{% if preview is not None %}<div class="card">
+  <div class="card-header"><h2 class="card-title">{% translate "Invoices" %}</h2><span class="text-sm num">{{ preview|length }} · {{ preview_total|default:0|money }}</span></div>
+  {% if preview %}<div class="overflow-x-auto"><table class="table table-dense"><thead><tr><th>{% translate "Invoice" %}</th><th>{% translate "Date" %}</th><th>{% translate "Patient" %}</th><th>{% translate "Member number" %}</th><th class="num">{% translate "Total" %}</th><th class="num">{% translate "Insurer share" %}</th></tr></thead>
+  <tbody>{% for inv in preview %}<tr><td class="num">{{ inv.number }}</td><td class="num">{{ inv.issued_at|date:"Y-m-d" }}</td><td>{{ inv.patient.display_name }}</td><td class="num">{{ inv.policy.member_no }}</td><td class="num">{{ inv.total|money }}</td><td class="num">{{ inv.insurer_share|money }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="empty"><p class="empty-title">{% translate "Nothing to claim" %}</p><p class="empty-text">{% translate "No unclaimed insurance invoices in this period." %}</p></div>{% endif %}
+</div>{% endif %}
+{% endblock %}

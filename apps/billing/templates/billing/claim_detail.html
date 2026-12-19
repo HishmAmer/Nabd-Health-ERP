@@ -1,0 +1,34 @@
+{% extends "core/crud/detail.html" %}{% load i18n %}
+{% block detail_body %}
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
+  <div class="kpi"><p class="kpi-label">{% translate "Claimed" %}</p><p class="kpi-value num">{{ object.claimed_amount|money }}</p><p class="text-xs text-muted mt-1">{{ object.company }} · <span class="num">{{ object.period_from|date:"Y-m-d" }} – {{ object.period_to|date:"Y-m-d" }}</span></p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Approved" %}</p><p class="kpi-value num">{{ object.approved_amount|money }}</p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Rejected" %}</p><p class="kpi-value num {% if object.rejected_amount > 0 %}text-danger{% endif %}">{{ object.rejected_amount|money }}</p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Received" %}</p><p class="kpi-value num">{{ object.paid_amount|money }}</p>{% if object.payment_reference %}<p class="text-xs text-muted mt-1 num">{{ object.payment_reference }}</p>{% endif %}</div>
+</div>
+<div class="flex flex-wrap justify-end gap-2 mb-4">
+  {% if perms.billing.print_claim %}<a class="btn-secondary" href="{% url 'billing:claim_export' object.pk %}">{% icon "file-spreadsheet" 16 %}Excel</a>{% endif %}
+  {% if object.status == "draft" and perms.billing.change_claim %}<form method="post" action="{% url 'billing:claim_action' object.pk 'submit' %}" data-confirm="{% translate 'Mark this claim as sent to the insurer?' %}">{% csrf_token %}<button class="btn-primary">{% icon "send" 16 %}{% translate "Mark as submitted" %}</button></form>{% endif %}
+</div>
+{% with editing=perms.billing.approve_claim %}
+<form method="post" action="{% url 'billing:claim_action' object.pk 'response' %}" class="card">{% csrf_token %}
+  <div class="card-header"><h2 class="card-title">{% translate "Invoices" %}</h2><span class="text-sm text-muted num">{{ lines|length }}</span></div>
+  <div class="overflow-x-auto"><table class="table table-dense">
+    <thead><tr><th>{% translate "Invoice" %}</th><th>{% translate "Patient" %}</th><th>{% translate "Member number" %}</th><th class="num">{% translate "Claimed" %}</th><th class="num w-32">{% translate "Approved" %}</th><th>{% translate "Rejection reason" %}</th><th>{% translate "Status" %}</th></tr></thead>
+    <tbody>{% for ln in lines %}<tr>
+      <td><a class="link num" href="{% url 'billing:invoice_detail' ln.invoice_id %}">{{ ln.invoice.number }}</a></td><td>{{ ln.invoice.patient.display_name }}</td><td class="num">{{ ln.invoice.policy.member_no }}</td>
+      <td class="num">{{ ln.claimed_amount|money }}</td>
+      {% if editing and object.status == "submitted" or editing and object.status == "responded" %}
+        <td><input name="a_{{ ln.pk }}" class="input h-8" dir="ltr" inputmode="decimal" placeholder="{{ ln.claimed_amount|stringformat:'.2f' }}" value="{% if ln.status != 'pending' %}{{ ln.approved_amount|stringformat:'.2f' }}{% endif %}" aria-label="{% translate 'Approved' %}"></td>
+        <td><input name="r_{{ ln.pk }}" class="input h-8" value="{{ ln.rejection_reason }}" aria-label="{% translate 'Rejection reason' %}"></td>
+      {% else %}<td class="num">{% if ln.status != "pending" %}{{ ln.approved_amount|money }}{% endif %}</td><td class="text-sm">{{ ln.rejection_reason }}</td>{% endif %}
+      <td>{% status_badge ln.status ln.get_status_display %}</td></tr>{% endfor %}</tbody></table></div>
+  {% if editing and object.status == "submitted" or editing and object.status == "responded" %}<div class="px-4 py-3 border-t border-line flex items-center justify-between gap-3"><p class="text-xs text-muted">{% translate "Leave the amount empty to accept a line in full." %}</p><button class="btn-primary">{% translate "Save insurer response" %}</button></div>{% endif %}
+</form>
+{% endwith %}
+{% if object.status == "responded" or object.status == "partially_paid" %}{% if perms.billing.change_claim %}
+<form method="post" action="{% url 'billing:claim_action' object.pk 'pay' %}" class="card mt-6">{% csrf_token %}
+  <div class="card-header"><h2 class="card-title">{% translate "Record insurer payment" %}</h2></div>
+  <div class="card-body grid gap-4 sm:grid-cols-[1fr_1fr_auto] items-end">{% field pay_form.amount %}{% field pay_form.reference %}<button class="btn-primary">{% translate "Record" %}</button></div></form>
+{% endif %}{% endif %}
+{% endblock %}

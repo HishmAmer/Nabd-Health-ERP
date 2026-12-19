@@ -1,0 +1,48 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Take payment" %} {{ inv.number }}{% endblock %}
+{% block content %}
+<div class="page-header"><div>
+  <a href="{% url 'billing:invoice_detail' inv.pk %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-1">{% icon "chevron-left" 14 %}<span class="num">{{ inv.number }}</span></a>
+  <h1 class="page-title">{% translate "Take payment" %}</h1><p class="page-sub">{{ inv.customer }}{% if inv.patient %} · <span class="num">{{ inv.patient.mrn }}</span>{% endif %}</p></div></div>
+{% if not shift %}<div class="mb-4 rounded-lg border border-warning/40 bg-warning/5 px-4 py-3 text-sm flex items-center justify-between gap-3">{% translate "Open your cashier shift before taking money." %}<a class="btn-secondary btn-sm" href="{% url 'billing:cashier' %}">{% translate "Cashier" %}</a></div>{% endif %}
+<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+<form method="post" class="card" x-data="splitPay({{ inv.balance|stringformat:'.2f' }})" novalidate>{% csrf_token %}
+  <div class="card-header"><h2 class="card-title">{% translate "Payment methods" %}</h2>
+    <button type="button" class="btn-ghost btn-sm" @click="add()" :disabled="rows.length >= 6">{% icon "plus" 14 %}{% translate "Split" %}</button></div>
+  <div class="card-body space-y-3">
+    <template x-for="(r, i) in rows" :key="i"><div class="grid grid-cols-[1fr_1fr_1fr_auto] gap-3 items-end">
+      <div><label class="label" :for="'m' + i">{% translate "Method" %}</label>
+        <select class="select" :id="'m' + i" :name="'method_' + i" x-model="r.method">{% for v, l in methods %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+      <div><label class="label" :for="'a' + i">{% translate "Amount" %}</label><input class="input" :id="'a' + i" :name="'amount_' + i" x-model="r.amount" dir="ltr" inputmode="decimal"></div>
+      <div><label class="label" :for="'r' + i">{% translate "Reference" %}</label><input class="input" :id="'r' + i" :name="'ref_' + i" x-model="r.ref" dir="ltr" :placeholder="r.method === 'cash' ? '' : '{% translate "Approval / transfer no." %}'"></div>
+      <button type="button" class="btn-icon" @click="rows.splice(i, 1)" x-show="rows.length > 1" aria-label="{% translate 'Remove' %}">{% icon "x" 16 %}</button>
+    </div></template>
+    <div class="rounded-md bg-page px-3 py-2 text-sm flex justify-between"><span class="text-muted">{% translate "Entered" %}</span><span class="num" :class="Math.abs(left()) < 0.005 ? 'text-success' : 'text-warning'" x-text="sum().toFixed(2) + ' / ' + due.toFixed(2)"></span></div>
+    <template x-if="cashIn() > 0"><div class="grid grid-cols-2 gap-3 items-end">
+      <div><label class="label" for="tendered">{% translate "Cash handed over" %}</label><input id="tendered" class="input" x-model.number="tendered" dir="ltr" inputmode="decimal"></div>
+      <p class="text-sm pb-2">{% translate "Change due" %}: <b class="num" x-text="Math.max(tendered - cashIn(), 0).toFixed(2)"></b></p></div></template>
+  </div>
+  <div class="px-4 py-3 border-t border-line flex justify-end gap-2">
+    <button name="print" value="1" class="btn-secondary" {% if not shift %}disabled{% endif %}>{% icon "printer" 16 %}{% translate "Pay and print" %}</button>
+    <button class="btn-primary" {% if not shift %}disabled{% endif %}>{% icon "check" 16 %}{% translate "Record payment" %}</button></div>
+</form>
+<aside class="card h-fit"><div class="card-body text-sm space-y-2">
+  {% for ln in lines %}<div class="flex justify-between gap-3"><span class="truncate">{{ ln.description }}</span><span class="num">{{ ln.patient_amount|money }}</span></div>{% endfor %}
+</div><dl class="border-t border-line px-4 py-3 text-sm space-y-1.5">
+  <div class="flex justify-between"><dt class="text-muted">{% translate "Patient pays" %}</dt><dd class="num">{{ inv.patient_share|money }}</dd></div>
+  <div class="flex justify-between"><dt class="text-muted">{% translate "Paid" %}</dt><dd class="num">{{ inv.paid_amount|money }}</dd></div>
+  <div class="flex justify-between text-lg font-semibold"><dt>{% translate "Due now" %}</dt><dd class="num">{{ inv.balance|money }}</dd></div></dl></aside>
+</div>
+<script>
+  function splitPay(due) {
+    return {
+      due, tendered: 0,
+      rows: [{ method: "cash", amount: due.toFixed(2), ref: "" }],
+      add() { const l = this.left(); this.rows.push({ method: "card", amount: l > 0 ? l.toFixed(2) : "", ref: "" }); },
+      sum() { return this.rows.reduce((s, r) => s + (parseFloat(r.amount) || 0), 0); },
+      left() { return this.due - this.sum(); },
+      cashIn() { return this.rows.filter(r => r.method === "cash").reduce((s, r) => s + (parseFloat(r.amount) || 0), 0); },
+    };
+  }
+</script>
+{% endblock %}

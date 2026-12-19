@@ -1,0 +1,31 @@
+{% extends "core/pdf/base.html" %}{% load i18n %}
+{% block style %}.bi { font-size: 8pt; color: #5B6B76; font-weight: 400; } .qr img { width: 30mm; height: 30mm; }{% endblock %}
+{% block head_right %}<div><b class="ltr">{{ inv.number }}</b></div><div class="muted ltr">{{ inv.issued_at|date:"Y-m-d H:i" }}</div>{% if inv.status == "cancelled" %}<div><b style="color:#C0392B">{% translate "Cancelled" %}</b></div>{% endif %}{% endblock %}
+{% block content %}
+<h1>فاتورة ضريبية مبسطة <span class="bi">Simplified Tax Invoice</span></h1>
+<div class="grid">
+  <div>{% translate "Patient / customer" %}: <b>{{ inv.customer }}</b></div>
+  {% if inv.patient %}<div>{% translate "File" %}: <span class="ltr">{{ inv.patient.mrn }}</span></div>{% endif %}
+  {% if inv.policy %}<div>{% translate "Insurance" %}: {{ inv.policy.plan }} · <span class="ltr">{{ inv.policy.member_no }}</span></div>{% endif %}
+  {% if inv.preauth %}<div>{% translate "Approval number" %}: <span class="ltr">{{ inv.preauth.approval_no }}</span></div>{% endif %}
+  {% if inv.visit %}<div>{% translate "Doctor" %}: {{ inv.visit.doctor }}</div>{% endif %}
+</div>
+<table>
+  <thead><tr><th>{% translate "Service" %}</th><th class="num">{% translate "Qty" %}</th><th class="num">{% translate "Price" %}</th><th class="num">{% translate "Discount" %}</th><th class="num">{% translate "VAT %" %}</th><th class="num">{% translate "VAT" %}</th><th class="num">{% translate "Total" %}</th></tr></thead>
+  <tbody>{% for ln in lines %}<tr><td>{{ ln.description }} <span class="muted ltr">{{ ln.code }}</span></td><td class="num">{{ ln.quantity|floatformat:"-3" }}</td><td class="num">{{ ln.unit_price|money }}</td><td class="num">{{ ln.discount|money }}</td><td class="num">{{ ln.vat_rate|floatformat:"-2" }}</td><td class="num">{{ ln.vat_amount|money }}</td><td class="num">{{ ln.total|money }}</td></tr>{% endfor %}</tbody>
+</table>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px">
+  <div class="qr">{% if qr %}<img src="{{ qr }}" alt="ZATCA QR">{% endif %}</div>
+  <table class="totals">
+    <tr><td>{% translate "Total before VAT" %} <span class="bi">Total excl. VAT</span></td><td class="num">{{ inv.net|money }}</td></tr>
+    {% if inv.discount %}<tr><td>{% translate "Discount" %}</td><td class="num">{{ inv.discount|money }}</td></tr>{% endif %}
+    <tr><td>{% translate "VAT" %} <span class="bi">VAT</span></td><td class="num">{{ inv.vat_amount|money }}</td></tr>
+    <tr class="grand"><td>{% translate "Total" %} <span class="bi">Total incl. VAT</span></td><td class="num">{{ inv.total|money }} {{ cs.currency }}</td></tr>
+    {% if inv.kind == "insurance" %}<tr><td>{% translate "Insurer pays" %}</td><td class="num">{{ inv.insurer_share|money }}</td></tr>{% endif %}
+    <tr><td>{% translate "Patient pays" %}</td><td class="num">{{ inv.patient_share|money }}</td></tr>
+    <tr><td>{% translate "Paid" %}</td><td class="num">{{ inv.paid_amount|money }}</td></tr>
+    <tr><td><b>{% translate "Balance" %}</b></td><td class="num"><b>{{ inv.balance|money }}</b></td></tr>
+  </table>
+</div>
+{% if inv.discount_reason %}<p class="muted">{% translate "Discount reason" %}: {{ inv.discount_reason }}</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Cashier" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">{% translate "Cashier" %}</h1><p class="page-sub">{% translate "Invoices waiting for payment in this branch." %}</p></div>
+  <div class="flex flex-wrap gap-2">
+    {% if approvals %}<a class="btn-secondary" href="{% url 'billing:refund_list' %}?status=approved">{% icon "undo-2" 16 %}{% blocktranslate count n=approvals %}{{ n }} refund to pay{% plural %}{{ n }} refunds to pay{% endblocktranslate %}</a>{% endif %}
+    <a class="btn-secondary" href="{% url 'billing:shift_list' %}">{% icon "history" 16 %}{% translate "Shifts" %}</a></div></div>
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+  <div class="card min-w-0">
+    <div class="card-header gap-3"><h2 class="card-title">{% translate "Waiting for payment" %}</h2>
+      <div class="relative w-80 max-w-full"><span class="absolute inset-y-0 end-3 flex items-center text-muted">{% icon "search" 16 %}</span>
+        <input type="search" name="q" value="{{ q }}" class="input pe-9" placeholder="{% translate 'Invoice, file no. or mobile' %}" aria-label="{% translate 'Search' %}"
+               hx-get="{% url 'billing:cashier' %}" hx-trigger="input changed delay:300ms, search" hx-target="#cashier-due" hx-push-url="true"></div></div>
+    <div id="cashier-due">{% include "billing/_due.html" %}</div>
+  </div>
+  <aside class="space-y-6">
+    {% if shift %}
+    <div class="card"><div class="card-header"><h2 class="card-title">{% translate "My shift" %}</h2><span class="badge badge-success">{% translate "Open" %}</span></div>
+      <dl class="card-body text-sm space-y-1.5">
+        <div class="flex justify-between"><dt class="text-muted">{% translate "Number" %}</dt><dd class="num">{{ shift.number }}</dd></div>
+        <div class="flex justify-between"><dt class="text-muted">{% translate "Since" %}</dt><dd class="num">{{ shift.opened_at|date:"H:i" }}</dd></div>
+        <div class="flex justify-between"><dt class="text-muted">{% translate "Collected" %}</dt><dd class="num">{{ summary.collected|money }}</dd></div>
+        <div class="flex justify-between font-semibold"><dt>{% translate "Cash in drawer" %}</dt><dd class="num">{{ summary.expected_cash|money }}</dd></div></dl>
+      <form method="post" action="{% url 'billing:shift_close' shift.pk %}" class="px-4 py-3 border-t border-line space-y-3" data-confirm="{% translate 'Close the shift now?' %}">{% csrf_token %}
+        {% field close_form.counted_cash %}{% field close_form.notes %}<button class="btn-secondary w-full">{% icon "lock" 16 %}{% translate "Close shift" %}</button></form></div>
+    {% elif perms.billing.add_cashiershift %}
+    <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Start your shift" %}</h2></div>
+      <form method="post" action="{% url 'billing:shift_open' %}" class="card-body space-y-3">{% csrf_token %}{% field open_form.opening_float %}
+        <button class="btn-primary w-full">{% icon "wallet" 16 %}{% translate "Open shift" %}</button></form></div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

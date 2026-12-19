@@ -1,0 +1,12 @@
+{% extends "core/crud/detail.html" %}{% load i18n %}
+{% block detail_body %}
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+  <div class="card"><div class="card-body"><dl class="dl">{% for label, value in fields %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl></div></div>
+  {% if object.status == "requested" and perms.billing.change_preauthorization %}
+  <form method="post" action="{% url 'billing:preauth_decide' object.pk %}" class="card h-fit">{% csrf_token %}
+    <div class="card-header"><h2 class="card-title">{% translate "Insurer response" %}</h2></div>
+    <div class="card-body space-y-3">{% field decision_form.approved_amount %}{% field decision_form.approval_no %}{% field decision_form.valid_until %}{% field decision_form.notes %}</div>
+    <div class="px-4 py-3 border-t border-line"><button class="btn-primary w-full">{% translate "Save response" %}</button></div></form>
+  {% endif %}
+</div>
+{% endblock %}

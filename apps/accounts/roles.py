@@ -126,10 +126,10 @@ ROLE_GRANTS = {
     "cashier": [
         "patients.patient:v",
         "billing.invoice:vacr",
-        "billing.invoiceline:vac",
+        "billing.chargeitem:vac",
+        "billing.serviceitem:v",
         "billing.payment:vacr",
         "billing.cashiershift:vacr",
-        "billing.chargeitem:v",
         "billing.refund:va",
         "billing.patientinsurance:v",
         "billing.servicepriceitem:v",

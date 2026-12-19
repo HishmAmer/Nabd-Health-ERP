@@ -1,0 +1,7 @@
+{% extends "core/crud/list.html" %}{% load i18n %}
+{% block extra_actions %}
+  {% if perms.billing.view_preauthorization %}<a class="btn-secondary" href="{% url 'billing:preauth_list' %}">{% icon "file-check" 16 %}{% translate "Pre-authorizations" %}</a>{% endif %}
+  {% if perms.billing.view_insurancecompany %}<a class="btn-secondary" href="{% url 'billing:company_list' %}">{% icon "building-2" 16 %}{% translate "Companies" %}</a>{% endif %}
+  {% if perms.billing.view_insuranceplan %}<a class="btn-secondary" href="{% url 'billing:plan_list' %}">{% icon "shield-check" 16 %}{% translate "Plans" %}</a>{% endif %}
+  {% if perms.billing.add_claim %}<a class="btn-primary" href="{% url 'billing:claim_build' %}">{% icon "plus" 16 %}{% translate "New claim" %}</a>{% endif %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% load i18n %}
+{% if due %}<div class="overflow-x-auto"><table class="table">
+  <thead><tr><th>{% translate "Invoice" %}</th><th>{% translate "Patient / customer" %}</th><th>{% translate "Status" %}</th><th class="num">{% translate "Total" %}</th><th class="num">{% translate "Due" %}</th><th></th></tr></thead>
+  <tbody>{% for inv in due %}<tr>
+    <td><a class="link num" href="{% url 'billing:invoice_detail' inv.pk %}">{{ inv.number }}</a><span class="block text-xs text-muted num">{{ inv.created_at|date:"Y-m-d H:i" }}</span></td>
+    <td>{{ inv.customer }}{% if inv.patient %}<span class="block text-xs text-muted num">{{ inv.patient.mrn }}</span>{% endif %}</td>
+    <td>{% status_badge inv.status inv.get_status_display %}{% if inv.kind == "insurance" %} <span class="badge">{% translate "Insurance" %}</span>{% endif %}</td>
+    <td class="num">{{ inv.total|money }}</td><td class="num font-semibold">{{ inv.balance|money }}</td>
+    <td class="text-end">{% if perms.billing.add_payment and inv.balance > 0 %}<a class="btn-primary btn-sm" href="{% url 'billing:invoice_pay' inv.pk %}">{% translate "Pay" %}</a>{% else %}<a class="btn-secondary btn-sm" href="{% url 'billing:invoice_detail' inv.pk %}">{% translate "Open" %}</a>{% endif %}</td>
+  </tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty"><span class="text-muted">{% icon "circle-check" 28 %}</span><p class="empty-title mt-2">{% translate "Nothing waiting" %}</p><p class="empty-text">{% if q %}{% translate "No invoice matches this search." %}{% else %}{% translate "All invoices from the last 7 days are settled." %}{% endif %}</p></div>{% endif %}

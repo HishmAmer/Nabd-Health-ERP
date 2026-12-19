@@ -1,0 +1,108 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{{ object.number }}{% endblock %}
+{% block content %}
+{% with inv=object %}
+<div class="page-header" x-data>
+  <div>
+    <a href="{% url 'billing:invoice_list' %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-1">{% icon "chevron-left" 14 %}{% translate "Invoices" %}</a>
+    <h1 class="page-title num">{{ inv.number }}</h1>
+    <div class="mt-1 flex flex-wrap items-center gap-2">{% status_badge inv.status inv.get_status_display %}<span class="badge">{{ inv.get_kind_display }}</span>{% if inv.issued_at %}<span class="text-sm text-muted num">{{ inv.issued_at|date:"Y-m-d H:i" }}</span>{% endif %}</div>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    {% if inv.issued_at and perms.billing.print_invoice %}<a class="btn-secondary" target="_blank" href="{% url 'billing:invoice_pdf' inv.pk %}">{% icon "printer" 16 %}{% translate "Print" %}</a>{% endif %}
+    {% if inv.is_editable and perms.billing.change_invoice %}<form method="post" action="{% url 'billing:invoice_action' inv.pk 'issue' %}">{% csrf_token %}<button class="btn-secondary">{% icon "file-check" 16 %}{% translate "Issue" %}</button></form>{% endif %}
+    {% if inv.status != "cancelled" and inv.status != "paid" and perms.billing.add_payment %}<a class="btn-primary" href="{% url 'billing:invoice_pay' inv.pk %}">{% icon "banknote" 16 %}{% translate "Take payment" %}</a>{% endif %}
+  </div>
+</div>
+
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]" x-data="{ panel: null }">
+  <div class="space-y-6 min-w-0">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">{% translate "Services" %}</h2>
+        {% if inv.is_editable and perms.billing.change_invoice %}<button type="button" class="btn-ghost btn-sm" @click="panel = panel === 'add' ? null : 'add'">{% icon "plus" 14 %}{% translate "Add service" %}</button>{% endif %}</div>
+      {% if inv.is_editable and perms.billing.change_invoice %}
+      <form x-show="panel === 'add'" x-cloak method="post" action="{% url 'billing:invoice_action' inv.pk 'add' %}" class="px-4 py-3 border-b border-line flex flex-wrap items-end gap-3">{% csrf_token %}
+        <div class="flex-1 min-w-56">{% field service_form.service %}</div><div class="w-28">{% field service_form.quantity %}</div>
+        <button class="btn-primary">{% translate "Add" %}</button></form>{% endif %}
+      <div class="overflow-x-auto"><table class="table">
+        <thead><tr><th>{% translate "Service" %}</th><th class="num">{% translate "Qty" %}</th><th class="num">{% translate "Price" %}</th><th class="num">{% translate "Discount" %}</th><th class="num">{% translate "VAT" %}</th><th class="num">{% translate "Patient" %}</th>{% if inv.kind == "insurance" %}<th class="num">{% translate "Insurer" %}</th>{% endif %}{% if inv.is_editable %}<th class="w-10"></th>{% endif %}</tr></thead>
+        <tbody>{% for ln in lines %}<tr>
+          <td><span class="font-medium">{{ ln.description }}</span><span class="block text-xs text-muted"><span class="num">{{ ln.code }}</span> · {{ ln.get_category_display }}{% if ln.doctor %} · {{ ln.doctor }}{% endif %}</span></td>
+          <td class="num">{{ ln.quantity|floatformat:"-3" }}</td><td class="num">{{ ln.unit_price|money }}</td>
+          <td class="num">{% if ln.discount %}{{ ln.discount|money }}{% endif %}</td>
+          <td class="num">{% if ln.vat_amount %}{{ ln.vat_amount|money }}{% else %}<span class="text-muted">0</span>{% endif %}</td>
+          <td class="num">{{ ln.patient_amount|money }}</td>{% if inv.kind == "insurance" %}<td class="num">{{ ln.insurer_amount|money }}</td>{% endif %}
+          {% if inv.is_editable %}<td>{% if perms.billing.change_invoice %}<form method="post" action="{% url 'billing:invoice_action' inv.pk 'remove' %}">{% csrf_token %}<input type="hidden" name="line" value="{{ ln.pk }}"><button class="btn-icon h-8 w-8" aria-label="{% translate 'Remove' %}">{% icon "x" 14 %}</button></form>{% endif %}</td>{% endif %}
+        </tr>{% empty %}<tr><td colspan="8" class="py-10 text-center text-sm text-muted">{% translate "No services on this invoice yet." %}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+
+    {% if payments or refunds %}<div class="card"><div class="card-header"><h2 class="card-title">{% translate "Payments and refunds" %}</h2></div>
+      <ul class="divide-y divide-line text-sm">
+      {% for p in payments %}<li class="px-4 py-2.5 flex items-center justify-between gap-3"><span class="flex items-center gap-2">{% icon "banknote" 16 %}<a class="link num" href="{% url 'billing:payment_detail' p.pk %}">{{ p.number }}</a> · {{ p.get_method_display }}{% if p.reference %} · <span class="num">{{ p.reference }}</span>{% endif %}</span>
+        <span class="flex items-center gap-3"><span class="text-muted num">{{ p.created_at|date:"Y-m-d H:i" }}</span><b class="num">{{ p.amount|money }}</b>{% if perms.billing.print_payment %}<a class="btn-icon h-8 w-8" target="_blank" href="{% url 'billing:receipt_pdf' p.pk %}" aria-label="{% translate 'Receipt' %}">{% icon "printer" 14 %}</a>{% endif %}</span></li>{% endfor %}
+      {% for r in refunds %}<li class="px-4 py-2.5 flex items-center justify-between gap-3"><span class="flex items-center gap-2">{% icon "undo-2" 16 %}<a class="link num" href="{% url 'billing:refund_detail' r.pk %}">{{ r.number }}</a> · {{ r.reason }}</span>
+        <span class="flex items-center gap-3">{% status_badge r.status r.get_status_display %}<b class="num text-danger">-{{ r.amount|money }}</b></span></li>{% endfor %}
+      </ul></div>{% endif %}
+  </div>
+
+  <aside class="space-y-6">
+    <div class="card"><div class="card-body space-y-3 text-sm">
+      <div><p class="text-muted">{% translate "Patient / customer" %}</p>
+        <p class="font-medium">{% if inv.patient %}<a class="link" href="{% url 'patients:patient_detail' inv.patient_id %}">{{ inv.patient.display_name }}</a> <span class="num text-muted">{{ inv.patient.mrn }}</span>{% else %}{{ inv.customer }}{% endif %}</p></div>
+      {% if inv.visit %}<div><p class="text-muted">{% translate "Visit" %}</p><a class="link num" href="{% url 'emr:visit_detail' inv.visit_id %}">{{ inv.visit.number }}</a></div>{% endif %}
+      <div><p class="text-muted">{% translate "Payer" %}</p>
+        {% if inv.is_editable and inv.patient and perms.billing.change_invoice %}
+          <form method="post" action="{% url 'billing:invoice_action' inv.pk 'payer' %}" class="flex gap-2 mt-1">{% csrf_token %}
+            <select name="policy" class="select h-9" aria-label="{% translate 'Payer' %}" onchange="this.form.requestSubmit()"><option value="">{% translate "Cash (patient pays)" %}</option>
+            {% for p in policies %}<option value="{{ p.pk }}" {% if p.pk == inv.policy_id %}selected{% endif %}>{{ p.plan }} · {{ p.member_no }}</option>{% endfor %}</select></form>
+          {% if not policies %}<p class="text-xs text-muted mt-1">{% translate "No valid insurance on file." %}{% if perms.billing.add_patientinsurance %} <a class="link" href="{% url 'billing:policy_create' %}?patient={{ inv.patient_id }}">{% translate "Add" %}</a>{% endif %}</p>{% endif %}
+        {% else %}<p class="font-medium">{% if inv.policy %}{{ inv.policy.plan }} · <span class="num">{{ inv.policy.member_no }}</span>{% else %}{% translate "Cash" %}{% endif %}</p>{% endif %}
+      </div>
+      {% if inv.kind == "insurance" %}<div><p class="text-muted">{% translate "Pre-authorization" %}</p>
+        {% if inv.is_editable and perms.billing.change_invoice %}
+          <form method="post" action="{% url 'billing:invoice_action' inv.pk 'preauth' %}" class="mt-1">{% csrf_token %}
+            <select name="preauth" class="select h-9" aria-label="{% translate 'Pre-authorization' %}" onchange="this.form.requestSubmit()"><option value="">—</option>
+            {% for pa in preauths %}<option value="{{ pa.pk }}" {% if pa.pk == inv.preauth_id %}selected{% endif %}>{{ pa.approval_no }} · {{ pa.approved_amount|money }}</option>{% endfor %}</select></form>
+        {% else %}<p class="num">{{ inv.preauth.approval_no|default:"—" }}</p>{% endif %}
+        {% if inv.policy.plan.preauth_above %}<p class="text-xs text-muted mt-1">{% blocktranslate with a=inv.policy.plan.preauth_above|money %}Needed when the insurer share is above {{ a }}.{% endblocktranslate %}</p>{% endif %}</div>{% endif %}
+    </div>
+    <dl class="border-t border-line px-4 py-3 space-y-1.5 text-sm">
+      <div class="flex justify-between"><dt class="text-muted">{% translate "Gross" %}</dt><dd class="num">{{ inv.gross|money }}</dd></div>
+      {% if inv.discount %}<div class="flex justify-between"><dt class="text-muted">{% translate "Discount" %}</dt><dd class="num">-{{ inv.discount|money }}</dd></div>{% endif %}
+      <div class="flex justify-between"><dt class="text-muted">{% translate "VAT" %}</dt><dd class="num">{{ inv.vat_amount|money }}</dd></div>
+      <div class="flex justify-between font-semibold"><dt>{% translate "Total" %}</dt><dd class="num">{{ inv.total|money }}</dd></div>
+      {% if inv.kind == "insurance" %}<div class="flex justify-between"><dt class="text-muted">{% translate "Insurer pays" %}</dt><dd class="num">{{ inv.insurer_share|money }}</dd></div>{% endif %}
+      <div class="flex justify-between"><dt class="text-muted">{% translate "Patient pays" %}</dt><dd class="num">{{ inv.patient_share|money }}</dd></div>
+      <div class="flex justify-between"><dt class="text-muted">{% translate "Paid" %}</dt><dd class="num">{{ inv.paid_amount|money }}</dd></div>
+      {% if inv.refunded_amount %}<div class="flex justify-between"><dt class="text-muted">{% translate "Refunded" %}</dt><dd class="num">{{ inv.refunded_amount|money }}</dd></div>{% endif %}
+      <div class="flex justify-between text-lg font-semibold pt-2 border-t border-line"><dt>{% translate "Balance" %}</dt><dd class="num {% if inv.balance > 0 %}text-danger{% endif %}">{{ inv.balance|money }}</dd></div>
+    </dl>
+    {% if inv.discount_reason %}<p class="px-4 pb-3 text-xs text-muted">{% translate "Discount reason" %}: {{ inv.discount_reason }}{% if inv.discount_approved_by %} · {{ inv.discount_approved_by }}{% endif %}</p>{% endif %}
+    {% if inv.cancel_reason %}<p class="px-4 pb-3 text-xs text-danger">{% translate "Cancelled" %}: {{ inv.cancel_reason }}</p>{% endif %}
+    </div>
+
+    <div class="card divide-y divide-line">
+      {% if inv.is_editable and perms.billing.change_invoice %}
+      <div><button type="button" class="w-full px-4 py-3 flex items-center justify-between text-sm font-medium" @click="panel = panel === 'discount' ? null : 'discount'">{% translate "Discount" %}{% icon "percent" 16 %}</button>
+        <form x-show="panel === 'discount'" x-cloak method="post" action="{% url 'billing:invoice_action' inv.pk 'discount' %}" class="px-4 pb-4 space-y-3">{% csrf_token %}
+          {% field discount_form.amount %}{% field discount_form.reason %}
+          <p class="text-xs text-muted">{% blocktranslate with p=discount_limit %}Above {{ p }}% needs a manager.{% endblocktranslate %}</p>
+          <button class="btn-secondary w-full">{% translate "Apply discount" %}</button></form></div>
+      {% endif %}
+      {% if inv.refundable > 0 and perms.billing.add_refund %}
+      <div><button type="button" class="w-full px-4 py-3 flex items-center justify-between text-sm font-medium" @click="panel = panel === 'refund' ? null : 'refund'">{% translate "Request refund" %}{% icon "undo-2" 16 %}</button>
+        <form x-show="panel === 'refund'" x-cloak method="post" action="{% url 'billing:invoice_action' inv.pk 'refund' %}" class="px-4 pb-4 space-y-3">{% csrf_token %}
+          {% field refund_form.amount %}{% field refund_form.method %}{% field refund_form.reason %}
+          <button class="btn-secondary w-full">{% translate "Send for approval" %}</button></form></div>
+      {% endif %}
+      {% if inv.status != "cancelled" and perms.billing.change_invoice %}{% if inv.is_editable or perms.billing.approve_invoice %}
+      <div><button type="button" class="w-full px-4 py-3 flex items-center justify-between text-sm font-medium text-danger" @click="panel = panel === 'cancel' ? null : 'cancel'">{% translate "Cancel invoice" %}{% icon "ban" 16 %}</button>
+        <form x-show="panel === 'cancel'" x-cloak method="post" action="{% url 'billing:invoice_action' inv.pk 'cancel' %}" class="px-4 pb-4 space-y-3" data-confirm="{% translate 'Cancel this invoice?' %}" data-danger>{% csrf_token %}
+          {% field cancel_form.reason %}<button class="btn-danger w-full">{% translate "Cancel invoice" %}</button></form></div>
+      {% endif %}{% endif %}
+    </div>
+  </aside>
+</div>
+{% endwith %}
+{% endblock %}
