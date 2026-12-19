@@ -1,0 +1,16 @@
+{% load i18n %}
+<div x-data="{ open: false }" @open-search.window="open = true; $nextTick(() => $refs.q.focus())" @keydown.escape.window="open = false">
+  <div x-show="open" x-cloak class="fixed inset-0 z-[60] bg-black/40" @click="open = false"></div>
+  <div x-show="open" x-cloak x-transition.opacity.duration.150ms class="fixed z-[61] inset-x-4 top-[12vh] mx-auto max-w-xl card shadow-pop overflow-hidden" role="dialog" aria-modal="true" aria-label="{% translate 'Search' %}">
+    <div class="flex items-center gap-2 px-4 h-12 border-b border-line">
+      {% icon "search" 18 "text-muted" %}
+      <input x-ref="q" type="search" name="q" autocomplete="off" placeholder="{% translate 'Name, mobile, file number, invoice…' %}"
+             class="flex-1 bg-transparent border-0 focus:ring-0 text-base p-0"
+             hx-get="{% url 'core:search' %}" hx-trigger="input changed delay:200ms, search" hx-target="#search-results">
+      <kbd class="text-[11px] border border-line rounded px-1.5 py-0.5 text-muted">Esc</kbd>
+    </div>
+    <div id="search-results" class="max-h-[60vh] overflow-y-auto">
+      <p class="px-4 py-6 text-sm text-muted text-center">{% translate "Type at least two letters." %}</p>
+    </div>
+  </div>
+</div>

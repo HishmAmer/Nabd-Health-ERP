@@ -1,0 +1,32 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% if object %}{{ object }}{% else %}{{ crud.title }}{% endif %}{% endblock %}
+{% block content %}
+{% url crud.namespace|add:':'|add:crud.slug|add:'_list' as list_url %}
+{% if object %}{% translate "Edit" as verb %}{% else %}{% translate "New" as verb %}{% endif %}
+{% include "core/partials/page_header.html" with title=verb|add:" "|add:crud.title back=list_url back_label=crud.title_plural sub=object|default_if_none:"" %}
+<form method="post" enctype="multipart/form-data" class="card max-w-5xl" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="card-body space-y-6">
+    {% if form.non_field_errors %}<div class="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+    {% block form_body %}
+      {% if sections %}
+        {% for title, names in sections %}
+          <section>
+            <h2 class="form-section-title">{{ title }}</h2>
+            <div class="form-section">{% for f in form %}{% if f.name in names %}{% field f span=f.field.widget.attrs.span %}{% endif %}{% endfor %}</div>
+          </section>
+        {% endfor %}
+      {% else %}
+        <div class="form-section">
+          {% for f in form %}{% if f.is_hidden %}{{ f }}{% else %}{% if f.field.widget.attrs.rows or 'choice-list' in f.field.widget.attrs.class %}{% field f span="sm:col-span-2 lg:col-span-3" %}{% else %}{% field f %}{% endif %}{% endif %}{% endfor %}
+        </div>
+      {% endif %}
+    {% endblock %}
+  </div>
+  <div class="flex items-center justify-end gap-2 px-4 py-3 border-t border-line">
+    <a href="{% if next %}{{ next }}{% elif object %}{% url crud.namespace|add:':'|add:crud.slug|add:'_detail' object.pk %}{% else %}{{ list_url }}{% endif %}" class="btn-secondary">{% translate "Cancel" %}</a>
+    <button class="btn-primary">{% icon "check" 16 %}{% translate "Save" %}</button>
+  </div>
+</form>
+{% endblock %}

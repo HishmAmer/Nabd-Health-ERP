@@ -1,0 +1,41 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{{ object }}{% endblock %}
+{% block content %}
+{% url crud.namespace|add:':'|add:crud.slug|add:'_list' as list_url %}
+<div class="page-header">
+  <div>
+    <a href="{{ list_url }}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-1">{% icon "chevron-left" 14 %}{{ crud.title_plural }}</a>
+    <h1 class="page-title">{{ object }}</h1>
+    {% if object.status %}<div class="mt-1">{% status_badge object.status object.get_status_display %}</div>{% endif %}
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    {% for a in actions %}
+      {% if a.post %}
+        <form method="post" action="{{ a.url }}" {% if a.confirm %}data-confirm="{{ a.confirm }}"{% endif %}>{% csrf_token %}<button class="btn-secondary">{% icon a.icon 16 %}{{ a.label }}</button></form>
+      {% else %}<a href="{{ a.url }}" class="btn-secondary">{% icon a.icon 16 %}{{ a.label }}</a>{% endif %}
+    {% endfor %}
+    {% if can_edit %}<a href="{% url crud.namespace|add:':'|add:crud.slug|add:'_update' object.pk %}" class="btn-primary">{% icon "pencil" 16 %}{% translate "Edit" %}</a>{% endif %}
+    {% if can_delete %}
+      <form method="post" action="{% url crud.namespace|add:':'|add:crud.slug|add:'_delete' object.pk %}" data-confirm="{% translate 'Delete this record? It will be archived and hidden from lists.' %}" data-danger>{% csrf_token %}
+        <button class="btn-ghost text-danger">{% icon "trash-2" 16 %}{% translate "Delete" %}</button></form>
+    {% endif %}
+  </div>
+</div>
+{% block detail_body %}
+<div class="card"><div class="card-body"><dl class="dl">
+  {% for label, value in fields %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+</dl></div></div>
+{% endblock %}
+{% for inline in inlines %}
+  <div class="card mt-6">
+    <div class="card-header"><h2 class="card-title">{{ inline.title }}</h2><span class="text-sm text-muted num">{{ inline.rows|length }}</span></div>
+    {% if inline.rows %}
+      <div class="overflow-x-auto"><table class="table table-dense">
+        <thead><tr>{% for h in inline.headers %}<th class="{% if h.num %}num{% endif %}">{{ h.label }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for r in inline.rows %}<tr>{% for v, num in r %}<td class="{% if num %}num{% endif %}">{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table></div>
+    {% else %}<p class="px-4 py-6 text-sm text-muted">{% translate "No entries." %}</p>{% endif %}
+  </div>
+{% endfor %}
+{% if extra_panel %}{% include extra_panel %}{% endif %}
+{% endblock %}

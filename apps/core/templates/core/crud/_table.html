@@ -1,0 +1,44 @@
+{% load i18n %}
+<div class="relative">
+  <div class="htmx-indicator absolute inset-0 z-20 bg-surface/60 rounded-lg">
+    <div class="p-4 space-y-3">{% for i in "123456" %}<div class="skeleton h-5"></div>{% endfor %}</div>
+  </div>
+  {% if rows %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr>
+        {% for h in headers %}
+          <th scope="col" class="{% if h.num %}num{% endif %}">
+            {% if h.sortable %}
+              {% if order == h.field %}{% qs_replace o="-"|add:h.field page="" as qs %}{% else %}{% qs_replace o=h.field page="" as qs %}{% endif %}
+              <a class="sort-link" href="?{{ qs }}" hx-get="?{{ qs }}" hx-target="#crud-table" hx-push-url="true">{{ h.label }}
+                {% if order == h.field %}{% icon "chevron-up" 12 %}{% elif order == "-"|add:h.field %}{% icon "chevron-down" 12 %}{% endif %}</a>
+            {% else %}{{ h.label }}{% endif %}
+          </th>
+        {% endfor %}
+        <th scope="col" class="w-12"><span class="sr-only">{% translate "Actions" %}</span></th>
+      </tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            {% for cell, num in row.cells %}<td class="{% if num %}num{% endif %}">{{ cell }}</td>{% endfor %}
+            <td class="text-end">{% include "core/crud/_row_menu.html" with actions=row.actions %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "core/crud/_pagination.html" %}
+  {% else %}
+    <div class="card">
+      {% if q or request.GET|length %}
+        {% translate "No records match these filters" as t %}{% translate "Try a different search or clear the filters." as tx %}
+        {% include "core/partials/empty.html" with title=t text=tx icon="search-x" %}
+      {% else %}
+        {% translate "Nothing here yet" as t %}{% translate "New" as al %}
+        {% if can_create %}{% url crud.namespace|add:':'|add:crud.slug|add:'_create' as cu %}{% endif %}
+        {% include "core/partials/empty.html" with title=t text=crud.empty_text action_url=cu action_label=al %}
+      {% endif %}
+    </div>
+  {% endif %}
+</div>

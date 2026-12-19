@@ -1,0 +1,32 @@
+{% load i18n static %}
+<div x-show="mobile" x-cloak @click="mobile=false" class="fixed inset-0 z-40 bg-black/40 lg:hidden"></div>
+<aside class="fixed inset-y-0 start-0 z-50 flex flex-col bg-sidebar text-white transition-all duration-200 no-print
+              ltr:-translate-x-full rtl:translate-x-full lg:!translate-x-0"
+       :class="[collapsed ? 'lg:w-16' : 'lg:w-[248px]', mobile ? '!translate-x-0 w-[248px]' : 'w-[248px]']">
+  <a href="{% url 'core:home' %}" class="flex items-center gap-2.5 h-14 px-4 border-b border-white/10 shrink-0">
+    <span class="text-[#3FB5AE]">{% include "partials/logo.html" with size=28 %}</span>
+    <span x-show="!collapsed || mobile" class="leading-tight">
+      <span class="block text-[15px] font-semibold">{% translate "Nabd" %}</span>
+      <span class="block text-[11px] text-white/50">Health ERP</span>
+    </span>
+  </a>
+  <nav class="flex-1 overflow-y-auto scrollbar-thin px-2 py-3 space-y-4" aria-label="{% translate 'Main' %}">
+    {% for section in nav_sections %}
+      <div>
+        {% if section.title %}<div x-show="!collapsed || mobile" class="px-3 mb-1 text-[11px] font-medium text-white/40">{{ section.title }}</div>{% endif %}
+        <ul class="space-y-0.5">
+          {% for item in section.items %}
+            <li><a href="{{ item.url }}" class="nav-item{% if item.active %} active{% endif %}" :class="collapsed && !mobile ? 'justify-center px-0' : ''"
+                   {% if item.active %}aria-current="page"{% endif %} :title="collapsed ? '{{ item.label|escapejs }}' : ''">
+              {% icon item.icon 18 %}<span x-show="!collapsed || mobile" class="truncate">{{ item.label }}</span>
+            </a></li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+  </nav>
+  <button type="button" @click="collapsed = !collapsed" class="hidden lg:flex items-center gap-3 h-11 px-5 border-t border-white/10 text-white/50 hover:text-white text-[13px]">
+    <span x-show="!collapsed">{% icon "panel-left-close" 18 %}</span><span x-show="collapsed" x-cloak>{% icon "panel-left-open" 18 %}</span>
+    <span x-show="!collapsed">{% translate "Collapse" %}</span>
+  </button>
+</aside>

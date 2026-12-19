@@ -1,0 +1,25 @@
+{% load static i18n %}{% get_current_language as LANG %}{% get_current_language_bidi as RTL %}<!DOCTYPE html>
+<html lang="{{ LANG }}" dir="{% if RTL %}rtl{% else %}ltr{% endif %}" data-msg-error="{% translate 'Something went wrong. Try again.' %}" data-msg-forbidden="{% translate 'You do not have permission for this action.' %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}{% block head_title %}{% translate "Nabd" %}{% endblock %}{% endblock %} · {% translate "Nabd Health ERP" %}</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <script>
+    (function(){var t=localStorage.getItem("nabd-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark");})();
+  </script>
+  <link rel="stylesheet" href="{% static 'dist/app.css' %}">
+  <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/app.js' %}" defer></script>
+  {% block head %}{% endblock %}
+  <script src="{% static 'vendor/alpine.min.js' %}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' {% block body_attrs %}{% endblock %}>
+  {% block body %}{% endblock %}
+  {% include "partials/toasts.html" %}
+  {% include "partials/confirm.html" %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

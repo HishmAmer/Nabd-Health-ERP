@@ -1,0 +1,14 @@
+{% load i18n %}
+{% for title, items in groups %}
+  <div class="py-2">
+    <div class="px-4 py-1 text-xs font-medium text-muted">{{ title }}</div>
+    {% for it in items %}
+      <a href="{{ it.url }}" class="flex items-center gap-3 px-4 h-11 hover:bg-page">
+        <span class="text-muted">{% icon it.icon 16 %}</span>
+        <span class="flex-1 min-w-0"><span class="block text-sm truncate">{{ it.label }}</span>{% if it.sub %}<span class="block text-xs text-muted truncate">{{ it.sub }}</span>{% endif %}</span>
+      </a>
+    {% endfor %}
+  </div>
+{% empty %}
+  <p class="px-4 py-6 text-sm text-muted text-center">{% if q|length >= 2 %}{% translate "Nothing matches" %} “{{ q }}”.{% else %}{% translate "Type at least two letters." %}{% endif %}</p>
+{% endfor %}

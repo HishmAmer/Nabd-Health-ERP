@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load i18n static %}
+{% block body_attrs %}data-ws="1"{% endblock %}
+{% block body %}
+<div x-data="{ collapsed: localStorage.getItem('nabd-sidebar') === '1', mobile: false }"
+     x-init="$watch('collapsed', v => localStorage.setItem('nabd-sidebar', v ? '1' : '0'))"
+     class="min-h-screen">
+  {% include "partials/sidebar.html" %}
+  <div :class="collapsed ? 'lg:ps-16' : 'lg:ps-[248px]'" class="transition-[padding] duration-200">
+    {% include "partials/topbar.html" %}
+    <main class="px-4 py-6 sm:px-6 lg:px-8 max-w-[1600px] mx-auto" id="main">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  {% include "partials/search_palette.html" %}
+</div>
+{% endblock %}

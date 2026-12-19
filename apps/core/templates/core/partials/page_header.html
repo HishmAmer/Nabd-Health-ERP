@@ -1,0 +1,7 @@
+<div class="page-header">
+  <div>
+    {% if back %}<a href="{{ back }}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-1">{% icon "chevron-left" 14 %}{{ back_label }}</a>{% endif %}
+    <h1 class="page-title">{{ title }}</h1>
+    {% if sub %}<p class="page-sub">{{ sub }}</p>{% endif %}
+  </div>
+</div>

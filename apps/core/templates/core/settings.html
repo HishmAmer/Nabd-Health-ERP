@@ -1,0 +1,22 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Settings" %}{% endblock %}
+{% block content %}
+{% translate "Settings" as t %}{% translate "Complex identity, tax and working hours." as s %}
+{% include "core/partials/page_header.html" with title=t sub=s %}
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_280px]">
+  <form method="post" enctype="multipart/form-data" class="card" novalidate>{% csrf_token %}
+    <div class="card-body space-y-6">
+      <section><h2 class="form-section-title">{% translate "Identity" %}</h2>
+        <div class="form-section">{% field form.name_ar %}{% field form.name_en %}{% field form.logo %}{% field form.address span="sm:col-span-2" %}{% field form.phone %}{% field form.email %}</div></section>
+      <section><h2 class="form-section-title">{% translate "Tax and currency" %}</h2>
+        <div class="form-section">{% field form.tax_number %}{% field form.commercial_registration %}{% field form.currency %}{% field form.vat_rate %}{% field form.e_invoicing_enabled %}</div></section>
+      <section><h2 class="form-section-title">{% translate "Working hours" %}</h2>
+        <div class="form-section">{% field form.work_start %}{% field form.work_end %}</div></section>
+    </div>
+    <div class="flex justify-end px-4 py-3 border-t border-line"><button class="btn-primary">{% icon "check" 16 %}{% translate "Save" %}</button></div>
+  </form>
+  <nav class="card h-fit p-1" aria-label="{% translate 'Settings sections' %}">
+    {% for label, ic, url in links %}{% url url as href %}{% if href %}<a href="{{ href }}" class="menu-item h-10">{% icon ic 16 %}{{ label }}</a>{% endif %}{% endfor %}
+  </nav>
+</div>
+{% endblock %}

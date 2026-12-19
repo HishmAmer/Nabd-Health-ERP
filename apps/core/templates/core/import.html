@@ -1,0 +1,27 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Data import" %}{% endblock %}
+{% block content %}
+{% translate "Data import" as t %}{% translate "Load patients, items or service prices from Excel. Download the template, fill it, then upload it." as s %}{% translate "Settings" as bl %}{% url 'core:settings' as back %}
+{% include "core/partials/page_header.html" with title=t sub=s back=back back_label=bl %}
+<div class="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+  <form method="post" enctype="multipart/form-data" class="card h-fit">{% csrf_token %}
+    <div class="card-body space-y-4">
+      <div><label class="label" for="kind">{% translate "Type" %}<span class="req">*</span></label>
+        <select id="kind" name="kind" class="select" required>{% for v, l in kinds %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+      <div><label class="label" for="file">{% translate "Excel file" %}<span class="req">*</span></label>
+        <input id="file" type="file" name="file" accept=".xlsx" class="file-input" required></div>
+      <div class="flex flex-wrap gap-x-3 gap-y-1 text-sm">{% translate "Templates:" %}
+        {% for v, l in kinds %}<a class="link" href="{% url 'core:import_template' v %}">{{ l }}</a>{% endfor %}</div>
+    </div>
+    <div class="flex justify-end px-4 py-3 border-t border-line"><button class="btn-primary">{% icon "upload" 16 %}{% translate "Import" %}</button></div>
+  </form>
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">{% translate "Recent imports" %}</h2></div>
+    {% if jobs %}<table class="table">
+      <thead><tr><th>{% translate "Time" %}</th><th>{% translate "Type" %}</th><th>{% translate "Status" %}</th><th class="num">{% translate "Created" %}</th><th class="num">{% translate "Updated" %}</th><th>{% translate "Errors" %}</th></tr></thead>
+      <tbody>{% for j in jobs %}<tr><td class="num">{{ j.created_at|date:"Y-m-d H:i" }}</td><td>{{ j.get_kind_display }}</td><td>{% status_badge j.status %}</td><td class="num">{{ j.created_count }}</td><td class="num">{{ j.updated_count }}</td>
+        <td class="text-sm text-danger">{% for e in j.errors|slice:":3" %}<div>{{ e }}</div>{% endfor %}</td></tr>{% endfor %}</tbody>
+    </table>{% else %}{% translate "No imports yet" as et %}{% include "core/partials/empty.html" with title=et icon="file-up" %}{% endif %}
+  </div>
+</div>
+{% endblock %}

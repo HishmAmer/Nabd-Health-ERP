@@ -1,0 +1,144 @@
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 400; font-display: swap; src: url("../vendor/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 500; font-display: swap; src: url("../vendor/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 600; font-display: swap; src: url("../vendor/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-display: swap; src: url("../vendor/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 500; font-display: swap; src: url("../vendor/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-display: swap; src: url("../vendor/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --c-primary: 14 107 107; --c-primary-hover: 10 86 86; --c-primary-soft: 230 242 241; --c-on-primary: 255 255 255;
+    --c-ink: 20 33 43; --c-muted: 91 107 118; --c-bg: 246 247 245; --c-surface: 255 255 255; --c-border: 226 230 228;
+    --c-sidebar: 15 36 48; --c-success: 47 133 90; --c-warning: 183 121 31; --c-danger: 192 57 43; --c-info: 43 108 176;
+    color-scheme: light;
+  }
+  .dark {
+    --c-primary: 63 181 174; --c-primary-hover: 92 199 192; --c-primary-soft: 18 53 52; --c-on-primary: 14 22 28;
+    --c-ink: 231 236 239; --c-muted: 147 163 174; --c-bg: 14 22 28; --c-surface: 21 31 39; --c-border: 36 50 60;
+    --c-sidebar: 10 18 24; --c-success: 91 185 138; --c-warning: 224 169 74; --c-danger: 229 119 107; --c-info: 111 163 218;
+    color-scheme: dark;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-page text-ink font-sans text-base antialiased; font-feature-settings: "kern"; }
+  h1, h2, h3 { @apply font-semibold; }
+  [x-cloak] { display: none !important; }
+  :focus-visible { outline: 2px solid rgb(var(--c-primary)); outline-offset: 2px; }
+  ::selection { background: rgb(var(--c-primary) / 0.2); }
+  /* Numbers, codes and phone numbers stay left-to-right inside RTL text. */
+  .ltr-inline, .num { direction: ltr; unicode-bidi: isolate; }
+  .num, td.num, th.num { font-variant-numeric: tabular-nums; }
+  [dir="rtl"] .icon-dir { transform: scaleX(-1); }
+}
+
+@layer components {
+  .card { @apply bg-surface border border-line rounded-lg; }
+  .card-header { @apply flex items-center justify-between gap-3 px-4 py-3 border-b border-line; }
+  .card-title { @apply text-base font-semibold; }
+  .card-body { @apply p-4; }
+
+  .btn { @apply inline-flex items-center justify-center gap-2 h-9 px-3.5 rounded-md text-base font-medium whitespace-nowrap border border-transparent transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none; }
+  .btn-sm { @apply h-8 px-2.5 text-sm; }
+  .btn-primary { @apply btn bg-primary text-primary-on hover:bg-primary-hover; }
+  .btn-secondary { @apply btn bg-surface text-ink border-line hover:bg-page; }
+  .btn-ghost { @apply btn text-muted hover:text-ink hover:bg-page; }
+  .btn-danger { @apply btn bg-danger text-white hover:opacity-90; }
+  .btn-icon { @apply inline-flex items-center justify-center h-9 w-9 rounded-md text-muted hover:text-ink hover:bg-page transition-colors; }
+
+  .label { @apply block text-sm font-medium text-ink mb-1.5; }
+  .label .req { @apply text-danger ms-0.5; }
+  .input { @apply form-input; }
+  .select { @apply form-select; }
+  .textarea { @apply form-textarea; }
+  .input, .select, .textarea { @apply block w-full rounded-md border border-line bg-surface text-ink text-base placeholder:text-muted/70 focus:border-primary focus:ring-primary/20 focus:ring-2 shadow-none; }
+  .input, .select { @apply h-9 py-1.5; }
+  .select { @apply pe-8; }
+  [dir="rtl"] .select { background-position: left 0.5rem center; padding-left: 2rem; padding-right: 0.75rem; }
+  .textarea { @apply py-2; }
+  .checkbox { @apply form-checkbox h-4 w-4 rounded border-line text-primary focus:ring-primary/30; }
+  .file-input { @apply block w-full text-sm text-muted file:me-3 file:h-9 file:px-3 file:rounded-md file:border file:border-line file:bg-surface file:text-ink hover:file:bg-page; }
+  .field-error .input, .field-error .select, .field-error .textarea { @apply border-danger focus:border-danger focus:ring-danger/20; }
+  .error-text { @apply text-sm text-danger mt-1; }
+  .help-text { @apply text-sm text-muted mt-1; }
+  .choice-list { @apply grid gap-2 sm:grid-cols-2; }
+  .choice-list label { @apply flex items-center gap-2 text-base; }
+  .choice-list input { @apply form-checkbox h-4 w-4 rounded border-line text-primary focus:ring-primary/30; }
+
+  .form-section { @apply grid gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-3; }
+  .form-section-title { @apply text-sm font-semibold text-muted mb-3; }
+
+  .badge { @apply inline-flex items-center gap-1 h-6 px-2 rounded-md text-xs font-medium whitespace-nowrap; }
+  .badge-success { background: rgb(var(--c-success) / 0.12); color: rgb(var(--c-success)); }
+  .badge-warning { background: rgb(var(--c-warning) / 0.14); color: rgb(var(--c-warning)); }
+  .badge-danger { background: rgb(var(--c-danger) / 0.12); color: rgb(var(--c-danger)); }
+  .badge-info { background: rgb(var(--c-info) / 0.12); color: rgb(var(--c-info)); }
+  .badge-neutral { @apply bg-page text-muted border border-line; }
+  .badge-primary { @apply bg-primary-soft text-primary; }
+
+  .link { @apply text-primary hover:underline underline-offset-2; }
+
+  .table-wrap { @apply relative overflow-auto rounded-lg border border-line bg-surface; max-height: calc(100vh - 240px); }
+  .table { @apply w-full text-sm border-separate border-spacing-0; }
+  .table thead th { @apply sticky top-0 z-10 bg-surface text-start text-xs font-semibold text-muted px-3 h-10 border-b border-line whitespace-nowrap; }
+  .table tbody td { @apply px-3 h-11 border-b border-line align-middle; }
+  .table tbody tr:last-child td { @apply border-b-0; }
+  .table tbody tr:hover td { background: rgb(var(--c-primary) / 0.03); }
+  .table th.num, .table td.num { @apply text-end; }
+  .table .sort-link { @apply inline-flex items-center gap-1 hover:text-ink; }
+  .table-dense tbody td { @apply h-9; }
+
+  .kpi { @apply card p-4; }
+  .kpi-label { @apply text-sm text-muted; }
+  .kpi-value { @apply mt-1 text-2xl font-semibold num; }
+  .kpi-delta { @apply mt-1 inline-flex items-center gap-1 text-sm; }
+
+  .page-header { @apply flex flex-wrap items-end justify-between gap-3 mb-6; }
+  .page-title { @apply text-xl font-semibold; }
+  .page-sub { @apply text-sm text-muted mt-0.5; }
+
+  .dl { @apply grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3; }
+  .dl dt { @apply text-sm text-muted; }
+  .dl dd { @apply mt-0.5 text-base; }
+
+  .menu { @apply absolute z-30 mt-1 min-w-[180px] rounded-lg border border-line bg-surface p-1 shadow-pop; }
+  .menu-item { @apply flex w-full items-center gap-2 rounded-md px-2.5 h-8 text-sm text-ink hover:bg-page text-start; }
+  .menu-item.danger { @apply text-danger; }
+
+  .tabs { @apply flex gap-1 border-b border-line overflow-x-auto; }
+  .tab { @apply px-3 h-10 inline-flex items-center gap-2 text-sm font-medium text-muted border-b-2 border-transparent -mb-px whitespace-nowrap hover:text-ink; }
+  .tab.active { @apply text-primary border-primary; }
+
+  .empty { @apply flex flex-col items-center justify-center text-center py-12 px-4; }
+  .empty-title { @apply text-base font-medium; }
+  .empty-text { @apply text-sm text-muted mt-1 max-w-sm; }
+
+  .skeleton { @apply animate-pulse rounded bg-line/70; }
+  .nav-item { @apply flex items-center gap-3 h-9 px-3 rounded-md text-[13px] text-white/70 hover:text-white hover:bg-white/5 relative; }
+  .nav-item.active { @apply text-white bg-white/10; }
+  .nav-item.active::before { content: ""; @apply absolute inset-y-1.5 start-0 w-0.5 rounded-full bg-primary; }
+  .dark .nav-item.active::before { @apply bg-primary; }
+
+  .flag-high, .flag-low { @apply text-warning font-semibold; }
+  .flag-critical { @apply text-danger font-semibold; }
+}
+
+@layer utilities {
+  .htmx-indicator { display: none; }
+  .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: block; }
+  .htmx-request .htmx-hide-on-request { opacity: 0.45; transition: opacity 150ms; }
+  .scrollbar-thin { scrollbar-width: thin; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}
+
+@layer components {
+  .form-auto input:not([type=checkbox]):not([type=radio]):not([type=hidden]) { @apply input; }
+  .form-auto select { @apply select; }
+  .form-auto textarea { @apply textarea; }
+}

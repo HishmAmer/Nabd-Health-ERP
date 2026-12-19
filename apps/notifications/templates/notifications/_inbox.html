@@ -1,0 +1,17 @@
+{% load i18n %}
+<div class="flex items-center justify-between px-3 h-10 border-b border-line">
+  <span class="text-sm font-medium">{% translate "Notifications" %}</span>
+  {% if items %}<button class="text-xs link" hx-post="{% url 'notifications:mark_all_read' %}" hx-target="#notif-panel" onclick="document.getElementById('notif-count').hidden=true">{% translate "Mark all read" %}</button>{% endif %}
+</div>
+{% for n in items %}
+  <a href="{% url 'notifications:open' n.pk %}" class="flex gap-2.5 px-3 py-2.5 hover:bg-page border-b border-line last:border-0">
+    <span class="mt-1.5 h-2 w-2 rounded-full shrink-0 {% if n.read_at %}bg-transparent{% elif n.level == 'critical' or n.level == 'error' %}bg-danger{% else %}bg-primary{% endif %}"></span>
+    <span class="min-w-0">
+      <span class="block text-sm {% if not n.read_at %}font-medium{% endif %}">{{ n.title }}</span>
+      {% if n.body %}<span class="block text-xs text-muted truncate">{{ n.body }}</span>{% endif %}
+      <span class="block text-[11px] text-muted mt-0.5">{{ n.created_at|timesince }}</span>
+    </span>
+  </a>
+{% empty %}
+  <p class="px-4 py-8 text-center text-sm text-muted">{% translate "You're all caught up." %}</p>
+{% endfor %}

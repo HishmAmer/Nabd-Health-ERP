@@ -1,0 +1,15 @@
+{% load i18n %}
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="flex items-center justify-between mt-3 text-sm text-muted" aria-label="{% translate 'Pagination' %}">
+  <span>{% blocktranslate with a=page_obj.start_index b=page_obj.end_index n=page_obj.paginator.count %}<span class="num">{{ a }}–{{ b }}</span> of <span class="num">{{ n }}</span>{% endblocktranslate %}</span>
+  <div class="flex items-center gap-1">
+    {% if page_obj.has_previous %}{% qs_replace page=page_obj.previous_page_number as qs %}
+      <a class="btn-secondary btn-sm" href="?{{ qs }}" hx-get="?{{ qs }}" hx-target="#crud-table" hx-push-url="true">{% icon "chevron-right" 16 %}<span class="sr-only">{% translate "Previous" %}</span></a>
+    {% endif %}
+    <span class="px-2 num">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}{% qs_replace page=page_obj.next_page_number as qs %}
+      <a class="btn-secondary btn-sm" href="?{{ qs }}" hx-get="?{{ qs }}" hx-target="#crud-table" hx-push-url="true">{% icon "chevron-left" 16 %}<span class="sr-only">{% translate "Next" %}</span></a>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}

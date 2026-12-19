@@ -1,0 +1,11 @@
+<div x-data="{ items: [] }"
+     x-init="{% for m in messages %}items.push({id: {{ forloop.counter }}, message: '{{ m|escapejs }}', level: '{{ m.level_tag }}'});{% endfor %} items.forEach(t => setTimeout(() => items = items.filter(i => i.id !== t.id), 4500))"
+     @toast.window="const id = Date.now() + Math.random(); items.push({ id, ...$event.detail }); setTimeout(() => items = items.filter(i => i.id !== id), 4500)"
+     class="fixed bottom-4 start-1/2 ltr:-translate-x-1/2 rtl:translate-x-1/2 z-[80] flex flex-col items-center gap-2 pointer-events-none" aria-live="polite">
+  <template x-for="t in items" :key="t.id">
+    <div x-transition.opacity class="pointer-events-auto flex items-center gap-2 min-w-[220px] max-w-md rounded-lg px-3.5 py-2.5 text-sm shadow-pop bg-[#14212B] text-white dark:bg-[#E7ECEF] dark:text-[#14212B]">
+      <span class="h-2 w-2 rounded-full shrink-0" :class="{ 'bg-[#5BB98A]': t.level === 'success', 'bg-[#E5776B]': t.level === 'error', 'bg-[#E0A94A]': t.level === 'warning', 'bg-[#6FA3DA]': t.level === 'info' || t.level === 'debug' }"></span>
+      <span x-text="t.message"></span>
+    </div>
+  </template>
+</div>

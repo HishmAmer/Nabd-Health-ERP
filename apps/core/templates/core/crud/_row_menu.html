@@ -1,0 +1,17 @@
+{% load i18n %}
+{% if actions %}
+<div class="relative inline-block text-start" x-data="{ open: false }">
+  <button type="button" class="btn-icon h-8 w-8" @click="open = !open" aria-label="{% translate 'Actions' %}">{% icon "ellipsis" 16 %}</button>
+  <div x-show="open" x-cloak @click.outside="open = false" class="menu end-0">
+    {% for a in actions %}
+      {% if a.post %}
+        <form method="post" action="{{ a.url }}" {% if a.confirm %}data-confirm="{{ a.confirm }}"{% endif %} {% if a.danger %}data-danger{% endif %}>{% csrf_token %}
+          <button class="menu-item{% if a.danger %} danger{% endif %}">{% icon a.icon 16 %}{{ a.label }}</button>
+        </form>
+      {% else %}
+        <a class="menu-item" href="{{ a.url }}">{% icon a.icon 16 %}{{ a.label }}</a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+{% endif %}

@@ -1,0 +1,7 @@
+{% extends "core/pdf/base.html" %}
+{% block page_size %}A4 landscape{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<table><thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+<tbody>{% for r in rows %}<tr>{% for v in r %}<td>{{ v|default_if_none:"" }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+{% endblock %}

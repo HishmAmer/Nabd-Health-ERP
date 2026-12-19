@@ -1,0 +1,5 @@
+{% load i18n %}
+<div class="card mt-6"><div class="card-header"><h2 class="card-title">{% translate "Recent sign-ins" %}</h2></div>
+{% if logs %}<table class="table table-dense"><thead><tr><th>{% translate "Time" %}</th><th>{% translate "Event" %}</th><th>{% translate "IP address" %}</th></tr></thead><tbody>
+{% for l in logs %}<tr><td class="num">{{ l.created_at|date:"Y-m-d H:i" }}</td><td>{{ l.get_event_display }}</td><td class="num">{{ l.ip_address|default:"—" }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="px-4 py-6 text-sm text-muted">{% translate "No sign-ins yet." %}</p>{% endif %}</div>

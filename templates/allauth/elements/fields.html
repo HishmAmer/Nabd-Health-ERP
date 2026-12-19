@@ -1,0 +1,8 @@
+{% for f in attrs.form %}{% if f.is_hidden %}{{ f }}{% else %}
+<div class="{% if f.errors %}field-error{% endif %}">
+  <label class="label" for="{{ f.id_for_label }}">{{ f.label }}</label>
+  <div class="form-auto">{{ f }}</div>
+  {% for e in f.errors %}<p class="error-text">{{ e }}</p>{% endfor %}
+  {% if f.help_text %}<p class="help-text">{{ f.help_text|safe }}</p>{% endif %}
+</div>{% endif %}{% endfor %}
+{% for e in attrs.form.non_field_errors %}<p class="error-text">{{ e }}</p>{% endfor %}

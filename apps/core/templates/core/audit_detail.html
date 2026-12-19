@@ -1,0 +1,14 @@
+{% extends "core/crud/detail.html" %}{% load i18n %}
+{% block detail_body %}
+<div class="card mb-6"><div class="card-body"><dl class="dl">
+  <div><dt>{% translate "Time" %}</dt><dd class="num">{{ object.timestamp|date:"Y-m-d H:i:s" }}</dd></div>
+  <div><dt>{% translate "User" %}</dt><dd>{{ object.actor|default:"—" }}</dd></div>
+  <div><dt>{% translate "Action" %}</dt><dd>{{ object.get_action_display }}</dd></div>
+  <div><dt>{% translate "Record" %}</dt><dd>{{ object.object_repr }}</dd></div>
+  <div><dt>{% translate "IP address" %}</dt><dd class="num">{{ object.remote_addr|default:"—" }}</dd></div>
+</dl></div></div>
+<div class="card"><div class="card-header"><h2 class="card-title">{% translate "Changes" %}</h2></div>
+<table class="table"><thead><tr><th>{% translate "Field" %}</th><th>{% translate "Old value" %}</th><th>{% translate "New value" %}</th></tr></thead><tbody>
+{% for field, values in object.changes_dict.items %}<tr><td class="font-medium">{{ field }}</td><td class="text-danger">{{ values.0|default:"—" }}</td><td class="text-success">{{ values.1|default:"—" }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

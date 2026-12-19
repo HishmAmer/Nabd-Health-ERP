@@ -1,0 +1,26 @@
+{% extends "layouts/auth.html" %}{% load i18n %}
+{% block head_title %}{% translate "Sign in" %}{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold">{% translate "Sign in" %}</h1>
+<p class="mt-1 text-sm text-muted">{% translate "Use the username your administrator gave you." %}</p>
+<form method="post" action="{% url 'account_login' %}" class="mt-8 space-y-4" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  <div class="{% if form.login.errors %}field-error{% endif %}">
+    <label class="label" for="id_login">{% translate "Username" %}</label>
+    <input class="input" id="id_login" name="login" autocomplete="username" required autofocus value="{{ form.login.value|default:'' }}" dir="ltr">
+    {% for e in form.login.errors %}<p class="error-text">{{ e }}</p>{% endfor %}
+  </div>
+  <div class="{% if form.password.errors %}field-error{% endif %}" x-data="{ show: false }">
+    <label class="label" for="id_password">{% translate "Password" %}</label>
+    <div class="relative">
+      <input class="input pe-10" id="id_password" name="password" :type="show ? 'text' : 'password'" type="password" autocomplete="current-password" required dir="ltr">
+      <button type="button" class="absolute inset-y-0 end-0 px-3 text-muted hover:text-ink" @click="show = !show" :aria-label="show ? '{% translate 'Hide password' %}' : '{% translate 'Show password' %}'">{% icon "eye" 16 %}</button>
+    </div>
+    {% for e in form.password.errors %}<p class="error-text">{{ e }}</p>{% endfor %}
+  </div>
+  {% if redirect_field_value %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">{% endif %}
+  <button class="btn-primary w-full h-10">{% translate "Sign in" %}</button>
+</form>
+{% url 'portal:login' as portal_url %}{% if portal_url %}<p class="mt-6 text-sm text-muted">{% translate "Patient?" %} <a class="link" href="{{ portal_url }}">{% translate "Go to the patient portal" %}</a></p>{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load i18n static %}{% get_current_language as LANG %}
+{% block body %}
+<div class="min-h-screen grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+  <div class="flex flex-col px-6 py-8 sm:px-12">
+    <div class="flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5 text-primary">{% include "partials/logo.html" with size=34 %}
+        <span class="text-ink"><span class="block text-base font-semibold leading-tight">{% translate "Nabd" %}</span><span class="block text-xs text-muted">Health ERP</span></span></a>
+      <form action="{% url 'set_language' %}" method="post">{% csrf_token %}
+        <input type="hidden" name="language" value="{% if LANG == 'ar' %}en{% else %}ar{% endif %}">
+        <button class="btn-ghost btn-sm">{% if LANG == 'ar' %}English{% else %}العربية{% endif %}</button>
+      </form>
+    </div>
+    <div class="flex-1 flex items-center">
+      <div class="w-full max-w-sm mx-auto py-10">
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+    <p class="text-xs text-muted">© {% now "Y" %} {{ clinic.name }}</p>
+  </div>
+  <div class="hidden lg:flex relative overflow-hidden bg-sidebar text-white">
+    <svg class="absolute inset-x-0 top-1/2 -translate-y-1/2 w-full text-white/[0.07]" viewBox="0 0 800 200" fill="none" stroke="currentColor" stroke-width="3" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 110h250l25-50 35 95 30-70 18 25h442"/>
+    </svg>
+    <div class="relative mt-auto p-12 max-w-lg">
+      <p class="text-2xl font-semibold leading-relaxed">{% translate "One system for the whole complex — from the front desk to the ledger." %}</p>
+      <p class="mt-3 text-sm text-white/60">{% translate "Clinics, lab, radiology, pharmacy, billing, accounting and HR." %}</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

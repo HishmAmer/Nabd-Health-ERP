@@ -1,0 +1,13 @@
+{% load i18n %}
+<div x-data="{ open: false, message: '', danger: false, cb: null }"
+     @confirm.window="open = true; message = $event.detail.message; danger = $event.detail.danger; cb = $event.detail.onConfirm; $nextTick(() => $refs.ok.focus())"
+     @keydown.escape.window="open = false">
+  <div x-show="open" x-cloak class="fixed inset-0 z-[70] bg-black/40"></div>
+  <div x-show="open" x-cloak x-transition.opacity.duration.150ms role="alertdialog" aria-modal="true" class="fixed z-[71] inset-x-4 top-1/3 mx-auto max-w-sm card shadow-pop p-5">
+    <p class="text-base font-medium" x-text="message"></p>
+    <div class="mt-5 flex justify-end gap-2">
+      <button type="button" class="btn-secondary" @click="open = false">{% translate "Cancel" %}</button>
+      <button type="button" x-ref="ok" :class="danger ? 'btn-danger' : 'btn-primary'" @click="open = false; cb && cb()">{% translate "Confirm" %}</button>
+    </div>
+  </div>
+</div>

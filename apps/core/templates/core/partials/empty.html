@@ -1,0 +1,6 @@
+<div class="empty">
+  <span class="grid place-items-center h-10 w-10 rounded-full bg-primary-soft text-primary mb-3">{% icon icon|default:"inbox" 20 %}</span>
+  <p class="empty-title">{{ title }}</p>
+  {% if text %}<p class="empty-text">{{ text }}</p>{% endif %}
+  {% if action_url %}<a href="{{ action_url }}" class="btn-primary mt-4">{% icon "plus" 16 %}{{ action_label }}</a>{% endif %}
+</div>

@@ -1,0 +1,56 @@
+{% load i18n %}{% get_current_language as LANG %}
+<header class="sticky top-0 z-30 h-14 flex items-center gap-2 px-4 sm:px-6 bg-surface/95 backdrop-blur border-b border-line no-print">
+  <button type="button" class="btn-icon lg:hidden" @click="mobile = true" aria-label="{% translate 'Menu' %}">{% icon "menu" %}</button>
+  <button type="button" @click="$dispatch('open-search')"
+          class="flex items-center gap-2 h-9 w-full max-w-sm px-3 rounded-md border border-line bg-page text-muted text-sm hover:border-muted/40">
+    {% icon "search" 16 %}<span class="flex-1 text-start">{% translate "Search patients, invoices, screens…" %}</span>
+    <kbd class="hidden sm:inline text-[11px] border border-line rounded px-1.5 py-0.5 bg-surface" dir="ltr">Ctrl K</kbd>
+  </button>
+  <div class="flex-1"></div>
+  {% if can_switch_branch %}
+    <form method="post" action="{% url 'core:set_branch' %}" class="hidden md:block">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <label class="sr-only" for="branch-switch">{% translate "Branch" %}</label>
+      <select id="branch-switch" name="branch" class="select h-9 w-44 text-sm" onchange="this.form.submit()">
+        <option value="">{% translate "All branches" %}</option>
+        {% for b in branch_choices %}<option value="{{ b.pk }}" {% if current_branch and current_branch.pk == b.pk %}selected{% endif %}>{{ b.name }}</option>{% endfor %}
+      </select>
+    </form>
+  {% elif current_branch %}
+    <span class="hidden md:inline-flex items-center gap-1.5 text-sm text-muted">{% icon "map-pin" 16 %}{{ current_branch.name }}</span>
+  {% endif %}
+  <form action="{% url 'set_language' %}" method="post">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <input type="hidden" name="language" value="{% if LANG == 'ar' %}en{% else %}ar{% endif %}">
+    <button class="btn-icon text-sm font-medium" title="{% translate 'Language' %}">{% if LANG == 'ar' %}EN{% else %}ع{% endif %}</button>
+  </form>
+  <button type="button" class="btn-icon" onclick="nabd.toggleTheme()" title="{% translate 'Light / dark' %}">
+    <span class="dark:hidden">{% icon "moon" %}</span><span class="hidden dark:inline">{% icon "sun" %}</span>
+  </button>
+  <div class="relative" x-data="{ open: false }">
+    <button type="button" class="btn-icon relative" @click="open = !open; if (open) htmx.ajax('GET', '{% url 'notifications:inbox' %}', '#notif-panel')" aria-label="{% translate 'Notifications' %}">
+      {% icon "bell" %}
+      <span id="notif-count" class="absolute -top-0.5 -end-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-danger text-white text-[11px] leading-[18px] text-center num" {% if not unread_notifications %}hidden{% endif %}>{{ unread_notifications }}</span>
+    </button>
+    <div x-show="open" x-cloak @click.outside="open = false" class="menu end-0 w-80 p-0">
+      <div id="notif-panel" class="max-h-96 overflow-y-auto"><div class="p-4 space-y-2"><div class="skeleton h-4 w-3/4"></div><div class="skeleton h-4 w-1/2"></div></div></div>
+    </div>
+  </div>
+  <div class="relative" x-data="{ open: false }">
+    <button type="button" @click="open = !open" class="flex items-center gap-2 h-9 ps-1 pe-2 rounded-md hover:bg-page">
+      <span class="h-7 w-7 rounded-full bg-primary-soft text-primary grid place-items-center text-xs font-semibold">{{ request.user.initials }}</span>
+      <span class="hidden sm:block text-sm max-w-[140px] truncate">{{ request.user.display_name }}</span>
+    </button>
+    <div x-show="open" x-cloak @click.outside="open = false" class="menu end-0">
+      <div class="px-2.5 py-2 border-b border-line mb-1">
+        <div class="text-sm font-medium">{{ request.user.display_name }}</div>
+        <div class="text-xs text-muted">{{ request.user.role_labels|join:"، " }}</div>
+      </div>
+      <a class="menu-item" href="{% url 'accounts:profile' %}">{% icon "user" 16 %}{% translate "My account" %}</a>
+      <a class="menu-item" href="{% url 'mfa_index' %}">{% icon "shield-check" 16 %}{% translate "Two-factor authentication" %}</a>
+      <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}
+        <button class="menu-item">{% icon "log-out" 16 %}{% translate "Sign out" %}</button>
+      </form>
+    </div>
+  </div>
+</header>

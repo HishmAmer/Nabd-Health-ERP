@@ -1,0 +1,9 @@
+{% extends "layouts/auth.html" %}{% load i18n %}
+{% block head_title %}{% translate "Sign out" %}{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold">{% translate "Sign out?" %}</h1>
+<form method="post" action="{% url 'account_logout' %}" class="mt-6 flex gap-2">{% csrf_token %}
+  <button class="btn-primary">{% translate "Sign out" %}</button>
+  <a href="/" class="btn-secondary">{% translate "Cancel" %}</a>
+</form>
+{% endblock %}

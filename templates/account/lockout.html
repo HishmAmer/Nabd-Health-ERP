@@ -1,0 +1,8 @@
+{% extends "layouts/auth.html" %}{% load i18n %}
+{% block head_title %}{% translate "Account locked" %}{% endblock %}
+{% block content %}
+<span class="grid place-items-center h-10 w-10 rounded-full bg-danger/10 text-danger mb-4">{% icon "lock" 20 %}</span>
+<h1 class="text-2xl font-semibold">{% translate "Account temporarily locked" %}</h1>
+<p class="mt-2 text-sm text-muted">{% translate "Too many failed sign-in attempts. Try again in 30 minutes or ask your administrator to unlock it." %}</p>
+<a href="{% url 'account_login' %}" class="btn-secondary mt-6">{% translate "Back to sign in" %}</a>
+{% endblock %}

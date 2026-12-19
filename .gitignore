@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+
+# Django
+.env
+*.sqlite3
+media/
+staticfiles/
+backups/
+*.sql
+*.sql.gz
+*.dump
+
+# Frontend
+node_modules/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*.log

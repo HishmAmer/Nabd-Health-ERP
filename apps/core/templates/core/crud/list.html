@@ -1,0 +1,44 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{{ crud.title_plural }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ crud.title_plural }}</h1>
+    <p class="page-sub"><span class="num">{{ page_obj.paginator.count }}</span> {% translate "records" %}</p>
+  </div>
+  <div class="flex items-center gap-2">
+    {% block extra_actions %}{% endblock %}
+    {% if can_export %}
+      <div class="relative" x-data="{ open: false }">
+        <button type="button" class="btn-secondary" @click="open = !open">{% icon "download" 16 %}{% translate "Export" %}</button>
+        <div x-show="open" x-cloak @click.outside="open=false" class="menu end-0">
+          <a class="menu-item" :href="'?' + new URLSearchParams({...Object.fromEntries(new URLSearchParams(location.search)), export: 'xlsx'})">{% icon "file-spreadsheet" 16 %}Excel</a>
+          <a class="menu-item" target="_blank" :href="'?' + new URLSearchParams({...Object.fromEntries(new URLSearchParams(location.search)), export: 'pdf'})">{% icon "file-text" 16 %}PDF</a>
+        </div>
+      </div>
+    {% endif %}
+    {% if can_create %}<a href="{% url crud.namespace|add:':'|add:crud.slug|add:'_create' %}" class="btn-primary">{% icon "plus" 16 %}{% translate "New" %}</a>{% endif %}
+  </div>
+</div>
+
+<form id="crud-filters" class="flex flex-wrap items-end gap-2 mb-4" hx-get="{{ request.path }}" hx-target="#crud-table" hx-push-url="true"
+      hx-trigger="input changed delay:300ms from:input[name=q], change from:select, change from:input[type=date], submit" hx-indicator="#crud-table">
+  <div class="relative w-full sm:w-72">
+    <span class="absolute inset-y-0 start-3 flex items-center text-muted">{% icon "search" 16 %}</span>
+    <input type="search" name="q" value="{{ q }}" placeholder="{% translate 'Search' %}" class="input ps-9" aria-label="{% translate 'Search' %}">
+  </div>
+  {% for f in filters %}
+    <select name="{{ f.name }}" class="select w-auto min-w-[150px]" aria-label="{{ f.label }}">
+      <option value="">{{ f.label }}: {% translate "All" %}</option>
+      {% for v, l in f.options %}<option value="{{ v }}" {% if v == f.current %}selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select>
+  {% endfor %}
+  {% if date_filter %}
+    <input type="date" name="date_from" value="{{ request.GET.date_from }}" class="input w-auto" aria-label="{% translate 'From' %}">
+    <input type="date" name="date_to" value="{{ request.GET.date_to }}" class="input w-auto" aria-label="{% translate 'To' %}">
+  {% endif %}
+  {% if order %}<input type="hidden" name="o" value="{{ order }}">{% endif %}
+</form>
+
+<div id="crud-table">{% include "core/crud/_table.html" %}</div>
+{% endblock %}

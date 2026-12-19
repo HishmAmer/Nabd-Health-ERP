@@ -1,0 +1,24 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "My account" %}{% endblock %}
+{% block content %}
+{% translate "My account" as t %}{% include "core/partials/page_header.html" with title=t %}
+<div class="grid gap-6 lg:grid-cols-2 max-w-5xl">
+  <div class="card"><div class="card-body"><dl class="dl sm:grid-cols-2 lg:grid-cols-2">
+    <div><dt>{% translate "Username" %}</dt><dd class="ltr-inline">{{ user.username }}</dd></div>
+    <div><dt>{% translate "Name" %}</dt><dd>{{ user.display_name }}</dd></div>
+    <div><dt>{% translate "Roles" %}</dt><dd>{{ user.role_labels|join:"، "|default:"—" }}</dd></div>
+    <div><dt>{% translate "Branch" %}</dt><dd>{{ user.branch|default:"—" }}</dd></div>
+  </dl></div></div>
+  <div class="card"><div class="card-body space-y-4">
+    <div class="flex items-center justify-between gap-4">
+      <div><p class="font-medium">{% translate "Two-factor authentication" %}</p>
+        <p class="text-sm text-muted">{% if has_totp %}{% translate "Enabled with an authenticator app." %}{% else %}{% translate "Not enabled yet." %}{% endif %}</p></div>
+      {% if has_totp %}{% status_badge "active" _("On") %}{% else %}<a href="{% url 'mfa_activate_totp' %}" class="btn-primary btn-sm">{% translate "Enable" %}</a>{% endif %}
+    </div>
+    <div class="flex items-center justify-between gap-4 pt-4 border-t border-line">
+      <div><p class="font-medium">{% translate "Password" %}</p><p class="text-sm text-muted">{% translate "Change it regularly and never share it." %}</p></div>
+      <a href="{% url 'account_change_password' %}" class="btn-secondary btn-sm">{% translate "Change" %}</a>
+    </div>
+  </div></div>
+</div>
+{% endblock %}
