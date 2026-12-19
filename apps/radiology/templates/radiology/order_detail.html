@@ -1,0 +1,82 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{{ object.number }}{% endblock %}
+{% block content %}
+<a href="{% url 'radiology:worklist' %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-2">{% icon "chevron-left" 14 "icon-dir" %}{% translate "Radiology" %}</a>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ object.exam.name }}</h1>
+    <div class="mt-1 flex flex-wrap items-center gap-2"><span class="num text-sm text-muted">{{ object.number }}</span>{% status_badge object.status object.get_status_display %}
+      {% if object.priority != "routine" %}{% status_badge object.priority object.get_priority_display %}{% endif %}
+      {% if object.exam.contrast %}<span class="badge badge-warning">{% translate "Contrast" %}</span>{% endif %}</div>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    {% if object.pacs_url %}<a class="btn-secondary" href="{{ object.pacs_url }}" target="_blank" rel="noopener">{% icon "external-link" 16 %}{% translate "Open in PACS" %}</a>{% endif %}
+    {% if perms.radiology.print_radorder %}{% if object.status == "reported" or object.status == "verified" %}<a class="btn-secondary" target="_blank" href="{% url 'radiology:report_pdf' object.pk %}">{% icon "printer" 16 %}{% translate "Print report" %}</a>{% endif %}{% endif %}
+    {% if can_verify %}<form method="post" action="{% url 'radiology:action' object.pk 'verify' %}" data-confirm="{% translate 'Verify and release this report?' %}">{% csrf_token %}<button class="btn-primary">{% icon "badge-check" 16 %}{% translate "Verify and release" %}</button></form>{% endif %}
+    {% if can_work and object.status == "ordered" or can_work and object.status == "scheduled" %}
+      <form method="post" action="{% url 'radiology:action' object.pk 'perform' %}" class="flex items-center gap-2">{% csrf_token %}
+        <label class="sr-only" for="uid">{% translate "PACS study UID" %}</label><input id="uid" name="study_uid" class="input h-9 w-48" dir="ltr" placeholder="{% translate 'Study UID (optional)' %}">
+        <button class="btn-primary">{% icon "check" 16 %}{% translate "Exam performed" %}</button></form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+  <div class="space-y-6 min-w-0">
+    {% if object.status == "performed" or object.status == "reported" or object.status == "verified" %}
+    <form method="post" action="{% url 'radiology:action' object.pk 'report' %}" class="card" x-data="{ findings: {{ object.findings|jsonify|force_escape }}, impression: {{ object.impression|jsonify|force_escape }} }">{% csrf_token %}
+      <div class="card-header"><h2 class="card-title">{% translate "Report" %}</h2>
+        {% if can_work and object.status != "verified" and templates %}<div x-data="{ open: false }" class="relative"><button type="button" class="btn-ghost btn-sm" @click="open = !open">{% icon "file-text" 14 %}{% translate "Use template" %}</button>
+          <div x-show="open" x-cloak @click.outside="open = false" class="menu end-0 w-64">{% for t in templates %}<button type="button" class="menu-item" @click="findings = {{ t.findings|jsonify|force_escape }}; impression = {{ t.impression|jsonify|force_escape }}; open = false">{{ t.name }}</button>{% endfor %}</div></div>{% endif %}
+      </div>
+      <div class="card-body space-y-4">
+        {% if can_work and object.status != "verified" %}
+          <div><label class="label" for="findings">{% translate "Findings" %}<span class="req">*</span></label><textarea id="findings" name="findings" rows="9" class="textarea" x-model="findings" required></textarea></div>
+          <div><label class="label" for="impression">{% translate "Impression" %}</label><textarea id="impression" name="impression" rows="3" class="textarea" x-model="impression"></textarea></div>
+        {% else %}
+          <div><p class="label">{% translate "Findings" %}</p><p class="text-sm whitespace-pre-line">{{ object.findings|default:"—" }}</p></div>
+          <div><p class="label">{% translate "Impression" %}</p><p class="text-sm font-medium whitespace-pre-line">{{ object.impression|default:"—" }}</p></div>
+        {% endif %}
+      </div>
+      {% if can_work and object.status != "verified" %}<div class="px-4 py-3 border-t border-line flex justify-end"><button class="btn-primary">{% icon "check" 16 %}{% translate "Save report" %}</button></div>{% endif %}
+    </form>
+    {% endif %}
+
+    <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Images" %}</h2><span class="text-xs text-muted">{% translate "JPEG, PNG, DICOM or PDF" %}</span></div>
+      {% if images %}<ul class="grid gap-3 p-4 sm:grid-cols-3 lg:grid-cols-4">{% for img in images %}
+        <li class="rounded-md border border-line overflow-hidden">
+          <a href="{% url 'radiology:image' img.pk %}" target="_blank" class="block aspect-square bg-page">{% if img.is_image %}<img src="{% url 'radiology:image' img.pk %}" alt="{{ img }}" class="h-full w-full object-cover" loading="lazy">{% else %}<span class="flex h-full items-center justify-center text-muted">{% icon "file" 32 %}</span>{% endif %}</a>
+          <div class="flex items-center justify-between gap-2 px-2 py-1.5 text-xs"><span class="truncate">{{ img }}</span>
+            {% if can_work and object.status != "verified" %}<form method="post" action="{% url 'radiology:delete_image' img.pk %}" data-confirm="{% translate 'Delete this image?' %}" data-danger>{% csrf_token %}<button class="text-danger" aria-label="{% translate 'Delete' %}">{% icon "trash-2" 14 %}</button></form>{% endif %}</div></li>{% endfor %}</ul>
+      {% else %}<p class="card-body text-sm text-muted">{% translate "No images yet." %}</p>{% endif %}
+      {% if can_work and object.status != "ordered" and object.status != "cancelled" and object.status != "verified" %}
+      <form method="post" action="{% url 'radiology:upload_image' object.pk %}" enctype="multipart/form-data" class="px-4 py-3 border-t border-line flex flex-wrap items-end gap-3">{% csrf_token %}
+        <div class="flex-1 min-w-[220px]"><label class="label" for="files">{% translate "Add files" %}</label><input id="files" type="file" name="files" multiple class="file-input" required></div>
+        <div class="w-48"><label class="label" for="caption">{% translate "Caption" %}</label><input id="caption" name="caption" class="input"></div>
+        <button class="btn-secondary">{% icon "upload" 16 %}{% translate "Upload" %}</button></form>
+      {% endif %}
+    </div>
+  </div>
+
+  <aside class="space-y-6">
+    <div class="card"><div class="card-body"><dl class="space-y-3 text-sm">
+      <div><dt class="text-muted">{% translate "Patient" %}</dt><dd><a class="link font-medium" href="{% url 'patients:patient_detail' object.patient_id %}">{{ object.patient.display_name }}</a>
+        <span class="block text-muted"><span class="num">{{ object.patient.mrn }}</span> · {{ object.patient.get_gender_display }} · {{ object.patient.age }} {% translate "yrs" %}</span></dd></div>
+      <div><dt class="text-muted">{% translate "Ordering doctor" %}</dt><dd>{{ object.doctor|default:"—" }}</dd></div>
+      {% if object.clinical_info %}<div><dt class="text-muted">{% translate "Clinical information" %}</dt><dd>{{ object.clinical_info|linebreaksbr }}</dd></div>{% endif %}
+      {% if object.exam.preparation %}<div><dt class="text-muted">{% translate "Preparation" %}</dt><dd>{{ object.exam.preparation|linebreaksbr }}</dd></div>{% endif %}
+      {% if object.technician %}<div><dt class="text-muted">{% translate "Technician" %}</dt><dd>{{ object.technician }}</dd></div>{% endif %}
+      {% if object.reported_by %}<div><dt class="text-muted">{% translate "Reported by" %}</dt><dd>{{ object.reported_by }} · <span class="num">{{ object.reported_at|date:"Y-m-d H:i" }}</span></dd></div>{% endif %}
+      {% if object.verified_by %}<div><dt class="text-muted">{% translate "Verified by" %}</dt><dd>{{ object.verified_by }} · <span class="num">{{ object.verified_at|date:"Y-m-d H:i" }}</span></dd></div>{% endif %}
+    </dl></div></div>
+    {% if can_work %}{% if object.status == "ordered" or object.status == "scheduled" %}
+    <form method="post" action="{% url 'radiology:action' object.pk 'schedule' %}" class="card"><div class="card-header"><h2 class="card-title">{% translate "Schedule" %}</h2></div>{% csrf_token %}
+      <div class="card-body space-y-3"><label class="label" for="when">{% translate "Date and time" %}</label><input id="when" type="datetime-local" name="scheduled_at" class="input" value="{{ object.scheduled_at|date:'Y-m-d\TH:i' }}" required>
+        <button class="btn-secondary w-full">{% icon "calendar-days" 16 %}{% translate "Save schedule" %}</button></div></form>
+    <form method="post" action="{% url 'radiology:action' object.pk 'cancel' %}" class="card"><div class="card-body space-y-3">{% csrf_token %}
+      <label class="label" for="reason">{% translate "Reason for cancelling" %}</label><input id="reason" name="reason" class="input" required>
+      <button class="btn-ghost text-danger w-full">{% translate "Cancel request" %}</button></div></form>
+    {% endif %}{% endif %}
+  </aside>
+</div>
+{% endblock %}

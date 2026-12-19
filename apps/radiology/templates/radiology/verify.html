@@ -1,0 +1,16 @@
+{% extends "layouts/auth.html" %}{% load i18n %}
+{% block title %}{% translate "Report verification" %}{% endblock %}
+{% block content %}
+<div class="text-center space-y-3">
+  {% if order %}
+    <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-success/10 text-success">{% icon "badge-check" 24 %}</span>
+    <h1 class="text-xl font-semibold">{% translate "Genuine report" %}</h1>
+    <p class="text-sm text-muted">{% blocktranslate with n=order.number d=order.verified_at|date:"Y-m-d H:i" %}Imaging report {{ n }} was verified on {{ d }}.{% endblocktranslate %}</p>
+    <p class="text-sm">{% translate "Patient initials" %}: <b>{{ order.patient.initials }}</b></p>
+  {% else %}
+    <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-danger/10 text-danger">{% icon "circle-x" 24 %}</span>
+    <h1 class="text-xl font-semibold">{% translate "Report not found" %}</h1>
+    <p class="text-sm text-muted">{% translate "This code does not match a verified report. Contact the radiology." %}</p>
+  {% endif %}
+</div>
+{% endblock %}

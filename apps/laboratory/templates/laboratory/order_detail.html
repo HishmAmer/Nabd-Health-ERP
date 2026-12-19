@@ -1,0 +1,78 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{{ object.number }}{% endblock %}
+{% block content %}
+<a href="{% url 'laboratory:worklist' %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-2">{% icon "chevron-left" 14 "icon-dir" %}{% translate "Laboratory" %}</a>
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><span class="num">{{ object.number }}</span></h1>
+    <div class="mt-1 flex flex-wrap items-center gap-2">{% status_badge object.status object.get_status_display %}
+      {% if object.priority != "routine" %}{% status_badge object.priority object.get_priority_display %}{% endif %}
+      {% if object.fasting %}<span class="badge badge-neutral">{% translate "Fasting" %}</span>{% endif %}</div>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    {% if perms.laboratory.print_laborder %}
+      <a class="btn-secondary" target="_blank" href="{% url 'laboratory:labels' object.pk %}">{% icon "barcode" 16 %}{% translate "Labels" %}</a>
+      {% if object.status == "verified" or perms.laboratory.approve_laborder %}{% if object.status != "cancelled" %}<a class="btn-secondary" target="_blank" href="{% url 'laboratory:report_pdf' object.pk %}">{% icon "printer" 16 %}{% if object.status == "verified" %}{% translate "Print report" %}{% else %}{% translate "Preview report" %}{% endif %}</a>{% endif %}{% endif %}
+    {% endif %}
+    {% if perms.laboratory.change_laborder %}
+      {% if object.status == "ordered" %}<form method="post" action="{% url 'laboratory:action' object.pk 'collect' %}">{% csrf_token %}<button class="btn-primary">{% icon "syringe" 16 %}{% translate "Sample collected" %}</button></form>{% endif %}
+      {% if object.status == "collected" %}<form method="post" action="{% url 'laboratory:action' object.pk 'receive' %}">{% csrf_token %}<button class="btn-primary">{% icon "package-check" 16 %}{% translate "Received in lab" %}</button></form>{% endif %}
+    {% endif %}
+    {% if can_verify %}<form method="post" action="{% url 'laboratory:action' object.pk 'verify' %}" data-confirm="{% translate 'Verify and release these results to the doctor and patient?' %}">{% csrf_token %}<button class="btn-primary">{% icon "badge-check" 16 %}{% translate "Verify and release" %}</button></form>{% endif %}
+    {% if object.status != "verified" and object.status != "cancelled" and perms.laboratory.change_laborder %}
+    <div x-data="{ open: false }" class="relative"><button type="button" class="btn-ghost" @click="open = !open" aria-label="{% translate 'More' %}">{% icon "ellipsis" 16 %}</button>
+      <form x-show="open" @click.outside="open = false" method="post" action="{% url 'laboratory:action' object.pk 'cancel' %}" class="menu w-72 p-3 space-y-2" x-cloak>{% csrf_token %}
+        <label class="label" for="cancel-reason">{% translate "Reason for cancelling" %}</label><input id="cancel-reason" name="reason" class="input" required>
+        <button class="btn-danger w-full">{% translate "Cancel order" %}</button></form></div>
+    {% endif %}
+  </div>
+</div>
+
+{% if critical %}<div class="mb-6 rounded-lg border border-danger/40 bg-danger/5 px-4 py-3 flex gap-3 text-danger" role="alert">{% icon "triangle-alert" 20 %}
+  <div><p class="font-semibold">{% translate "Critical values" %}</p><p class="text-sm">{% for i in critical %}{{ i.test.code }} <span class="num">{{ i.value }} {{ i.unit }}</span>{% if not forloop.last %}، {% endif %}{% endfor %} — {% translate "the ordering doctor was alerted." %}</p></div></div>{% endif %}
+
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+  <form method="post" action="{% url 'laboratory:results' object.pk %}" class="card min-w-0" novalidate>{% csrf_token %}
+    <div class="card-header"><h2 class="card-title">{% translate "Results" %}</h2>{% if can_result %}<span class="text-xs text-muted">{% translate "Flags are set from the reference range for the patient's age and sex." %}</span>{% endif %}</div>
+    <div class="overflow-x-auto"><table class="table">
+      <thead><tr><th>{% translate "Test" %}</th><th class="w-44">{% translate "Result" %}</th><th>{% translate "Unit" %}</th><th>{% translate "Reference" %}</th><th>{% translate "Flag" %}</th><th>{% translate "Comment" %}</th></tr></thead>
+      <tbody>{% for i in items %}{% ifchanged i.test.category %}<tr><td colspan="6" class="bg-page text-xs font-semibold text-muted py-1.5">{{ i.test.get_category_display }}</td></tr>{% endifchanged %}
+      <tr class="{% if i.status == 'cancelled' %}opacity-50{% endif %}">
+        <td><span class="font-medium num">{{ i.test.code }}</span><span class="block text-xs text-muted">{{ i.test.name }}{% if i.panel %} · {{ i.panel.code }}{% endif %}</span></td>
+        <td>{% if can_result and i.status != "cancelled" %}
+            {% if i.test.result_type == "choice" %}<select name="r_{{ i.pk }}" class="select h-8" aria-label="{{ i.test.code }}"><option value="">—</option>{% for c in i.test.choice_list %}<option {% if c == i.value %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+            {% else %}<input name="r_{{ i.pk }}" value="{{ i.value }}" class="input h-8 {% if i.is_critical %}border-danger{% endif %}" {% if i.test.result_type == "numeric" %}dir="ltr" inputmode="decimal"{% endif %} aria-label="{{ i.test.code }}">{% endif %}
+          {% else %}<span class="num font-semibold {% if i.is_critical %}text-danger{% elif i.flag %}text-warning{% endif %}">{{ i.value|default:"—" }}</span>{% endif %}</td>
+        <td class="text-muted ltr-inline">{{ i.unit|default:i.test.unit }}</td>
+        <td class="text-muted num">{{ i.reference|default:"—" }}</td>
+        <td>{% if i.flag %}<span class="badge {% if i.is_critical %}badge-danger{% else %}badge-warning{% endif %}">{% if i.flag == "H" or i.flag == "HH" %}{% icon "arrow-up" 12 %}{% elif i.flag == "L" or i.flag == "LL" %}{% icon "arrow-down" 12 %}{% endif %}{{ i.get_flag_display }}</span>{% endif %}</td>
+        <td>{% if can_result and i.status != "cancelled" %}<input name="c_{{ i.pk }}" value="{{ i.comment }}" class="input h-8" aria-label="{% translate 'Comment' %}">{% else %}<span class="text-sm">{{ i.comment }}</span>{% endif %}</td>
+      </tr>{% endfor %}</tbody></table></div>
+    {% if can_result %}<div class="px-4 py-3 border-t border-line flex justify-end"><button class="btn-primary">{% icon "check" 16 %}{% translate "Save results" %}</button></div>{% endif %}
+  </form>
+
+  <aside class="space-y-6">
+    <div class="card"><div class="card-body"><dl class="space-y-3 text-sm">
+      <div><dt class="text-muted">{% translate "Patient" %}</dt><dd><a class="link font-medium" href="{% url 'patients:patient_detail' object.patient_id %}">{{ object.patient.display_name }}</a>
+        <span class="block text-muted"><span class="num">{{ object.patient.mrn }}</span> · {{ object.patient.get_gender_display }} · {{ object.patient.age }} {% translate "yrs" %}</span></dd></div>
+      <div><dt class="text-muted">{% translate "Ordering doctor" %}</dt><dd>{{ object.doctor|default:object.external_doctor|default:"—" }}</dd></div>
+      {% if object.visit %}<div><dt class="text-muted">{% translate "Visit" %}</dt><dd><a class="link num" href="{% url 'emr:visit_workspace' object.visit_id %}">{{ object.visit.number }}</a></dd></div>{% endif %}
+      {% if object.clinical_notes %}<div><dt class="text-muted">{% translate "Clinical notes" %}</dt><dd>{{ object.clinical_notes|linebreaksbr }}</dd></div>{% endif %}
+      {% if object.cancel_reason %}<div><dt class="text-muted">{% translate "Cancellation reason" %}</dt><dd class="text-danger">{{ object.cancel_reason }}</dd></div>{% endif %}
+    </dl></div></div>
+    <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Progress" %}</h2></div>
+      <ol class="card-body space-y-3 text-sm">
+        <li class="flex justify-between"><span>{% translate "Ordered" %}</span><span class="num text-muted">{{ object.created_at|date:"Y-m-d H:i" }}</span></li>
+        <li class="flex justify-between"><span>{% translate "Sample collected" %}</span><span class="num text-muted">{{ object.collected_at|date:"Y-m-d H:i"|default:"—" }}</span></li>
+        <li class="flex justify-between"><span>{% translate "Received in lab" %}</span><span class="num text-muted">{{ object.received_at|date:"Y-m-d H:i"|default:"—" }}</span></li>
+        <li class="flex justify-between"><span>{% translate "Verified" %}</span><span class="num text-muted">{{ object.verified_at|date:"Y-m-d H:i"|default:"—" }}{% if object.verified_by %} · {{ object.verified_by }}{% endif %}</span></li>
+      </ol></div>
+    {% if object.status == "verified" and perms.laboratory.approve_laborder %}
+    <details class="card"><summary class="card-header cursor-pointer list-none"><h2 class="card-title">{% translate "Correct a verified report" %}</h2></summary>
+      <form method="post" action="{% url 'laboratory:action' object.pk 'reopen' %}" class="card-body space-y-3">{% csrf_token %}
+        <label class="label" for="reopen-reason">{% translate "Reason" %}<span class="req">*</span></label><input id="reopen-reason" name="reason" class="input" required>
+        <button class="btn-secondary w-full">{% translate "Reopen report" %}</button></form></details>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

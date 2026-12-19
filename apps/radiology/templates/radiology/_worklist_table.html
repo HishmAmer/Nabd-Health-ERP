@@ -1,0 +1,12 @@
+{% load i18n %}
+{% if orders %}<div class="overflow-x-auto"><table class="table">
+<thead><tr><th>{% translate "Accession" %}</th><th>{% translate "Patient" %}</th><th>{% translate "Exam" %}</th><th>{% translate "Scheduled" %}</th><th>{% translate "Priority" %}</th><th>{% translate "Status" %}</th></tr></thead>
+<tbody>{% for o in orders %}<tr>
+  <td><a class="link num" href="{% url 'radiology:radorder_detail' o.pk %}">{{ o.number }}</a></td>
+  <td><span class="font-medium">{{ o.patient.display_name }}</span><span class="block text-xs text-muted num">{{ o.patient.mrn }}</span></td>
+  <td>{{ o.exam.name }}<span class="block text-xs text-muted">{{ o.exam.get_modality_display }}</span></td>
+  <td class="num">{{ o.scheduled_at|date:"Y-m-d H:i"|default:"—" }}</td>
+  <td>{% if o.priority != "routine" %}{% status_badge o.priority o.get_priority_display %}{% else %}<span class="text-muted">{{ o.get_priority_display }}</span>{% endif %}</td>
+  <td>{% status_badge o.status o.get_status_display %}</td>
+</tr>{% endfor %}</tbody></table></div>
+{% else %}{% translate "Nothing waiting at this step" as t %}{% include "core/partials/empty.html" with title=t icon="scan-line" %}{% endif %}

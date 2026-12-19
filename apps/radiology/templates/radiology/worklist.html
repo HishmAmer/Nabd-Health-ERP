@@ -1,0 +1,35 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Radiology" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">{% translate "Radiology" %}</h1><p class="page-sub">{% translate "Imaging requests by step." %}</p></div>
+  <div class="flex flex-wrap gap-2">
+    {% if perms.radiology.view_radexam %}<a class="btn-secondary" href="{% url 'radiology:exam_list' %}">{% icon "list" 16 %}{% translate "Exams" %}</a>{% endif %}
+    {% if perms.radiology.view_reporttemplate %}<a class="btn-secondary" href="{% url 'radiology:template_list' %}">{% icon "file-text" 16 %}{% translate "Report templates" %}</a>{% endif %}
+    <a class="btn-secondary" href="{% url 'radiology:radorder_list' %}">{% icon "history" 16 %}{% translate "All orders" %}</a>
+    {% if perms.radiology.add_radorder %}<a class="btn-primary" href="{% url 'radiology:order_new' %}">{% icon "plus" 16 %}{% translate "New request" %}</a>{% endif %}
+  </div>
+</div>
+<div class="grid gap-4 grid-cols-2 lg:grid-cols-4 mb-6">
+  {% for key, label in stages %}{% if key %}
+  <a href="?stage={{ key }}" class="card p-4 hover:border-primary/40 {% if stage == key %}border-primary ring-1 ring-primary/30{% endif %}">
+    <p class="text-sm text-muted">{{ label }}</p><p class="text-2xl font-semibold num mt-1">{{ counts|get_item:key }}</p></a>
+  {% endif %}{% endfor %}
+</div>
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
+  <div class="card min-w-0">
+    <div class="card-header flex-wrap gap-3">
+      <nav class="flex flex-wrap gap-1" aria-label="{% translate 'Steps' %}">{% for key, label in stages %}<a href="?stage={{ key }}{% if modality %}&modality={{ modality }}{% endif %}" class="tab {% if stage == key %}active{% endif %}">{{ label }}</a>{% endfor %}</nav>
+      <form hx-get="{% url 'radiology:worklist' %}" hx-target="#rad-worklist" hx-trigger="change" hx-push-url="true"><input type="hidden" name="stage" value="{{ stage }}">
+        <label class="sr-only" for="mod">{% translate "Modality" %}</label>
+        <select id="mod" name="modality" class="select h-8 w-40"><option value="">{% translate "All modalities" %}</option>{% for v, l in modalities %}<option value="{{ v }}" {% if v == modality %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></form>
+    </div>
+    <div id="rad-worklist">{% include "radiology/_worklist_table.html" %}</div>
+  </div>
+  <div class="card h-fit"><div class="card-header"><h2 class="card-title">{% translate "Today's schedule" %}</h2></div>
+    <ul class="divide-y divide-line">{% for o in today %}<li><a href="{% url 'radiology:radorder_detail' o.pk %}" class="block px-4 py-2.5 hover:bg-page">
+      <span class="flex justify-between text-sm"><span class="font-medium">{{ o.patient.display_name }}</span><span class="num text-muted">{{ o.scheduled_at|time:"H:i" }}</span></span>
+      <span class="block text-xs text-muted">{{ o.exam.name }} · {{ o.get_status_display }}</span></a></li>
+    {% empty %}<li class="px-4 py-3 text-sm text-muted">{% translate "Nothing scheduled today." %}</li>{% endfor %}</ul></div>
+</div>
+{% endblock %}

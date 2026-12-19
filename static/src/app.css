@@ -61,6 +61,10 @@
   [dir="rtl"] .select { background-position: left 0.5rem center; padding-left: 2rem; padding-right: 0.75rem; }
   .textarea { @apply py-2; }
   .checkbox { @apply form-checkbox h-4 w-4 rounded border-line text-primary focus:ring-primary/30; }
+  div.choice-list { @apply grid gap-x-4 gap-y-1.5 max-h-72 overflow-y-auto rounded-md border border-line p-3; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  div.choice-list label { @apply flex items-center gap-2 text-sm cursor-pointer; }
+  input.choice-list[type="checkbox"] { @apply form-checkbox h-4 w-4 rounded border-line text-primary focus:ring-primary/30; }
+  input.choice-list[type="radio"] { @apply form-radio h-4 w-4 border-line text-primary focus:ring-primary/30; }
   .file-input { @apply block w-full text-sm text-muted file:me-3 file:h-9 file:px-3 file:rounded-md file:border file:border-line file:bg-surface file:text-ink hover:file:bg-page; }
   .field-error .input, .field-error .select, .field-error .textarea { @apply border-danger focus:border-danger focus:ring-danger/20; }
   .error-text { @apply text-sm text-danger mt-1; }

@@ -1,0 +1,35 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "New lab order" %}{% endblock %}
+{% block content %}
+<a href="{% url 'laboratory:worklist' %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-2">{% icon "chevron-left" 14 "icon-dir" %}{% translate "Laboratory" %}</a>
+<div class="page-header"><h1 class="page-title">{% translate "New lab order" %}</h1></div>
+<form method="post" novalidate x-data="{ q: '' }" class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">{% csrf_token %}
+  <div class="card min-w-0">
+    <div class="card-header gap-3"><h2 class="card-title">{% translate "Tests" %}</h2>
+      <div class="relative w-64"><span class="absolute inset-y-0 start-3 flex items-center text-muted">{% icon "search" 16 %}</span>
+        <input type="search" x-model="q" class="input ps-9 h-8" placeholder="{% translate 'Filter by code or name' %}" aria-label="{% translate 'Filter tests' %}"></div></div>
+    <div class="card-body space-y-5">
+      {% if form.non_field_errors %}<div class="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+      {% if panels %}<fieldset><legend class="label">{% translate "Panels" %}</legend>
+        <div class="flex flex-wrap gap-2">{% for p in panels %}
+          <label class="inline-flex items-center gap-2 h-8 px-3 rounded-md border border-line text-sm cursor-pointer has-[:checked]:border-primary has-[:checked]:bg-primary-soft" title="{% for t in p.tests.all %}{{ t.code }} {% endfor %}">
+            <input type="checkbox" name="panels" value="{{ p.pk }}" class="checkbox" {% if p.pk|stringformat:"s" in form.panels.value %}checked{% endif %}>{{ p.name }}{% if p.price %} <span class="text-muted num">{{ p.price|money }}</span>{% endif %}</label>
+        {% endfor %}</div></fieldset>{% endif %}
+      {% for group, tests in groups.items %}
+      <fieldset x-show="!q || $el.textContent.toLowerCase().includes(q.toLowerCase())">
+        <legend class="label">{{ group }}</legend>
+        <div class="grid gap-x-4 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3">{% for t in tests %}
+          <label class="flex items-center gap-2 text-sm cursor-pointer" x-show="!q || '{{ t.code|lower|escapejs }} {{ t.name|lower|escapejs }}'.includes(q.toLowerCase())">
+            <input type="checkbox" name="tests" value="{{ t.pk }}" class="checkbox" {% if t.pk|stringformat:"s" in form.tests.value %}checked{% endif %}>
+            <span class="num font-medium">{{ t.code }}</span><span class="text-muted truncate">{{ t.name }}</span></label>{% endfor %}</div>
+      </fieldset>
+      {% empty %}<p class="text-sm text-muted">{% translate "No active tests. Add tests to the catalogue first." %}</p>{% endfor %}
+    </div>
+  </div>
+  <div class="card h-fit"><div class="card-body space-y-4">
+    {% include "partials/patient_picker.html" with field=form.patient selected=patient %}
+    {% field form.doctor %}{% field form.external_doctor %}{% field form.priority %}{% field form.fasting %}{% field form.notes %}
+  </div>
+  <div class="px-4 py-3 border-t border-line flex justify-end"><button class="btn-primary">{% icon "send" 16 %}{% translate "Create order" %}</button></div></div>
+</form>
+{% endblock %}

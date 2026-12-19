@@ -1,0 +1,24 @@
+{% extends "core/pdf/base.html" %}{% load i18n %}
+{% block head_right %}<div><b class="ltr">{{ order.number }}</b></div><div class="muted">{% if order.status == "verified" %}{% translate "Verified" %} <span class="ltr">{{ order.verified_at|date:"Y-m-d H:i" }}</span>{% else %}<b style="color:#C0392B">{% translate "Preview — not verified" %}</b>{% endif %}</div>{% endblock %}
+{% block content %}
+<h1>{% translate "Laboratory report" %}</h1>
+<div class="grid">
+  <div>{% translate "Patient" %}: <b>{{ order.patient.display_name }}</b></div><div>{% translate "File" %}: <span class="ltr">{{ order.patient.mrn }}</span></div>
+  <div>{% translate "Sex / age" %}: {{ order.patient.get_gender_display }} · <span class="ltr">{{ order.patient.age }}</span></div>
+  <div>{% translate "Doctor" %}: {{ order.doctor|default:order.external_doctor|default:"—" }}</div>
+  <div>{% translate "Collected" %}: <span class="ltr">{{ order.collected_at|date:"Y-m-d H:i"|default:"—" }}</span></div>
+</div>
+<table>
+  <thead><tr><th>{% translate "Test" %}</th><th class="num">{% translate "Result" %}</th><th>{% translate "Unit" %}</th><th>{% translate "Reference range" %}</th><th></th></tr></thead>
+  <tbody>{% for i in items %}{% ifchanged i.test.category %}<tr><td colspan="5" style="background:#F6F7F5;font-weight:600">{{ i.test.get_category_display }}</td></tr>{% endifchanged %}
+    <tr><td>{{ i.test.name }} <span class="muted ltr">({{ i.test.code }})</span>{% if i.comment %}<div class="muted">{{ i.comment }}</div>{% endif %}</td>
+      <td class="num {% if i.is_critical %}crit{% elif i.flag %}flag{% endif %}">{{ i.value|default:"—" }}</td>
+      <td class="ltr">{{ i.unit }}</td><td class="ltr">{{ i.reference }}</td>
+      <td class="{% if i.is_critical %}crit{% elif i.flag %}flag{% endif %}">{{ i.flag }}</td></tr>{% endfor %}</tbody>
+</table>
+<p class="muted" style="font-size:8pt">H/L: {% translate "above/below the reference range" %} · HH/LL: {% translate "critical value" %} · A: {% translate "abnormal" %}</p>
+<div class="foot">
+  <div>{% if order.verified_by %}{% translate "Verified by" %}: {{ order.verified_by.full_name_ar|default:order.verified_by }}{% endif %}<div>{% translate "Scan to confirm this report is genuine" %}</div><div class="ltr" style="font-size:7pt">{{ verify_url }}</div></div>
+  <div style="width:24mm">{{ qr|safe }}</div>
+</div>
+{% endblock %}

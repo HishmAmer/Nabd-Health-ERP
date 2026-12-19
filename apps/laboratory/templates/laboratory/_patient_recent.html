@@ -1,0 +1,6 @@
+{% load i18n %}
+<div class="card"><div class="card-header"><h2 class="card-title">{% translate "Recent results" %}</h2><a class="text-sm link" href="{% url 'patients:patient_detail' patient.pk %}?tab=lab">{% translate "All" %}</a></div>
+{% if results %}<ul class="divide-y divide-line">{% for r in results %}
+  <li class="px-4 py-2 flex items-center justify-between gap-3 text-sm"><span><span class="num font-medium">{{ r.test.code }}</span> <span class="text-xs text-muted num">{{ r.order.verified_at|date:"Y-m-d" }}</span></span>
+    <span class="num {% if r.is_critical %}text-danger font-semibold{% elif r.flag %}text-warning font-medium{% endif %}">{{ r.value }} <span class="text-xs text-muted">{{ r.unit }}</span>{% if r.flag %} {{ r.flag }}{% endif %}</span></li>{% endfor %}</ul>
+{% else %}<p class="card-body text-sm text-muted">{% translate "No verified results yet." %}</p>{% endif %}</div>

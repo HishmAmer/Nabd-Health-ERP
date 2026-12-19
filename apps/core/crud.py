@@ -70,6 +70,8 @@ STATUS_TONES = {
         "in_consultation",
         "partially_received",
         "sample_collected",
+        "urgent",
+        "performed",
     },
     "danger": {
         "cancelled",
@@ -84,8 +86,19 @@ STATUS_TONES = {
         "terminated",
         "out_of_service",
         "refunded",
+        "stat",
     },
-    "info": {"confirmed", "issued", "ordered", "in_review", "result_ready", "arrived", "maintenance"},
+    "info": {
+        "resulted",
+        "reported",
+        "confirmed",
+        "issued",
+        "ordered",
+        "in_review",
+        "result_ready",
+        "arrived",
+        "maintenance",
+    },
 }
 
 
@@ -287,10 +300,19 @@ class Crud:
         except FieldDoesNotExist:
             return col.field
 
+    def _filter_field(self, name):
+        """Resolves ``exam__modality`` style paths to the final model field."""
+        opts, f = self.opts, None
+        for part in name.split("__"):
+            f = opts.get_field(part)
+            if f.is_relation and f.related_model is not None:
+                opts = f.related_model._meta
+        return f
+
     def filter_specs(self, request):
         specs = []
         for name in self.filters:
-            f = self.opts.get_field(name)
+            f = self._filter_field(name)
             current = request.GET.get(name, "")
             if f.choices:
                 options = [(str(k), v) for k, v in f.choices]
@@ -318,7 +340,7 @@ class Crud:
             value = request.GET.get(name)
             if value in (None, ""):
                 continue
-            f = self.opts.get_field(name)
+            f = self._filter_field(name)
             if f.get_internal_type() == "BooleanField":
                 value = value == "1"
             qs = qs.filter(**{name: value})

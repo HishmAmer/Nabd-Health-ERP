@@ -1,0 +1,33 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Laboratory" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">{% translate "Laboratory" %}</h1><p class="page-sub">{% translate "Open orders by step. STAT and urgent orders come first." %}</p></div>
+  <div class="flex flex-wrap gap-2">
+    {% if perms.laboratory.view_labtest %}<a class="btn-secondary" href="{% url 'laboratory:test_list' %}">{% icon "test-tube" 16 %}{% translate "Tests" %}</a>{% endif %}
+    {% if perms.laboratory.view_labpanel %}<a class="btn-secondary" href="{% url 'laboratory:panel_list' %}">{% icon "layers" 16 %}{% translate "Panels" %}</a>{% endif %}
+    <a class="btn-secondary" href="{% url 'laboratory:laborder_list' %}">{% icon "history" 16 %}{% translate "All orders" %}</a>
+    {% if perms.laboratory.add_laborder %}<a class="btn-primary" href="{% url 'laboratory:order_new' %}">{% icon "plus" 16 %}{% translate "New order" %}</a>{% endif %}
+  </div>
+</div>
+<div class="grid gap-4 grid-cols-2 lg:grid-cols-4 mb-6">
+  {% for key, label in stages %}{% if key %}
+  <a href="?stage={{ key }}" class="card p-4 hover:border-primary/40 {% if stage == key %}border-primary ring-1 ring-primary/30{% endif %}">
+    <p class="text-sm text-muted">{{ label }}</p><p class="text-2xl font-semibold num mt-1">{{ counts|get_item:key }}</p></a>
+  {% endif %}{% endfor %}
+</div>
+<div class="card">
+  <div class="card-header flex-wrap gap-3">
+    <nav class="flex flex-wrap gap-1" aria-label="{% translate 'Steps' %}">
+      {% for key, label in stages %}<a href="?stage={{ key }}{% if priority %}&priority={{ priority }}{% endif %}" class="tab {% if stage == key %}active{% endif %}">{{ label }}</a>{% endfor %}
+    </nav>
+    <form class="flex items-center gap-2" hx-get="{% url 'laboratory:worklist' %}" hx-target="#lab-worklist" hx-trigger="change" hx-push-url="true">
+      <input type="hidden" name="stage" value="{{ stage }}">
+      <label class="sr-only" for="prio">{% translate "Priority" %}</label>
+      <select id="prio" name="priority" class="select h-8 w-36"><option value="">{% translate "Any priority" %}</option>
+        <option value="stat" {% if priority == "stat" %}selected{% endif %}>STAT</option><option value="urgent" {% if priority == "urgent" %}selected{% endif %}>{% translate "Urgent" %}</option></select>
+    </form>
+  </div>
+  <div id="lab-worklist" hx-get="{% url 'laboratory:worklist' %}?stage={{ stage }}&priority={{ priority }}" hx-trigger="every 30s" hx-swap="innerHTML">{% include "laboratory/_worklist_table.html" %}</div>
+</div>
+{% endblock %}

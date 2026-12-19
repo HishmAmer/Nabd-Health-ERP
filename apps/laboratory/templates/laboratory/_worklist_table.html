@@ -1,0 +1,20 @@
+{% load i18n %}
+{% if orders %}<div class="overflow-x-auto"><table class="table">
+<thead><tr><th>{% translate "Order number" %}</th><th>{% translate "Patient" %}</th><th>{% translate "Doctor" %}</th><th class="num">{% translate "Tests" %}</th><th>{% translate "Priority" %}</th><th>{% translate "Status" %}</th><th>{% translate "Waiting" %}</th><th></th></tr></thead>
+<tbody>{% for o in orders %}<tr>
+  <td><a class="link num" href="{% url 'laboratory:laborder_detail' o.pk %}">{{ o.number }}</a></td>
+  <td><span class="font-medium">{{ o.patient.display_name }}</span><span class="block text-xs text-muted num">{{ o.patient.mrn }}</span></td>
+  <td>{{ o.doctor|default:o.external_doctor|default:"—" }}</td>
+  <td class="num">{{ o.test_count }}</td>
+  <td>{% if o.priority != "routine" %}{% status_badge o.priority o.get_priority_display %}{% else %}<span class="text-muted">{{ o.get_priority_display }}</span>{% endif %}</td>
+  <td>{% status_badge o.status o.get_status_display %}</td>
+  <td class="text-muted text-sm">{{ o.created_at|timesince }}</td>
+  <td class="text-end whitespace-nowrap">
+    {% if perms.laboratory.change_laborder %}
+      {% if o.status == "ordered" %}<form method="post" action="{% url 'laboratory:action' o.pk 'collect' %}" class="inline">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn-secondary btn-sm">{% icon "syringe" 14 %}{% translate "Collected" %}</button></form>
+      {% elif o.status == "collected" %}<form method="post" action="{% url 'laboratory:action' o.pk 'receive' %}" class="inline">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn-secondary btn-sm">{% icon "package-check" 14 %}{% translate "Received" %}</button></form>
+      {% else %}<a class="btn-secondary btn-sm" href="{% url 'laboratory:laborder_detail' o.pk %}">{% translate "Open" %}</a>{% endif %}
+    {% endif %}
+  </td>
+</tr>{% endfor %}</tbody></table></div>
+{% else %}{% translate "Nothing waiting at this step" as t %}{% include "core/partials/empty.html" with title=t icon="flask-conical" %}{% endif %}

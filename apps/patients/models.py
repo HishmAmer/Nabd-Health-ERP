@@ -9,6 +9,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import BaseModel
 from apps.core.numbering import NumberedMixin
+from apps.core.validators import UploadValidator
 
 mobile_validator = RegexValidator(r"^\+?[0-9]{8,15}$", _("Enter a valid mobile number (digits only)."))
 
@@ -76,6 +77,12 @@ class Patient(NumberedMixin, BaseModel):
 
     def __str__(self):
         return f"{self.display_name} ({self.mrn})"
+
+    @property
+    def initials(self):
+        """Shown on public verification pages instead of the full name."""
+        parts = (self.name_en or self.name_ar or "").split()
+        return " ".join(f"{p[0]}." for p in parts[:3])
 
     @property
     def display_name(self):
@@ -147,7 +154,7 @@ class PatientAttachment(BaseModel):
     )
     category = models.CharField(_("category"), max_length=12, choices=CATEGORIES)
     title = models.CharField(_("title"), max_length=150)
-    file = models.FileField(_("file"), upload_to="patients/%Y/%m/")
+    file = models.FileField(_("file"), upload_to="patients/%Y/%m/", validators=[UploadValidator()])
     notes = models.CharField(_("notes"), max_length=255, blank=True)
 
     class Meta:

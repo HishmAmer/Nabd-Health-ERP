@@ -1,0 +1,7 @@
+{% load i18n %}
+<div class="card">{% if items %}<div class="overflow-x-auto"><table class="table">
+<thead><tr><th>{% translate "Accession" %}</th><th>{% translate "Date" %}</th><th>{% translate "Exam" %}</th><th>{% translate "Impression" %}</th><th>{% translate "Status" %}</th><th></th></tr></thead>
+<tbody>{% for o in items %}<tr><td><a class="link num" href="{% url 'radiology:radorder_detail' o.pk %}">{{ o.number }}</a></td><td class="num">{{ o.created_at|date:"Y-m-d" }}</td><td>{{ o.exam.name }}</td>
+<td class="max-w-sm truncate text-sm">{% if o.status == "verified" %}{{ o.impression|default:"—" }}{% else %}<span class="text-muted">—</span>{% endif %}</td><td>{% status_badge o.status o.get_status_display %}</td>
+<td class="text-end">{% if o.status == "verified" and perms.radiology.print_radorder %}<a class="btn-icon h-8 w-8" target="_blank" href="{% url 'radiology:report_pdf' o.pk %}" aria-label="{% translate 'Print' %}">{% icon "printer" 14 %}</a>{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>{% else %}{% translate "No imaging yet" as t %}{% include "core/partials/empty.html" with title=t icon="scan-line" %}{% endif %}</div>

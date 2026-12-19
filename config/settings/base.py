@@ -247,6 +247,10 @@ WHATSAPP_TOKEN = env("WHATSAPP_TOKEN", default="")
 WHATSAPP_PHONE_NUMBER_ID = env("WHATSAPP_PHONE_NUMBER_ID", default="")
 WHATSAPP_API_VERSION = env("WHATSAPP_API_VERSION", default="v21.0")
 
+# Optional PACS viewer link for imaging orders, e.g. https://pacs.example/viewer?StudyInstanceUIDs={study_uid}
+PACS_VIEWER_URL = env("PACS_VIEWER_URL", default="")
+MAX_UPLOAD_MB = env.int("MAX_UPLOAD_MB", default=15)
+
 BACKUP_DIR = env.path("BACKUP_DIR", default=BASE_DIR / "backups")
 BACKUP_KEEP_DAYS = env.int("BACKUP_KEEP_DAYS", default=14)
 

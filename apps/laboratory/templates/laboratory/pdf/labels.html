@@ -1,0 +1,23 @@
+{% load i18n static %}<!DOCTYPE html>
+<html dir="ltr"><head><meta charset="utf-8"><style>
+  @font-face { font-family: "Plex Arabic"; src: url("{% static 'vendor/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2' %}"); font-weight: 600; }
+  @font-face { font-family: "Plex"; src: url("{% static 'vendor/fonts/ibm-plex-sans-latin-400-normal.woff2' %}"); }
+  @page { size: 50mm 25mm; margin: 1.5mm 2mm; }
+  body { margin: 0; font-family: "Plex", "Plex Arabic", sans-serif; font-size: 6.5pt; color: #000; }
+  .label { height: 22mm; page-break-after: always; overflow: hidden; }
+  .label:last-child { page-break-after: auto; }
+  .name { font-family: "Plex Arabic", "Plex"; font-weight: 600; font-size: 7.5pt; white-space: nowrap; overflow: hidden; direction: rtl; text-align: right; }
+  .row { display: flex; justify-content: space-between; }
+  .bc svg { width: 46mm; height: 8mm; display: block; }
+  .tests { white-space: nowrap; overflow: hidden; }
+</style></head><body>
+{% for sample, tests in samples.items %}
+<div class="label">
+  <div class="name">{{ order.patient.name_ar }}</div>
+  <div class="row"><span>{{ order.patient.mrn }}</span><span>{{ order.patient.gender }} · {{ order.patient.age }}y</span></div>
+  <div class="bc">{{ barcode|safe }}</div>
+  <div class="row"><b>{{ order.number }}</b><span>{{ order.collected_at|default:order.created_at|date:"y-m-d H:i" }}</span></div>
+  <div class="tests">{{ sample }}: {{ tests|join:" " }}</div>
+</div>
+{% endfor %}
+</body></html>

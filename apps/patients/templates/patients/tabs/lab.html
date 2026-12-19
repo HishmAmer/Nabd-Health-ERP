@@ -1,0 +1,15 @@
+{% load i18n %}
+{% if series %}
+<div class="grid gap-4 lg:grid-cols-2 mb-4">{% for code, s in series.items %}
+  <div class="card"><div class="card-header"><h3 class="card-title">{{ s.name }} <span class="text-muted text-xs ltr-inline">{{ s.unit }}</span></h3></div>
+    <div class="h-48 p-3" data-chart="lab-{{ forloop.counter }}"></div>
+    <script id="lab-{{ forloop.counter }}" type="application/json">{"xAxis":{"type":"category","data":{{ s.dates|jsonify }}},"yAxis":{"type":"value","scale":true},"legend":{"show":false},"series":[{"name":"{{ code|escapejs }}","type":"line","data":{{ s.values|jsonify }},"symbolSize":5}]}</script></div>
+{% endfor %}</div>
+{% endif %}
+<div class="card">{% if items %}<div class="overflow-x-auto"><table class="table">
+<thead><tr><th>{% translate "Order number" %}</th><th>{% translate "Date" %}</th><th>{% translate "Tests" %}</th><th>{% translate "Status" %}</th><th></th></tr></thead>
+<tbody>{% for o in items %}<tr><td><a class="link num" href="{% url 'laboratory:laborder_detail' o.pk %}">{{ o.number }}</a></td><td class="num">{{ o.created_at|date:"Y-m-d" }}</td>
+<td class="max-w-md">{% for i in o.items.all %}{% if i.status != "cancelled" %}<span class="me-2">{{ i.test.code }}{% if o.status == "verified" %}: <span class="num {% if i.is_critical %}text-danger font-semibold{% elif i.flag %}text-warning font-medium{% endif %}">{{ i.value }}</span>{% endif %}</span>{% endif %}{% endfor %}</td>
+<td>{% status_badge o.status o.get_status_display %}</td>
+<td class="text-end">{% if o.status == "verified" and perms.laboratory.print_laborder %}<a class="btn-icon h-8 w-8" target="_blank" href="{% url 'laboratory:report_pdf' o.pk %}" aria-label="{% translate 'Print' %}">{% icon "printer" 14 %}</a>{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>{% else %}{% translate "No lab orders yet" as t %}{% include "core/partials/empty.html" with title=t icon="flask-conical" %}{% endif %}</div>

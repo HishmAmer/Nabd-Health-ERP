@@ -20,6 +20,10 @@ DEFAULT_TEMPLATES = {
         "ar": "نتيجة تحاليلك ({{ number }}) جاهزة. يمكنك الاطلاع عليها من بوابة المريض.",
         "en": "Your lab results ({{ number }}) are ready. View them in the patient portal.",
     },
+    "radiology_report_ready": {
+        "ar": "تقرير الأشعة ({{ number }}) جاهز. يمكنك الاطلاع عليه من بوابة المريض.",
+        "en": "Your imaging report ({{ number }}) is ready. View it in the patient portal.",
+    },
     "portal_otp": {
         "ar": "رمز الدخول إلى بوابة نبض: {{ code }}. صالح لمدة 5 دقائق.",
         "en": "Your Nabd portal code is {{ code }}. Valid for 5 minutes.",

@@ -1,0 +1,17 @@
+{% extends "core/pdf/base.html" %}{% load i18n %}
+{% block head_right %}<div><b class="ltr">{{ order.number }}</b></div><div class="muted">{% if order.status == "verified" %}{% translate "Verified" %} <span class="ltr">{{ order.verified_at|date:"Y-m-d H:i" }}</span>{% else %}<b style="color:#C0392B">{% translate "Preliminary — not verified" %}</b>{% endif %}</div>{% endblock %}
+{% block content %}
+<h1>{% translate "Imaging report" %} — {{ order.exam.name }}</h1>
+<div class="grid">
+  <div>{% translate "Patient" %}: <b>{{ order.patient.display_name }}</b></div><div>{% translate "File" %}: <span class="ltr">{{ order.patient.mrn }}</span></div>
+  <div>{% translate "Sex / age" %}: {{ order.patient.get_gender_display }} · <span class="ltr">{{ order.patient.age }}</span></div>
+  <div>{% translate "Doctor" %}: {{ order.doctor|default:"—" }}</div><div>{% translate "Exam date" %}: <span class="ltr">{{ order.performed_at|date:"Y-m-d H:i"|default:"—" }}</span></div>
+</div>
+{% if order.clinical_info %}<p><b>{% translate "Clinical information" %}:</b> {{ order.clinical_info }}</p>{% endif %}
+<p style="font-weight:600;color:#0E6B6B;margin-bottom:2px">{% translate "Findings" %}</p><div style="white-space:pre-line">{{ order.findings }}</div>
+{% if order.impression %}<p style="font-weight:600;color:#0E6B6B;margin-bottom:2px">{% translate "Impression" %}</p><div style="white-space:pre-line;font-weight:600">{{ order.impression }}</div>{% endif %}
+<div class="foot">
+  <div>{% translate "Reported by" %}: {{ order.reported_by.full_name_ar|default:order.reported_by }}{% if order.verified_by %} · {% translate "Verified by" %}: {{ order.verified_by.full_name_ar|default:order.verified_by }}{% endif %}<div class="ltr" style="font-size:7pt">{{ verify_url }}</div></div>
+  <div style="width:24mm">{{ qr|safe }}</div>
+</div>
+{% endblock %}

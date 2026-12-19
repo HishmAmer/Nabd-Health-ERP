@@ -1,0 +1,52 @@
+{% load i18n %}
+<div class="card" id="orders-panel" x-data="{ mode: '' }">
+  <div class="card-header"><h2 class="card-title">{% translate "Lab and imaging" %}</h2>
+    {% if can_order %}<div class="flex gap-2">
+      {% if perms.laboratory.add_laborder %}<button type="button" class="btn-secondary btn-sm" @click="mode = mode === 'lab' ? '' : 'lab'" :class="mode === 'lab' && 'border-primary text-primary'">{% icon "flask-conical" 14 %}{% translate "Order tests" %}</button>{% endif %}
+      {% if exams is not None and perms.radiology.add_radorder %}<button type="button" class="btn-secondary btn-sm" @click="mode = mode === 'rad' ? '' : 'rad'" :class="mode === 'rad' && 'border-primary text-primary'">{% icon "scan-line" 14 %}{% translate "Request imaging" %}</button>{% endif %}
+    </div>{% endif %}
+  </div>
+
+  {% if can_order %}
+  <form x-show="mode === 'lab'" x-cloak hx-post="{% url 'laboratory:visit_orders' visit.pk %}" hx-target="#orders-panel" hx-swap="outerHTML" class="card-body border-b border-line space-y-4" x-data="{ q: '' }">{% csrf_token %}
+    <input type="hidden" name="kind" value="lab">
+    {% if panels %}<div class="flex flex-wrap gap-2">{% for p in panels %}
+      <label class="inline-flex items-center gap-2 h-8 px-3 rounded-md border border-line text-sm cursor-pointer has-[:checked]:border-primary has-[:checked]:bg-primary-soft"><input type="checkbox" name="panels" value="{{ p.pk }}" class="checkbox">{{ p.name }}</label>{% endfor %}</div>{% endif %}
+    <input type="search" x-model="q" class="input h-8" placeholder="{% translate 'Filter tests' %}" aria-label="{% translate 'Filter tests' %}">
+    <div class="max-h-64 overflow-y-auto space-y-3 pe-1">{% for group, tests in groups.items %}
+      <fieldset><legend class="text-xs font-semibold text-muted mb-1">{{ group }}</legend>
+        <div class="grid gap-x-4 gap-y-1 sm:grid-cols-2">{% for t in tests %}
+          <label class="flex items-center gap-2 text-sm cursor-pointer" x-show="!q || '{{ t.code|lower|escapejs }} {{ t.name|lower|escapejs }}'.includes(q.toLowerCase())"><input type="checkbox" name="tests" value="{{ t.pk }}" class="checkbox"><span class="num font-medium">{{ t.code }}</span><span class="text-muted truncate">{{ t.name }}</span></label>{% endfor %}</div></fieldset>{% endfor %}</div>
+    <div class="grid gap-3 sm:grid-cols-[160px_minmax(0,1fr)_auto] items-end">
+      <div><label class="label" for="lab-prio">{% translate "Priority" %}</label><select id="lab-prio" name="priority" class="select">{% for v, l in priorities %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+      <div><label class="label" for="lab-notes">{% translate "Clinical notes" %}</label><input id="lab-notes" name="notes" class="input"></div>
+      <label class="inline-flex items-center gap-2 h-9 text-sm"><input type="checkbox" name="fasting" class="checkbox">{% translate "Fasting" %}</label>
+    </div>
+    <div class="flex justify-end"><button class="btn-primary">{% icon "send" 16 %}{% translate "Send to lab" %}</button></div>
+  </form>
+  {% if exams is not None %}
+  <form x-show="mode === 'rad'" x-cloak hx-post="{% url 'laboratory:visit_orders' visit.pk %}" hx-target="#orders-panel" hx-swap="outerHTML" class="card-body border-b border-line space-y-4">{% csrf_token %}
+    <input type="hidden" name="kind" value="rad">
+    <div class="grid gap-x-4 gap-y-1 sm:grid-cols-2 max-h-56 overflow-y-auto">{% for e in exams %}{% ifchanged e.modality %}<p class="sm:col-span-2 text-xs font-semibold text-muted mt-2">{{ e.get_modality_display }}</p>{% endifchanged %}
+      <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" name="exams" value="{{ e.pk }}" class="checkbox">{{ e.name }}</label>{% endfor %}</div>
+    <div class="grid gap-3 sm:grid-cols-[160px_minmax(0,1fr)] items-end">
+      <div><label class="label" for="rad-prio">{% translate "Priority" %}</label><select id="rad-prio" name="priority" class="select">{% for v, l in priorities %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+      <div><label class="label" for="rad-notes">{% translate "Clinical information" %}</label><input id="rad-notes" name="notes" class="input"></div>
+    </div>
+    <div class="flex justify-end"><button class="btn-primary">{% icon "send" 16 %}{% translate "Send request" %}</button></div>
+  </form>
+  {% endif %}
+  {% endif %}
+
+  {% if lab_orders or rad_orders %}
+  <ul class="divide-y divide-line">
+    {% for o in lab_orders %}<li class="px-4 py-3">
+      <div class="flex items-center justify-between gap-2"><span class="text-sm">{% icon "flask-conical" 14 "inline text-muted" %} <a class="link num" href="{% url 'laboratory:laborder_detail' o.pk %}">{{ o.number }}</a></span>{% status_badge o.status o.get_status_display %}</div>
+      <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm">{% for i in o.items.all %}{% if i.status != "cancelled" %}
+        <span>{{ i.test.code }}{% if o.status == "verified" %}: <span class="num font-medium {% if i.is_critical %}text-danger{% elif i.flag %}text-warning{% endif %}">{{ i.value }}</span>{% if i.flag %}<span class="text-xs {% if i.is_critical %}text-danger{% else %}text-warning{% endif %}"> {{ i.flag }}</span>{% endif %}{% endif %}</span>{% endif %}{% endfor %}</div></li>{% endfor %}
+    {% for o in rad_orders %}<li class="px-4 py-3">
+      <div class="flex items-center justify-between gap-2"><span class="text-sm">{% icon "scan-line" 14 "inline text-muted" %} <a class="link" href="{% url 'radiology:radorder_detail' o.pk %}">{{ o.exam.name }}</a></span>{% status_badge o.status o.get_status_display %}</div>
+      {% if o.status == "verified" and o.impression %}<p class="mt-1 text-sm text-muted">{{ o.impression|truncatechars:160 }}</p>{% endif %}</li>{% endfor %}
+  </ul>
+  {% elif not can_order %}<p class="card-body text-sm text-muted">{% translate "No orders for this visit." %}</p>{% endif %}
+</div>
