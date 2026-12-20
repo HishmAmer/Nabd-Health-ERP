@@ -1,0 +1,20 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-header"><div>
+  <a href="{% url 'reports:index' %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-1">{% icon "chevron-left" 14 %}{% translate "Reports" %}</a>
+  <h1 class="page-title">{{ title }}</h1>{% if report.description %}<p class="page-sub">{{ report.description }}</p>{% endif %}</div></div>
+<form method="get" class="card mb-4"><div class="card-body flex flex-wrap items-end gap-3">
+  {% if report.dated %}<div><label class="label" for="from">{% translate "From" %}</label><input type="date" id="from" name="from" value="{{ start|date:'Y-m-d' }}" class="input w-44"></div>
+  <div><label class="label" for="to">{% translate "To" %}</label><input type="date" id="to" name="to" value="{{ end|date:'Y-m-d' }}" class="input w-44"></div>
+  <button class="btn-secondary">{% icon "filter" 16 %}{% translate "Show" %}</button>{% else %}<p class="text-sm text-muted">{% translate "As of today" %}</p>{% endif %}
+  {% if rows %}<div class="ms-auto flex gap-2"><a class="btn-ghost" href="?{% qs_replace export='xlsx' %}">{% icon "file-spreadsheet" 16 %}Excel</a><a class="btn-ghost" target="_blank" href="?{% qs_replace export='pdf' %}">{% icon "file-text" 16 %}PDF</a></div>{% endif %}
+</div></form>
+{% if chart %}<div class="card mb-4 min-w-0"><div class="p-3" style="height: {{ chart_height }}px" data-chart="report-chart"></div></div>{{ chart|json_script:"report-chart" }}{% endif %}
+<div class="card">{% if rows %}<div class="table-wrap max-h-[70vh]"><table class="table">
+  <thead><tr>{% for c in columns %}<th {% if c.kind != "text" %}class="num"{% endif %}>{{ c.label }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in rows %}<tr>{% for value in row %}{% with col=columns|index:forloop.counter0 %}<td {% if col.kind != "text" %}class="num"{% endif %}>{% include "reports/_cell.html" %}</td>{% endwith %}{% endfor %}</tr>{% endfor %}</tbody>
+  {% if totals %}<tfoot><tr class="font-semibold bg-page">{% for value in totals %}{% with col=columns|index:forloop.counter0 %}<td {% if col.kind != "text" %}class="num"{% endif %}>{% if forloop.first %}{% translate "Total" %}{% elif value != "" %}{% include "reports/_cell.html" %}{% endif %}</td>{% endwith %}{% endfor %}</tr></tfoot>{% endif %}
+</table></div><p class="px-4 py-2 text-xs text-muted border-t border-line"><span class="inline-flex gap-1"><span class="num">{{ rows|length }}</span><span>{% translate "rows" %}</span></span></p>
+{% else %}{% translate "No data for this period" as t %}{% translate "Try a wider date range." as x %}{% include "core/partials/empty.html" with title=t text=x icon="chart-column" %}{% endif %}</div>
+{% endblock %}

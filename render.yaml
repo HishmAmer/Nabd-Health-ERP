@@ -1,0 +1,81 @@
+# Render Blueprint: Dashboard -> New -> Blueprint -> pick this repository.
+# Plans are the smallest that keep uploads and background jobs; see docs/deployment.md for a free demo variant.
+services:
+  - type: web
+    name: nabd-web
+    runtime: docker
+    dockerfilePath: ./docker/Dockerfile
+    dockerContext: .
+    dockerCommand: /app/docker/entrypoint.sh web
+    region: frankfurt
+    plan: starter
+    healthCheckPath: /healthz
+    disk:
+      name: media
+      mountPath: /app/media
+      sizeGB: 1
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nabd-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: nabd-redis
+          property: connectionString
+      - key: CLIENT_IP_HEADER
+        value: HTTP_X_FORWARDED_FOR
+      - key: MEDIA_ACCEL_REDIRECT
+        value: ""
+      - key: TIME_ZONE
+        value: Asia/Riyadh
+      - key: MFA_REQUIRED_ROLES
+        value: system_admin,complex_manager,accountant,cashier,hr
+
+  - type: worker
+    name: nabd-worker
+    runtime: docker
+    dockerfilePath: ./docker/Dockerfile
+    dockerContext: .
+    # Beat runs inside the worker: one instance only, so scheduled jobs are not doubled.
+    dockerCommand: celery -A config worker -B -l info --concurrency 2
+    region: frankfurt
+    plan: starter
+    envVars:
+      - key: SECRET_KEY
+        fromService:
+          type: web
+          name: nabd-web
+          envVarKey: SECRET_KEY
+      - key: ALLOWED_HOSTS
+        value: localhost
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nabd-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: nabd-redis
+          property: connectionString
+      - key: TIME_ZONE
+        value: Asia/Riyadh
+
+  - type: keyvalue
+    name: nabd-redis
+    region: frankfurt
+    plan: free
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
+
+databases:
+  - name: nabd-db
+    region: frankfurt
+    plan: basic-256mb
+    postgresMajorVersion: "16"
+    databaseName: nabd
+    user: nabd
+    ipAllowList: []

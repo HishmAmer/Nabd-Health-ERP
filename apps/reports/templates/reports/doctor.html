@@ -1,0 +1,38 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "My day" %}{% endblock %}
+{% block content %}
+{% if not doctor %}
+{% translate "My day" as t %}{% include "core/partials/page_header.html" with title=t %}
+<div class="card">{% translate "Your account is not linked to a staff record" as t %}{% translate "Ask HR to link your user to your employee file to see your schedule here." as x %}{% include "core/partials/empty.html" with title=t text=x icon="user-x" %}</div>
+{% else %}
+<div class="page-header"><div><h1 class="page-title">{% translate "My day" %}</h1><p class="page-sub"><span class="inline-flex gap-1"><span>{{ doctor.display_name }}</span><span>·</span><span class="num">{{ today|date:"Y-m-d" }}</span></span></p></div>
+  {% if perms.appointments.view_appointment %}<a class="btn-secondary" href="{% url 'appointments:queue' %}">{% icon "list-ordered" 16 %}{% translate "Waiting list" %}</a>{% endif %}</div>
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
+  <div class="kpi"><p class="kpi-label">{% translate "Waiting now" %}</p><p class="kpi-value {% if waiting %}text-warning{% endif %}">{{ waiting }}</p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Still to see today" %}</p><p class="kpi-value">{{ remaining }}</p><p class="text-xs text-muted mt-1"><span class="inline-flex gap-1"><span>{% translate "Seen" %}</span><span class="num">{{ seen }}</span></span></p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Notes not signed" %}</p><p class="kpi-value {% if unsigned %}text-danger{% endif %}">{{ unsigned|length }}</p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Visits this month" %}</p><p class="kpi-value">{{ month_visits }}</p>{% if month_commission %}<p class="text-xs text-muted mt-1"><span class="inline-flex gap-1"><span>{% translate "Commission" %}</span><span class="num">{{ month_commission|money }}</span></span></p>{% endif %}</div>
+</div>
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+  <div class="card min-w-0"><div class="card-header"><h2 class="card-title">{% translate "Today's schedule" %}</h2></div>
+    {% if schedule %}<div class="table-wrap"><table class="table"><thead><tr><th>{% translate "Time" %}</th><th>{% translate "Patient" %}</th><th>{% translate "Clinic" %}</th><th>{% translate "Status" %}</th><th></th></tr></thead><tbody>
+    {% for a in schedule %}<tr><td class="num">{{ a.start|time:"H:i" }}</td>
+      <td><a class="link" href="{% url 'patients:patient_detail' a.patient_id %}">{{ a.patient.display_name }}</a><div class="text-xs text-muted num">{{ a.patient.mrn }}</div></td>
+      <td>{{ a.clinic.name }}</td><td>{% status_badge a.status a.get_status_display %}</td>
+      <td class="text-end">{% if a.status == "arrived" or a.status == "in_consultation" %}{% if perms.emr.add_visit %}<form method="post" action="{% url 'appointments:action' a.pk 'start' %}">{% csrf_token %}<button class="btn-primary btn-sm">{% icon "stethoscope" 14 %}{% if a.status == "arrived" %}{% translate "Start" %}{% else %}{% translate "Open" %}{% endif %}</button></form>{% endif %}{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}{% translate "No appointments today" as t %}{% include "core/partials/empty.html" with title=t icon="calendar-days" %}{% endif %}</div>
+  <div class="space-y-6">
+    <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Notes to sign" %}</h2></div>
+      {% if unsigned %}<ul>{% for v in unsigned|slice:":8" %}<li class="border-b border-line last:border-0"><a class="flex items-center gap-3 px-4 py-3 hover:bg-page" href="{% url 'emr:visit_workspace' v.pk %}"><span class="flex-1 text-sm">{{ v.patient.display_name }}</span><span class="text-xs text-muted num">{{ v.started_at|date:"Y-m-d" }}</span></a></li>{% endfor %}</ul>
+      {% else %}<p class="px-4 py-4 text-sm text-muted">{% translate "All notes are signed." %}</p>{% endif %}</div>
+    <div class="card"><div class="card-header"><h2 class="card-title">{% translate "New results, last 7 days" %}</h2></div>
+      {% if results %}<ul>{% for o in results %}<li class="border-b border-line last:border-0"><a class="flex items-center gap-3 px-4 py-3 hover:bg-page" href="{% if o.exam_id %}{% url 'radiology:radorder_detail' o.pk %}{% else %}{% url 'laboratory:laborder_detail' o.pk %}{% endif %}">
+        <span class="text-muted">{% if o.exam_id %}{% icon "scan-line" 16 %}{% else %}{% icon "flask-conical" 16 %}{% endif %}</span>
+        <span class="flex-1 min-w-0"><span class="block text-sm truncate">{{ o.patient.display_name }}</span><span class="block text-xs text-muted num">{{ o.number }}{% if o.exam_id %} · {{ o.exam.name }}{% endif %}</span></span>
+        <span class="text-xs text-muted num">{{ o.verified_at|date:"m-d H:i" }}</span></a></li>{% endfor %}</ul>
+      {% else %}<p class="px-4 py-4 text-sm text-muted">{% translate "No new results." %}</p>{% endif %}</div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,3 @@
+{% load i18n %}<nav class="inline-flex rounded-md border border-line bg-surface p-0.5" aria-label="{% translate 'Period' %}">
+  {% for key, label in periods %}<a href="?period={{ key }}" class="px-3 h-8 inline-flex items-center rounded text-sm {% if key == period %}bg-primary-soft text-primary font-medium{% else %}text-muted hover:text-ink{% endif %}"{% if key == period %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>

@@ -145,3 +145,12 @@ ROLE_GRANTS = {
 # Whoever works with equipment can report a fault; the storekeeper and manager handle the repair.
 for _role in ("doctor", "nurse", "reception", "lab_tech", "radiology_tech", "pharmacist", "cashier"):
     ROLE_GRANTS[_role] += ["assets.asset:v", "assets.maintenanceticket:va"]
+
+# The reports index lists only the reports whose data the user may already see.
+for _role in ROLE_GRANTS:
+    if "reports.reportaccess:v" not in ROLE_GRANTS[_role]:
+        ROLE_GRANTS[_role].append("reports.reportaccess:v")
+
+# Revenue, margin and commission figures are management information, not front-desk data.
+for _role in ("complex_manager", "accountant"):
+    ROLE_GRANTS[_role].append("reports.view_financial_reports")

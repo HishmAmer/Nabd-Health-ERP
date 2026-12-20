@@ -1,0 +1,42 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Dashboard" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">{% translate "Dashboard" %}</h1>
+  <p class="page-sub"><span class="inline-flex gap-1">{% if request.branch %}<span>{{ request.branch }}</span>{% else %}<span>{% translate "All branches" %}</span>{% endif %}<span>·</span><span class="num">{{ start|date:"Y-m-d" }}{% if start != end %} – {{ end|date:"Y-m-d" }}{% endif %}</span></span></p></div>
+  {% if kpis %}{% include "reports/_period.html" %}{% endif %}</div>
+
+{% if kpis %}<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
+  {% for k in kpis %}<div class="kpi"><p class="kpi-label">{{ k.label }}</p>
+    <p class="kpi-value">{% if k.money %}{{ k.value|money }}{% else %}{{ k.value }}{% endif %}</p>
+    <div class="flex items-center gap-2">{% delta k.value k.previous %}<span class="text-xs text-muted">{% if k.hint %}{{ k.hint }} · {% endif %}{% translate "vs previous period" %}</span></div></div>{% endfor %}
+</div>{% endif %}
+
+<div class="grid gap-6 {% if charts.revenue %}xl:grid-cols-[minmax(0,1fr)_360px]{% endif %} mb-6">
+  {% if charts.revenue %}<div class="card min-w-0"><div class="card-header"><h2 class="card-title">{% translate "Invoiced and paid" %}</h2></div><div class="h-72 p-3" data-chart="ch-revenue"></div></div>{% endif %}
+  <div class="card {% if not charts.revenue %}max-w-3xl{% endif %}"><div class="card-header"><h2 class="card-title">{% translate "Needs attention" %}</h2></div>
+    {% if attention %}<ul>{% for a in attention %}<li class="border-b border-line last:border-0"><a href="{{ a.url }}" class="flex items-center gap-3 px-4 py-3 hover:bg-page">
+      <span class="h-2 w-2 rounded-full shrink-0 {% if a.tone == 'danger' %}bg-danger{% elif a.tone == 'warning' %}bg-warning{% else %}bg-info{% endif %}"></span><span class="flex-1 text-sm">{{ a.label }}</span><span class="badge badge-{{ a.tone }} num">{{ a.count }}</span></a></li>{% endfor %}</ul>
+    {% else %}{% translate "Nothing waiting on you." as t %}{% include "core/partials/empty.html" with title=t icon="circle-check" %}{% endif %}</div>
+</div>
+
+{% if charts.clinics or charts.categories or doctors %}<div class="grid gap-6 lg:grid-cols-2 xl:grid-cols-3 mb-6">
+  {% if charts.clinics %}<div class="card min-w-0"><div class="card-header"><h2 class="card-title">{% translate "Visits by clinic" %}</h2></div><div class="h-64 p-3" data-chart="ch-clinics"></div></div>{% endif %}
+  {% if charts.categories %}<div class="card min-w-0"><div class="card-header"><h2 class="card-title">{% translate "Revenue by category" %}</h2></div><div class="h-64 p-3" data-chart="ch-categories"></div></div>{% endif %}
+  {% if doctors %}<div class="card min-w-0"><div class="card-header"><h2 class="card-title">{% translate "Top doctors by revenue" %}</h2>{% if perms.reports.view_financial_reports %}<a class="link text-sm" href="{% url 'reports:report' 'revenue-doctors' %}?from={{ start|date:'Y-m-d' }}&to={{ end|date:'Y-m-d' }}">{% translate "Report" %}</a>{% endif %}</div>
+    <table class="table table-dense"><thead><tr><th>{% translate "Doctor" %}</th><th class="num">{% translate "Patients" %}</th><th class="num">{% translate "Net" %}</th></tr></thead><tbody>
+    {% for d in doctors %}<tr><td>{% if LANGUAGE_CODE == "en" and d.doctor__name_en %}{{ d.doctor__name_en }}{% else %}{{ d.doctor__name_ar }}{% endif %}</td><td class="num">{{ d.patients }}</td><td class="num">{{ d.net|money }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+</div>{% endif %}
+
+{% if appointments %}<div class="grid gap-4 sm:grid-cols-3 mb-6">
+  <div class="kpi"><p class="kpi-label">{% translate "Appointments" %}</p><p class="kpi-value">{{ appointments.total }}</p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "No-show rate" %}</p><p class="kpi-value">{{ appointments.no_show_rate }}%</p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Average wait" %}</p><p class="kpi-value"><span class="inline-flex gap-1"><span class="num">{{ appointments.wait }}</span><span class="text-base font-medium text-muted">{% translate "min" %}</span></span></p></div>
+</div>{% endif %}
+
+{% if reports %}<div class="card"><div class="card-header"><h2 class="card-title">{% translate "Reports" %}</h2><a class="link text-sm" href="{% url 'reports:index' %}">{% translate "All reports" %}</a></div>
+  <div class="grid sm:grid-cols-2 xl:grid-cols-3">{% for r in reports %}<a href="{% url 'reports:report' r.code %}" class="flex items-center gap-3 px-4 py-3 border-b border-line hover:bg-page text-sm">{% icon "chart-column" 16 %}{{ r.title }}</a>{% endfor %}</div></div>{% endif %}
+
+{% if charts.revenue %}{{ charts.revenue|json_script:"ch-revenue" }}{% endif %}
+{% if charts.clinics %}{{ charts.clinics|json_script:"ch-clinics" }}{% endif %}
+{% if charts.categories %}{{ charts.categories|json_script:"ch-categories" }}{% endif %}
+{% endblock %}

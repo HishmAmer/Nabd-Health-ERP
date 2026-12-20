@@ -18,9 +18,8 @@ from .navigation import search_screens
 
 @login_required
 def home(request):
-    if request.user.has_perm("reports.view_reportaccess"):
-        return redirect("reports:dashboard")
-    if request.user.has_perm("emr.add_visit"):
+    employee = getattr(request.user, "employee", None)
+    if employee is not None and employee.kind == "doctor" and request.user.has_perm("emr.add_visit"):
         return redirect("reports:doctor_dashboard")
     return redirect("reports:dashboard")
 
@@ -267,3 +266,49 @@ def import_template(request, kind):
     if kind not in TEMPLATES:
         return HttpResponseBadRequest()
     return xlsx_response(f"import-{kind}", TEMPLATES[kind], [])
+
+
+# Uploads hold patient documents, so each folder needs the permission of the screen that lists it.
+MEDIA_PERMISSIONS = {
+    "patients": "patients.view_patientattachment",
+    "radiology": "radiology.view_radorder",
+    "hr": "hr.view_leaverequest",
+    "imports": "core.add_importjob",
+    "avatars": None,
+    "settings": None,
+}
+
+
+@login_required
+def protected_media(request, path):
+    import posixpath
+    from pathlib import Path
+
+    from django.conf import settings
+    from django.http import FileResponse, Http404, HttpResponse
+    from django.utils._os import safe_join
+
+    path = posixpath.normpath(path)
+    folder = path.split("/", 1)[0]
+    if path.startswith(("/", "..")) or folder not in MEDIA_PERMISSIONS:
+        raise Http404
+    perm = MEDIA_PERMISSIONS[folder]
+    if perm and not request.user.has_perm(perm):
+        raise PermissionDenied
+    try:
+        file = Path(safe_join(settings.MEDIA_ROOT, path))
+    except Exception as exc:
+        raise Http404 from exc
+    if not file.is_file():
+        raise Http404
+    if settings.MEDIA_ACCEL_REDIRECT:
+        response = HttpResponse()
+        response["X-Accel-Redirect"] = settings.MEDIA_ACCEL_REDIRECT + path
+        response["Content-Type"] = ""
+    else:
+        response = FileResponse(file.open("rb"))
+    # An uploaded HTML or SVG file must not run scripts on this origin.
+    response["Content-Security-Policy"] = "sandbox"
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Cache-Control"] = "private, max-age=3600"
+    return response

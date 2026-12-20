@@ -1,0 +1,8 @@
+{% extends "core/pdf/base.html" %}{% load i18n %}
+{% block page_size %}{% if columns|length > 5 %}A4 landscape{% else %}A4{% endif %}{% endblock %}
+{% block head_right %}<div><b>{{ title }}</b></div><div class="muted ltr">{% if report.dated %}{{ start|date:"Y-m-d" }} – {{ end|date:"Y-m-d" }}{% else %}{% now "Y-m-d" %}{% endif %}</div>{% endblock %}
+{% block content %}
+<table><thead><tr>{% for c in columns %}<th {% if c.kind != "text" %}class="num"{% endif %}>{{ c.label }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in rows %}<tr>{% for value in row %}{% with col=columns|index:forloop.counter0 %}<td {% if col.kind != "text" %}class="num"{% endif %}>{% include "reports/_cell.html" %}</td>{% endwith %}{% endfor %}</tr>{% endfor %}
+{% if totals %}<tr style="font-weight:600">{% for value in totals %}{% with col=columns|index:forloop.counter0 %}<td {% if col.kind != "text" %}class="num"{% endif %}>{% if forloop.first %}{% translate "Total" %}{% elif value != "" %}{% include "reports/_cell.html" %}{% endif %}</td>{% endwith %}{% endfor %}</tr>{% endif %}</tbody></table>
+{% endblock %}

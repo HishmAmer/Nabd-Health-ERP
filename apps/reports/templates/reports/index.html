@@ -1,0 +1,19 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Reports" %}{% endblock %}
+{% block content %}
+{% translate "Reports" as t %}{% translate "Each report opens on this month. Change the dates, then export to Excel or PDF." as s %}{% include "core/partials/page_header.html" with title=t sub=s %}
+<div class="grid gap-6 lg:grid-cols-2">
+  {% for label, items in groups %}<div class="card"><div class="card-header"><h2 class="card-title">{{ label }}</h2></div>
+    <ul>{% for r in items %}<li class="border-b border-line last:border-0"><a href="{% url 'reports:report' r.code %}" class="flex items-start gap-3 px-4 py-3 hover:bg-page">
+      <span class="text-muted mt-0.5">{% icon "chart-column" 16 %}</span><span class="flex-1"><span class="block text-sm font-medium">{{ r.title }}</span>{% if r.description %}<span class="block text-xs text-muted">{{ r.description }}</span>{% endif %}</span>
+      {% if not r.dated %}<span class="badge badge-neutral">{% translate "As of today" %}</span>{% endif %}</a></li>{% endfor %}</ul></div>{% endfor %}
+  {% if finance %}<div class="card"><div class="card-header"><h2 class="card-title">{% translate "Accounting" %}</h2></div>
+    <ul>
+      <li class="border-b border-line"><a href="{% url 'finance:income' %}" class="flex items-center gap-3 px-4 py-3 hover:bg-page text-sm font-medium"><span class="text-muted">{% icon "landmark" 16 %}</span>{% translate "Income statement" %}</a></li>
+      <li class="border-b border-line"><a href="{% url 'finance:balance_sheet' %}" class="flex items-center gap-3 px-4 py-3 hover:bg-page text-sm font-medium"><span class="text-muted">{% icon "landmark" 16 %}</span>{% translate "Balance sheet" %}</a></li>
+      <li class="border-b border-line"><a href="{% url 'finance:trial_balance' %}" class="flex items-center gap-3 px-4 py-3 hover:bg-page text-sm font-medium"><span class="text-muted">{% icon "landmark" 16 %}</span>{% translate "Trial balance" %}</a></li>
+      <li class="border-b border-line"><a href="{% url 'finance:ledger' %}" class="flex items-center gap-3 px-4 py-3 hover:bg-page text-sm font-medium"><span class="text-muted">{% icon "landmark" 16 %}</span>{% translate "General ledger" %}</a></li>
+      <li><a href="{% url 'finance:vat' %}" class="flex items-center gap-3 px-4 py-3 hover:bg-page text-sm font-medium"><span class="text-muted">{% icon "landmark" 16 %}</span>{% translate "VAT return" %}</a></li>
+    </ul></div>{% endif %}
+</div>
+{% endblock %}

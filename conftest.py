@@ -65,7 +65,7 @@ def admin_client(client_for):
 
 
 @pytest.fixture(autouse=True)
-def _reset_axes(request):
+def _reset_axes(request, django_db_blocker):
     # Lockouts are keyed by IP too, and every test client shares 127.0.0.1.
     yield
     from django.core.cache import cache
@@ -74,4 +74,5 @@ def _reset_axes(request):
     if "db" in request.fixturenames or "django_db" in request.keywords:
         from axes.utils import reset
 
-        reset()
+        with django_db_blocker.unblock():  # teardown can run after the db fixture has re-blocked access
+            reset()

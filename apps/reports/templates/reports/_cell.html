@@ -1,0 +1,1 @@
+{% load i18n %}{% if value is None or value == "" %}<span class="text-muted">—</span>{% elif col.kind == "money" %}{{ value|money }}{% elif col.kind == "pct" %}{{ value }}%{% elif col.kind == "date" %}{{ value|date:"Y-m-d" }}{% else %}{{ value }}{% endif %}

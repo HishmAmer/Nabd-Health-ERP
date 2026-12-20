@@ -20,7 +20,7 @@ COPY . .
 COPY --from=assets /build/static/dist ./static/dist
 COPY --from=assets /build/static/vendor ./static/vendor
 COPY --from=assets /build/apps/core/icons.json ./apps/core/icons.json
-RUN useradd -m nabd && mkdir -p /app/media /app/staticfiles /app/backups && chown -R nabd /app
+RUN useradd -m -u 1000 nabd && mkdir -p /app/media /app/staticfiles /app/backups && chown -R nabd /app
 USER nabd
 RUN SECRET_KEY=build ALLOWED_HOSTS=* python manage.py compilemessages -v0 && \
     SECRET_KEY=build ALLOWED_HOSTS=* python manage.py collectstatic --noinput -v0

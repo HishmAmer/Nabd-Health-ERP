@@ -27,6 +27,10 @@ def ensure_extra_permissions():
 
 
 def _expand(grant):
+    """``app.model:codes`` grants standard actions; a bare ``app.codename`` grants that one custom permission."""
+    if ":" not in grant:
+        app_label, codename = grant.split(".")
+        return list(Permission.objects.filter(content_type__app_label=app_label, codename=codename))
     target, actions = grant.split(":")
     app_label, model_name = target.split(".")
     perms = Permission.objects.select_related("content_type")
@@ -36,8 +40,14 @@ def _expand(grant):
         perms = perms.filter(content_type__app_label__in=[m._meta.app_label for m in local_models()] + ["auditlog"])
     if model_name != "*":
         perms = perms.filter(content_type__model=model_name)
-    codenames = [ACTION_CODES[a] for a in actions]
-    return [p for p in perms if p.codename.split("_", 1)[0] in codenames]
+    # Exact codenames, so custom permissions such as view_financial_reports are only granted by name.
+    actions = {ACTION_CODES[a] for a in actions}
+    return [
+        p
+        for p in perms
+        if p.codename.rsplit("_", 1)[0] in actions
+        and p.codename == f"{p.codename.rsplit('_', 1)[0]}_{p.content_type.model}"
+    ]
 
 
 @transaction.atomic

@@ -110,11 +110,10 @@ def delta(current, previous):
     arrow = "trending-up" if up else "trending-down"
     cls = "text-success" if up else "text-danger"
     return format_html(
-        '<span class="kpi-delta {}">{} <span dir="ltr">{}{:.1f}%</span></span>',
+        '<span class="kpi-delta {}">{} <span dir="ltr">{}</span></span>',
         cls,
         icon(arrow, 14),
-        "+" if up else "",
-        change,
+        f"{'+' if up else ''}{change:.1f}%",
     )
 
 
@@ -126,3 +125,11 @@ def has_perm(user, perm):
 @register.filter
 def jsonify(value):
     return mark_safe(json.dumps(value, default=str, ensure_ascii=False))
+
+
+@register.filter
+def index(sequence, i):
+    try:
+        return sequence[i]
+    except (IndexError, KeyError, TypeError):
+        return None

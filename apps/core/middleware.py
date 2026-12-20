@@ -50,3 +50,24 @@ class ContentSecurityPolicyMiddleware:
         if getattr(settings, "CSP_ENABLED", False) and not request.path.startswith("/api/docs"):
             response.setdefault("Content-Security-Policy", self.POLICY)
         return response
+
+
+class HealthCheckMiddleware:
+    """Answers /healthz before host checks and the HTTPS redirect: load balancers probe over plain HTTP
+    with their own Host header."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.path != "/healthz":
+            return self.get_response(request)
+        from django.db import connection
+        from django.http import HttpResponse
+
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT 1")
+        except Exception:
+            return HttpResponse("database unavailable", status=503, content_type="text/plain")
+        return HttpResponse("ok", content_type="text/plain")
