@@ -370,8 +370,8 @@ class Seeder:
                 sale = D(price) * (D("1.6") if k else 1)
                 item = Item.objects.create(
                     sku=f"DRG-{n:04d}",
-                    name_ar=f"{ar} {strength}",
-                    name_en=f"{en} {strength}",
+                    name_ar=ar,
+                    name_en=en,
                     category=cats["DRUG"],
                     kind="medical",
                     is_drug=True,
@@ -734,8 +734,14 @@ class Seeder:
         prefix = self.rng.choice(prefixes)
         code = ICD10Code.objects.filter(code__startswith=prefix).first() or ICD10Code.objects.first()
         notes = data.DIAGNOSIS_NOTES.get(prefix[:3], ("مراجعة", "Examination unremarkable", "Advice given"))
-        height = D(self.rng.randint(95, 150)) if age < 15 else D(self.rng.randint(150, 185))
-        weight = D(self.rng.randint(15, 45)) if age < 15 else D(self.rng.randint(52, 110))
+        if age < 15:
+            height = 75 + 6 * age + self.rng.randint(-6, 6)
+            bmi = self.rng.uniform(14, 21)
+        else:
+            height = self.rng.randint(150, 185)
+            bmi = self.rng.uniform(19, 33)
+        weight = D(round(bmi * (height / 100) ** 2, 1))
+        height = D(height)
         with clock(t + dt.timedelta(minutes=2)), acting(staff["nurse"]):
             emr.update_visit(
                 visit,

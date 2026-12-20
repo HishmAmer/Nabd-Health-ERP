@@ -4,7 +4,7 @@ import re
 import pytest
 from django.test import Client
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 
 from apps.appointments.models import Appointment
 from apps.billing import services as billing
@@ -81,7 +81,9 @@ def test_request_rate_limit(patient, settings):
     for _ in range(settings.PORTAL_OTP_MAX_PER_HOUR):
         c.post(reverse("portal:login"), {"mobile": "0551234567", "identifier": "1012345678"})
     resp = c.post(reverse("portal:login"), {"mobile": "0551234567", "identifier": "1012345678"})
-    assert resp.status_code == 200 and "Too many" in resp.content.decode()
+    with translation.override(settings.LANGUAGE_CODE):
+        expected = translation.gettext("Too many attempts. Try again in an hour.")
+    assert resp.status_code == 200 and expected in resp.content.decode()
     assert Message.objects.count() == settings.PORTAL_OTP_MAX_PER_HOUR
 
 

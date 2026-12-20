@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 12:29+0300\n"
+"POT-Creation-Date: 2026-12-20 13:05+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -144,7 +144,7 @@ msgstr ""
 #: apps/portal/templates/portal/book.html:11
 #: apps/radiology/templates/radiology/pdf/report.html:8
 #: apps/reports/registry.py:72 apps/reports/registry.py:118
-#: apps/reports/registry.py:279 apps/reports/registry.py:570
+#: apps/reports/registry.py:299 apps/reports/registry.py:628
 #: apps/reports/templates/reports/dashboard.html:26
 msgid "Doctor"
 msgstr ""
@@ -201,12 +201,13 @@ msgstr ""
 #: apps/accounts/templates/accounts/_user_logs.html:3
 #: apps/appointments/forms.py:18
 #: apps/appointments/templates/appointments/appointment_detail.html:31
+#: apps/appointments/views.py:47
 #: apps/billing/templates/billing/shift_detail.html:10
 #: apps/core/templates/core/audit_detail.html:4
-#: apps/core/templates/core/import.html:21
+#: apps/core/templates/core/import.html:21 apps/core/views.py:207
 #: apps/inventory/templates/inventory/item_detail.html:15
 #: apps/pharmacy/templates/pharmacy/dispense_detail.html:25
-#: apps/reports/templates/reports/doctor.html:18
+#: apps/pharmacy/views.py:42 apps/reports/templates/reports/doctor.html:18
 msgid "Time"
 msgstr ""
 
@@ -231,8 +232,8 @@ msgstr ""
 
 #: apps/accounts/templates/accounts/profile.html:8 apps/accounts/views.py:18
 #: apps/assets/templates/assets/pdf/register.html:6 apps/assets/views.py:278
-#: apps/hr/templates/hr/pdf/register.html:6 apps/hr/views.py:603
-#: apps/hr/views.py:608
+#: apps/hr/templates/hr/pdf/register.html:6 apps/hr/views.py:94
+#: apps/hr/views.py:603 apps/hr/views.py:608 apps/patients/views.py:32
 msgid "Name"
 msgstr ""
 
@@ -314,7 +315,8 @@ msgstr ""
 #: apps/radiology/templates/radiology/_worklist_table.html:3
 #: apps/radiology/templates/radiology/order_detail.html:63
 #: apps/radiology/templates/radiology/pdf/report.html:6
-#: apps/reports/registry.py:405 apps/reports/templates/reports/doctor.html:18
+#: apps/radiology/views.py:55 apps/reports/registry.py:435
+#: apps/reports/templates/reports/doctor.html:18
 msgid "Patient"
 msgstr ""
 
@@ -331,8 +333,8 @@ msgstr ""
 
 #: apps/appointments/forms.py:17 apps/assets/forms.py:104
 #: apps/billing/templates/billing/claim_build.html:14 apps/billing/views.py:737
-#: apps/emr/templates/emr/prescription_detail.html:7
-#: apps/finance/templates/finance/home.html:31
+#: apps/emr/templates/emr/prescription_detail.html:7 apps/emr/views.py:72
+#: apps/emr/views.py:123 apps/finance/templates/finance/home.html:31
 #: apps/finance/templates/finance/journal_detail.html:4
 #: apps/finance/templates/finance/ledger.html:14
 #: apps/finance/templates/finance/pdf/ledger.html:4 apps/finance/views.py:383
@@ -345,7 +347,7 @@ msgstr ""
 #: apps/patients/templates/patients/tabs/prescriptions.html:3
 #: apps/patients/templates/patients/tabs/radiology.html:3
 #: apps/patients/templates/patients/tabs/visits.html:19
-#: apps/portal/templates/portal/invoices.html:6 apps/reports/registry.py:318
+#: apps/portal/templates/portal/invoices.html:6 apps/reports/registry.py:338
 msgid "Date"
 msgstr ""
 
@@ -879,6 +881,18 @@ msgstr ""
 msgid "Add to queue"
 msgstr ""
 
+#: apps/appointments/views.py:51 apps/assets/templates/assets/home.html:23
+#: apps/assets/templates/assets/ticket_detail.html:6
+#: apps/core/templates/core/import.html:9
+#: apps/core/templates/core/import.html:21
+#: apps/finance/templates/finance/home.html:31
+#: apps/finance/templates/finance/journal_detail.html:6
+#: apps/hr/templates/hr/home.html:24 apps/hr/templates/hr/me.html:13
+#: apps/inventory/templates/inventory/item_detail.html:15
+#: apps/patients/templates/patients/tabs/billing.html:7
+msgid "Type"
+msgstr ""
+
 #: apps/appointments/views.py:149
 msgid "Invalid time."
 msgstr ""
@@ -890,6 +904,26 @@ msgstr ""
 #: apps/appointments/views.py:188
 #, python-format
 msgid "Appointment %(n)s booked."
+msgstr ""
+
+#: apps/appointments/views.py:217
+msgid "Appointment confirmed."
+msgstr ""
+
+#: apps/appointments/views.py:218
+msgid "Patient checked in."
+msgstr ""
+
+#: apps/appointments/views.py:219
+msgid "Patient called."
+msgstr ""
+
+#: apps/appointments/views.py:220
+msgid "Visit finished."
+msgstr ""
+
+#: apps/appointments/views.py:221
+msgid "Marked as no-show."
 msgstr ""
 
 #: apps/appointments/views.py:233 apps/portal/views.py:188
@@ -929,7 +963,7 @@ msgstr ""
 #: apps/assets/templates/assets/home.html:13
 #: apps/assets/templates/assets/pdf/register.html:6
 #: apps/assets/templates/assets/ticket_detail.html:13 apps/assets/views.py:283
-#: apps/reports/registry.py:447
+#: apps/reports/registry.py:477
 msgid "Cost"
 msgstr ""
 
@@ -952,7 +986,7 @@ msgstr ""
 #: apps/assets/forms.py:99 apps/assets/forms.py:106 apps/assets/models.py:173
 #: apps/billing/models.py:202 apps/billing/models.py:369
 #: apps/billing/templates/billing/invoice_detail.html:60 apps/hr/forms.py:148
-#: apps/inventory/models.py:385 apps/reports/registry.py:319
+#: apps/inventory/models.py:385 apps/reports/registry.py:339
 msgid "Cash"
 msgstr ""
 
@@ -981,8 +1015,9 @@ msgid "Year"
 msgstr ""
 
 #: apps/assets/forms.py:118 apps/assets/templates/assets/asset_detail.html:47
-#: apps/hr/forms.py:119 apps/hr/templates/hr/pdf/payslip.html:10
-#: apps/reports/registry.py:144
+#: apps/assets/views.py:166 apps/hr/forms.py:119
+#: apps/hr/templates/hr/pdf/payslip.html:10 apps/hr/views.py:382
+#: apps/hr/views.py:419 apps/reports/registry.py:145
 msgid "Month"
 msgstr ""
 
@@ -1368,7 +1403,8 @@ msgstr ""
 #: apps/assets/templates/assets/asset_detail.html:7
 #: apps/assets/templates/assets/asset_detail.html:47
 #: apps/assets/templates/assets/home.html:14
-#: apps/assets/templates/assets/pdf/register.html:6 apps/assets/views.py:285
+#: apps/assets/templates/assets/pdf/register.html:6 apps/assets/views.py:71
+#: apps/assets/views.py:285
 msgid "Book value"
 msgstr ""
 
@@ -1387,7 +1423,7 @@ msgstr ""
 #: apps/assets/templates/assets/asset_detail.html:14
 #: apps/assets/templates/assets/pdf/register.html:6 apps/assets/views.py:279
 #: apps/patients/templates/patients/tabs/attachments.html:3
-#: apps/reports/registry.py:247
+#: apps/reports/registry.py:259
 msgid "Category"
 msgstr ""
 
@@ -1487,6 +1523,7 @@ msgstr ""
 #: apps/assets/templates/assets/asset_detail.html:41
 #: apps/assets/templates/assets/depreciation_run.html:12
 #: apps/finance/templates/finance/journal_detail.html:15
+#: apps/finance/views.py:155
 msgid "Post"
 msgstr ""
 
@@ -1518,7 +1555,8 @@ msgstr ""
 
 #: apps/assets/templates/assets/asset_detail.html:47
 #: apps/finance/templates/finance/ledger.html:14
-#: apps/finance/templates/finance/pdf/ledger.html:4 apps/finance/views.py:383
+#: apps/finance/templates/finance/pdf/ledger.html:4 apps/finance/views.py:164
+#: apps/finance/views.py:383
 msgid "Entry"
 msgstr ""
 
@@ -1608,20 +1646,9 @@ msgstr ""
 
 #: apps/assets/templates/assets/home.html:23
 #: apps/assets/templates/assets/home.html:29
-#: apps/assets/templates/assets/ticket_detail.html:5 apps/finance/models.py:14
+#: apps/assets/templates/assets/ticket_detail.html:5 apps/assets/views.py:56
+#: apps/finance/models.py:14
 msgid "Asset"
-msgstr ""
-
-#: apps/assets/templates/assets/home.html:23
-#: apps/assets/templates/assets/ticket_detail.html:6
-#: apps/core/templates/core/import.html:9
-#: apps/core/templates/core/import.html:21
-#: apps/finance/templates/finance/home.html:31
-#: apps/finance/templates/finance/journal_detail.html:6
-#: apps/hr/templates/hr/home.html:24 apps/hr/templates/hr/me.html:13
-#: apps/inventory/templates/inventory/item_detail.html:15
-#: apps/patients/templates/patients/tabs/billing.html:7
-msgid "Type"
 msgstr ""
 
 #: apps/assets/templates/assets/home.html:23 apps/laboratory/forms.py:29
@@ -1630,6 +1657,7 @@ msgstr ""
 #: apps/laboratory/templates/laboratory/_worklist_table.html:3
 #: apps/laboratory/templates/laboratory/worklist.html:26
 #: apps/radiology/templates/radiology/_worklist_table.html:3
+#: apps/radiology/views.py:62
 msgid "Priority"
 msgstr ""
 
@@ -1639,6 +1667,7 @@ msgstr ""
 #: apps/billing/templates/billing/claim_detail.html:17
 #: apps/core/templates/core/import.html:21
 #: apps/finance/templates/finance/home.html:31 apps/hr/templates/hr/me.html:13
+#: apps/hr/views.py:424
 #: apps/laboratory/templates/laboratory/_worklist_table.html:3
 #: apps/patients/templates/patients/tabs/appointments.html:3
 #: apps/patients/templates/patients/tabs/billing.html:7
@@ -1719,8 +1748,8 @@ msgstr ""
 msgid "Problem or task"
 msgstr ""
 
-#: apps/assets/templates/assets/ticket_detail.html:8
-#: apps/radiology/models.py:68 apps/reports/registry.py:207
+#: apps/assets/templates/assets/ticket_detail.html:8 apps/assets/views.py:129
+#: apps/radiology/models.py:68 apps/reports/registry.py:219
 msgid "Reported"
 msgstr ""
 
@@ -1772,6 +1801,22 @@ msgstr ""
 
 #: apps/assets/views.py:28 apps/hr/views.py:64
 msgid "Not allowed."
+msgstr ""
+
+#: apps/assets/views.py:57
+msgid "Identification"
+msgstr ""
+
+#: apps/assets/views.py:59
+msgid "Cost and depreciation"
+msgstr ""
+
+#: apps/assets/views.py:62
+msgid "Maintenance"
+msgstr ""
+
+#: apps/assets/views.py:169 apps/finance/templates/finance/home.html:8
+msgid "Journal entry"
 msgstr ""
 
 #: apps/assets/views.py:220
@@ -1841,8 +1886,8 @@ msgstr ""
 
 #: apps/billing/forms.py:134
 #: apps/billing/templates/billing/invoice_detail.html:28
-#: apps/billing/templates/billing/pdf/invoice.html:14
-#: apps/reports/registry.py:249
+#: apps/billing/templates/billing/pdf/invoice.html:14 apps/hr/views.py:354
+#: apps/reports/registry.py:261
 msgid "Service"
 msgstr ""
 
@@ -1885,7 +1930,7 @@ msgstr ""
 msgid "Counted cash"
 msgstr ""
 
-#: apps/billing/forms.py:164 apps/reports/registry.py:359
+#: apps/billing/forms.py:164 apps/reports/registry.py:389
 msgid "Insurance company"
 msgstr ""
 
@@ -2132,7 +2177,7 @@ msgstr ""
 #: apps/billing/templates/billing/claim_detail.html:22
 #: apps/billing/views.py:745 apps/hr/models.py:286 apps/hr/models.py:398
 #: apps/inventory/models.py:205 apps/inventory/models.py:248
-#: apps/reports/registry.py:363
+#: apps/reports/registry.py:393
 msgid "Approved"
 msgstr ""
 
@@ -2208,7 +2253,7 @@ msgstr ""
 msgid "Draft"
 msgstr ""
 
-#: apps/billing/models.py:197 apps/reports/registry.py:406
+#: apps/billing/models.py:197 apps/reports/registry.py:436
 msgid "Issued"
 msgstr ""
 
@@ -2224,7 +2269,7 @@ msgstr ""
 #: apps/billing/templates/billing/pdf/invoice.html:26 apps/hr/models.py:399
 #: apps/inventory/models.py:347
 #: apps/inventory/templates/inventory/invoice_detail.html:5
-#: apps/reports/registry.py:364
+#: apps/reports/registry.py:394
 msgid "Paid"
 msgstr ""
 
@@ -2267,7 +2312,7 @@ msgstr ""
 #: apps/pharmacy/templates/pharmacy/dispense_detail.html:12
 #: apps/pharmacy/templates/pharmacy/otc.html:32
 #: apps/pharmacy/templates/pharmacy/pdf/receipt.html:9
-#: apps/reports/registry.py:252
+#: apps/reports/registry.py:264
 msgid "VAT"
 msgstr ""
 
@@ -2664,15 +2709,16 @@ msgstr ""
 #: apps/billing/templates/billing/pdf/receipt.html:8
 #: apps/billing/templates/billing/shift_detail.html:10
 #: apps/billing/views.py:736 apps/portal/templates/portal/invoices.html:6
-#: apps/reports/registry.py:404
+#: apps/reports/registry.py:434
 msgid "Invoice"
 msgstr ""
 
 #: apps/billing/templates/billing/_due.html:3
 #: apps/billing/templates/billing/invoice_detail.html:51
 #: apps/billing/templates/billing/pdf/invoice.html:7
-#: apps/billing/templates/billing/pdf/receipt.html:9
+#: apps/billing/templates/billing/pdf/receipt.html:9 apps/billing/views.py:78
 #: apps/pharmacy/templates/pharmacy/dispense_detail.html:21
+#: apps/pharmacy/views.py:44
 msgid "Patient / customer"
 msgstr ""
 
@@ -2697,7 +2743,7 @@ msgstr ""
 #: apps/pharmacy/templates/pharmacy/pdf/receipt.html:7
 #: apps/pharmacy/templates/pharmacy/pdf/receipt.html:9
 #: apps/reports/templates/reports/pdf/report.html:7
-#: apps/reports/templates/reports/report.html:17 apps/reports/views.py:232
+#: apps/reports/templates/reports/report.html:17 apps/reports/views.py:235
 msgid "Total"
 msgstr ""
 
@@ -2815,7 +2861,7 @@ msgstr ""
 #: apps/patients/templates/patients/tabs/billing.html:4
 #: apps/portal/templates/portal/base.html:21
 #: apps/portal/templates/portal/invoices.html:2
-#: apps/portal/templates/portal/invoices.html:4 apps/reports/registry.py:360
+#: apps/portal/templates/portal/invoices.html:4 apps/reports/registry.py:390
 msgid "Invoices"
 msgstr ""
 
@@ -2835,7 +2881,7 @@ msgstr ""
 
 #: apps/billing/templates/billing/claim_detail.html:4
 #: apps/billing/templates/billing/claim_detail.html:17
-#: apps/billing/views.py:744 apps/reports/registry.py:362
+#: apps/billing/views.py:744 apps/reports/registry.py:392
 msgid "Claimed"
 msgstr ""
 
@@ -2874,7 +2920,7 @@ msgid "Record insurer payment"
 msgstr ""
 
 #: apps/billing/templates/billing/claim_detail.html:32
-#: apps/core/templates/core/audit_detail.html:7
+#: apps/core/templates/core/audit_detail.html:7 apps/core/views.py:220
 msgid "Record"
 msgstr ""
 
@@ -2968,7 +3014,7 @@ msgstr ""
 
 #: apps/billing/templates/billing/invoice_detail.html:43
 #: apps/billing/templates/billing/shift_detail.html:10
-#: apps/inventory/models.py:142
+#: apps/billing/views.py:400 apps/inventory/models.py:142
 msgid "Receipt"
 msgstr ""
 
@@ -3027,7 +3073,7 @@ msgstr ""
 
 #: apps/billing/templates/billing/invoice_detail.html:79
 #: apps/billing/templates/billing/pdf/invoice.html:27
-#: apps/billing/templates/billing/pdf/receipt.html:12
+#: apps/billing/templates/billing/pdf/receipt.html:12 apps/billing/views.py:84
 #: apps/finance/templates/finance/ledger.html:14
 #: apps/finance/templates/finance/pdf/ledger.html:4 apps/finance/views.py:383
 #: apps/hr/templates/hr/leave_detail.html:22
@@ -3071,12 +3117,13 @@ msgstr ""
 msgid "Cancel this invoice?"
 msgstr ""
 
-#: apps/billing/templates/billing/invoice_list.html:3
+#: apps/billing/templates/billing/invoice_list.html:3 apps/billing/views.py:509
+#: apps/billing/views.py:518
 msgid "Prices"
 msgstr ""
 
 #: apps/billing/templates/billing/invoice_list.html:4
-#: apps/reports/registry.py:323
+#: apps/reports/registry.py:343
 msgid "Refunds"
 msgstr ""
 
@@ -3230,6 +3277,29 @@ msgstr ""
 
 #: apps/billing/views.py:340
 msgid "Shift closed."
+msgstr ""
+
+#: apps/billing/views.py:425 apps/hr/templates/hr/leave_detail.html:18
+#: apps/hr/templates/hr/payroll_detail.html:25
+#: apps/inventory/templates/inventory/request_detail.html:8
+msgid "Approve"
+msgstr ""
+
+#: apps/billing/views.py:433 apps/hr/templates/hr/leave_detail.html:17
+#: apps/inventory/templates/inventory/request_detail.html:7
+msgid "Reject"
+msgstr ""
+
+#: apps/billing/views.py:438
+msgid "Reject this refund?"
+msgstr ""
+
+#: apps/billing/views.py:442
+msgid "Pay out"
+msgstr ""
+
+#: apps/billing/views.py:447
+msgid "Hand the money to the patient now?"
 msgstr ""
 
 #: apps/billing/views.py:466
@@ -3434,12 +3504,14 @@ msgstr ""
 #: apps/core/navigation.py:18 apps/core/views.py:52
 #: apps/finance/templates/finance/home.html:13 apps/patients/apps.py:8
 #: apps/patients/templates/patients/patient_detail.html:4
-#: apps/reports/registry.py:280
+#: apps/reports/registry.py:300
 #: apps/reports/templates/reports/dashboard.html:26
 msgid "Patients"
 msgstr ""
 
 #: apps/core/models.py:200 apps/inventory/templates/inventory/home.html:7
+#: apps/inventory/views.py:229 apps/inventory/views.py:242
+#: apps/inventory/views.py:389 apps/inventory/views.py:400
 #: apps/pharmacy/templates/pharmacy/dispense_detail.html:5
 msgid "Items"
 msgstr ""
@@ -3473,7 +3545,7 @@ msgstr ""
 
 #: apps/core/navigation.py:21 apps/patients/tabs.py:73
 #: apps/reports/registry.py:118 apps/reports/views.py:75
-#: apps/reports/views.py:126
+#: apps/reports/views.py:129
 msgid "Visits"
 msgstr ""
 
@@ -3540,11 +3612,11 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: apps/core/templates/core/audit_detail.html:5
+#: apps/core/templates/core/audit_detail.html:5 apps/core/views.py:208
 msgid "User"
 msgstr ""
 
-#: apps/core/templates/core/audit_detail.html:6
+#: apps/core/templates/core/audit_detail.html:6 apps/core/views.py:209
 msgid "Action"
 msgstr ""
 
@@ -3751,6 +3823,10 @@ msgstr ""
 
 #: apps/core/views.py:134 apps/finance/templates/finance/home.html:24
 msgid "Chart of accounts"
+msgstr ""
+
+#: apps/core/views.py:212
+msgid "Record type"
 msgstr ""
 
 #: apps/core/views.py:250
@@ -4312,7 +4388,7 @@ msgid "Interaction"
 msgstr ""
 
 #: apps/emr/templates/emr/pdf/prescription.html:8
-#: apps/emr/templates/emr/pdf/visit.html:7
+#: apps/emr/templates/emr/pdf/visit.html:7 apps/patients/views.py:34
 msgid "Age"
 msgstr ""
 
@@ -4380,8 +4456,8 @@ msgid "Draft — not signed"
 msgstr ""
 
 #: apps/emr/templates/emr/prescription_detail.html:10
-#: apps/reports/registry.py:250 apps/reports/registry.py:445
-#: apps/reports/registry.py:518
+#: apps/reports/registry.py:262 apps/reports/registry.py:475
+#: apps/reports/registry.py:563
 msgid "Quantity"
 msgstr ""
 
@@ -4528,8 +4604,8 @@ msgstr ""
 
 #: apps/finance/models.py:17 apps/finance/templates/finance/income.html:7
 #: apps/finance/templates/finance/pdf/income.html:4 apps/finance/views.py:310
-#: apps/finance/views.py:416 apps/reports/registry.py:170
-#: apps/reports/registry.py:209 apps/reports/views.py:55
+#: apps/finance/views.py:416 apps/reports/registry.py:175
+#: apps/reports/registry.py:221 apps/reports/views.py:55
 msgid "Revenue"
 msgstr ""
 
@@ -4903,10 +4979,6 @@ msgstr ""
 msgid "Period %(p)s"
 msgstr ""
 
-#: apps/finance/templates/finance/home.html:8
-msgid "Journal entry"
-msgstr ""
-
 #: apps/finance/templates/finance/home.html:10
 msgid "Revenue this month"
 msgstr ""
@@ -5119,6 +5191,35 @@ msgstr ""
 msgid "VAT refundable"
 msgstr ""
 
+#: apps/finance/views.py:63
+msgid "Ledger"
+msgstr ""
+
+#: apps/finance/views.py:103 apps/inventory/views.py:253
+#: apps/reports/registry.py:629
+msgid "Lines"
+msgstr ""
+
+#: apps/finance/views.py:160
+msgid "Post this voucher to the ledger?"
+msgstr ""
+
+#: apps/finance/views.py:191
+msgid "Close period"
+msgstr ""
+
+#: apps/finance/views.py:196
+msgid "No one will be able to post into this month after closing. Continue?"
+msgstr ""
+
+#: apps/finance/views.py:200
+msgid "Reopen"
+msgstr ""
+
+#: apps/finance/views.py:205
+msgid "Reopen this month for posting?"
+msgstr ""
+
 #: apps/finance/views.py:225
 msgid "Entry posted."
 msgstr ""
@@ -5145,12 +5246,12 @@ msgstr ""
 
 #: apps/finance/views.py:349 apps/finance/views.py:423
 #: apps/finance/views.py:441 apps/inventory/templates/inventory/stock.html:19
-#: apps/inventory/views.py:492 apps/reports/registry.py:248
-#: apps/reports/registry.py:487
+#: apps/inventory/views.py:492 apps/portal/views.py:43
+#: apps/reports/registry.py:260 apps/reports/registry.py:524
 msgid "Code"
 msgstr ""
 
-#: apps/hr/forms.py:50
+#: apps/hr/forms.py:50 apps/hr/views.py:204
 msgid "Work days"
 msgstr ""
 
@@ -5227,12 +5328,12 @@ msgid "Terminated"
 msgstr ""
 
 #: apps/hr/models.py:55 apps/laboratory/models.py:66 apps/patients/models.py:21
-#: apps/reports/registry.py:144
+#: apps/reports/registry.py:147
 msgid "Male"
 msgstr ""
 
 #: apps/hr/models.py:55 apps/laboratory/models.py:66 apps/patients/models.py:21
-#: apps/reports/registry.py:144
+#: apps/reports/registry.py:148
 msgid "Female"
 msgstr ""
 
@@ -5792,6 +5893,7 @@ msgstr ""
 #: apps/hr/templates/hr/attendance_import.html:22
 #: apps/laboratory/templates/laboratory/order_detail.html:38
 #: apps/laboratory/templates/laboratory/pdf/report.html:12
+#: apps/laboratory/views.py:95
 msgid "Result"
 msgstr ""
 
@@ -5827,7 +5929,7 @@ msgstr ""
 
 #: apps/hr/templates/hr/commissions.html:2
 #: apps/hr/templates/hr/commissions.html:6 apps/hr/templates/hr/home.html:45
-#: apps/reports/registry.py:567
+#: apps/reports/registry.py:624
 msgid "Doctor commissions"
 msgstr ""
 
@@ -5928,7 +6030,7 @@ msgstr ""
 #: apps/hr/templates/hr/home.html:24 apps/hr/templates/hr/home.html:28
 #: apps/hr/templates/hr/leave_detail.html:5
 #: apps/hr/templates/hr/payroll_detail.html:33
-#: apps/hr/templates/hr/pdf/payslip.html:34 apps/reports/registry.py:547
+#: apps/hr/templates/hr/pdf/payslip.html:34 apps/reports/registry.py:593
 msgid "Employee"
 msgstr ""
 
@@ -5954,7 +6056,7 @@ msgstr ""
 
 #: apps/hr/templates/hr/home.html:28
 #: apps/inventory/templates/inventory/expiry.html:12
-#: apps/reports/registry.py:517 apps/reports/registry.py:547
+#: apps/reports/registry.py:562 apps/reports/registry.py:597
 msgid "Days left"
 msgstr ""
 
@@ -6018,17 +6120,6 @@ msgstr ""
 
 #: apps/hr/templates/hr/leave_detail.html:11
 msgid "Decided by"
-msgstr ""
-
-#: apps/hr/templates/hr/leave_detail.html:17
-#: apps/inventory/templates/inventory/request_detail.html:7
-msgid "Reject"
-msgstr ""
-
-#: apps/hr/templates/hr/leave_detail.html:18
-#: apps/hr/templates/hr/payroll_detail.html:25
-#: apps/inventory/templates/inventory/request_detail.html:8
-msgid "Approve"
 msgstr ""
 
 #: apps/hr/templates/hr/leave_detail.html:19
@@ -6119,7 +6210,7 @@ msgstr ""
 #: apps/hr/templates/hr/payslip_detail.html:15
 #: apps/hr/templates/hr/pdf/payslip.html:23
 #: apps/hr/templates/hr/pdf/register.html:6 apps/hr/views.py:613
-#: apps/reports/registry.py:570 apps/reports/templates/reports/doctor.html:14
+#: apps/reports/registry.py:631 apps/reports/templates/reports/doctor.html:14
 msgid "Commission"
 msgstr ""
 
@@ -6192,8 +6283,8 @@ msgid "Bonus"
 msgstr ""
 
 #: apps/hr/templates/hr/payroll_detail.html:33
-#: apps/hr/templates/hr/pdf/register.html:6 apps/reports/registry.py:251
-#: apps/reports/registry.py:281 apps/reports/registry.py:324
+#: apps/hr/templates/hr/pdf/register.html:6 apps/reports/registry.py:263
+#: apps/reports/registry.py:301 apps/reports/registry.py:344
 #: apps/reports/templates/reports/dashboard.html:26 apps/reports/views.py:118
 msgid "Net"
 msgstr ""
@@ -6289,6 +6380,30 @@ msgstr ""
 
 #: apps/hr/templates/hr/pdf/register.html:4
 msgid "Payroll register"
+msgstr ""
+
+#: apps/hr/views.py:48
+msgid "Personal"
+msgstr ""
+
+#: apps/hr/views.py:51 apps/reports/registry.py:594
+msgid "Job"
+msgstr ""
+
+#: apps/hr/views.py:52
+msgid "Doctor fees"
+msgstr ""
+
+#: apps/hr/views.py:53
+msgid "Salary"
+msgstr ""
+
+#: apps/hr/views.py:54
+msgid "Professional license"
+msgstr ""
+
+#: apps/hr/views.py:358
+msgid "Settled in"
 msgstr ""
 
 #: apps/hr/views.py:469
@@ -6597,7 +6712,8 @@ msgstr ""
 
 #: apps/inventory/models.py:207 apps/laboratory/models.py:117
 #: apps/laboratory/templates/laboratory/order_detail.html:65
-#: apps/radiology/models.py:65
+#: apps/laboratory/views.py:40 apps/radiology/models.py:65
+#: apps/radiology/views.py:76
 msgid "Ordered"
 msgstr ""
 
@@ -6897,12 +7013,13 @@ msgstr ""
 #: apps/inventory/templates/inventory/pdf/order.html:7
 #: apps/inventory/templates/inventory/receipt_detail.html:11
 #: apps/inventory/templates/inventory/receive.html:11
-#: apps/inventory/templates/inventory/stock.html:19 apps/inventory/views.py:492
+#: apps/inventory/templates/inventory/stock.html:19 apps/inventory/views.py:97
+#: apps/inventory/views.py:492
 #: apps/pharmacy/templates/pharmacy/dispense_detail.html:8
 #: apps/pharmacy/templates/pharmacy/otc.html:17
 #: apps/pharmacy/templates/pharmacy/pdf/receipt.html:7
-#: apps/reports/registry.py:444 apps/reports/registry.py:488
-#: apps/reports/registry.py:513
+#: apps/reports/registry.py:474 apps/reports/registry.py:525
+#: apps/reports/registry.py:558
 msgid "Item"
 msgstr ""
 
@@ -6914,14 +7031,14 @@ msgstr ""
 #: apps/inventory/templates/inventory/receive.html:11
 #: apps/inventory/templates/inventory/receive.html:16
 #: apps/pharmacy/templates/pharmacy/dispense_detail.html:8
-#: apps/reports/registry.py:514
+#: apps/reports/registry.py:559
 msgid "Batch"
 msgstr ""
 
 #: apps/inventory/templates/inventory/count_detail.html:7
 #: apps/inventory/templates/inventory/expiry.html:2
 #: apps/inventory/templates/inventory/receipt_detail.html:11
-#: apps/reports/registry.py:516 apps/reports/registry.py:547
+#: apps/reports/registry.py:561 apps/reports/registry.py:596
 msgid "Expiry"
 msgstr ""
 
@@ -7001,13 +7118,13 @@ msgstr ""
 #: apps/inventory/templates/inventory/home.html:24
 #: apps/inventory/templates/inventory/item_detail.html:4
 #: apps/inventory/templates/inventory/stock.html:19 apps/inventory/views.py:492
-#: apps/reports/registry.py:490
+#: apps/reports/registry.py:527
 msgid "On hand"
 msgstr ""
 
 #: apps/inventory/templates/inventory/home.html:24
 #: apps/inventory/templates/inventory/stock.html:19 apps/inventory/views.py:492
-#: apps/reports/registry.py:491
+#: apps/reports/registry.py:528
 msgid "Reorder level"
 msgstr ""
 
@@ -7041,7 +7158,7 @@ msgstr ""
 
 #: apps/inventory/templates/inventory/item_detail.html:5
 #: apps/inventory/templates/inventory/stock.html:19 apps/inventory/views.py:492
-#: apps/reports/registry.py:492
+#: apps/reports/registry.py:529
 msgid "Average cost"
 msgstr ""
 
@@ -7146,7 +7263,7 @@ msgid "Supplier delivery note"
 msgstr ""
 
 #: apps/inventory/templates/inventory/receive.html:11
-#: apps/reports/registry.py:365
+#: apps/reports/registry.py:395
 msgid "Outstanding"
 msgstr ""
 
@@ -7205,12 +7322,12 @@ msgstr ""
 #: apps/inventory/templates/inventory/stock.html:19 apps/inventory/views.py:492
 #: apps/laboratory/templates/laboratory/order_detail.html:38
 #: apps/laboratory/templates/laboratory/pdf/report.html:12
-#: apps/reports/registry.py:489
+#: apps/reports/registry.py:526
 msgid "Unit"
 msgstr ""
 
 #: apps/inventory/templates/inventory/stock.html:19 apps/inventory/views.py:492
-#: apps/reports/registry.py:493
+#: apps/reports/registry.py:530
 msgid "Value"
 msgstr ""
 
@@ -7221,6 +7338,26 @@ msgstr ""
 
 #: apps/inventory/templates/inventory/stock.html:22
 msgid "No stock matches these filters"
+msgstr ""
+
+#: apps/inventory/views.py:99
+msgid "Drug details"
+msgstr ""
+
+#: apps/inventory/views.py:103
+msgid "Units and prices"
+msgstr ""
+
+#: apps/inventory/views.py:168
+msgid "Statement"
+msgstr ""
+
+#: apps/inventory/views.py:403
+msgid "Post transfer"
+msgstr ""
+
+#: apps/inventory/views.py:408
+msgid "Move the stock now?"
 msgstr ""
 
 #: apps/inventory/views.py:494
@@ -7279,8 +7416,9 @@ msgstr ""
 #: apps/laboratory/templates/laboratory/_worklist_table.html:3
 #: apps/laboratory/templates/laboratory/order_new.html:8
 #: apps/laboratory/templates/laboratory/worklist.html:7
+#: apps/laboratory/views.py:145 apps/laboratory/views.py:151
 #: apps/patients/templates/patients/tabs/lab.html:10
-#: apps/reports/registry.py:166
+#: apps/reports/registry.py:171
 msgid "Tests"
 msgstr ""
 
@@ -7293,6 +7431,7 @@ msgstr ""
 #: apps/laboratory/forms.py:26
 #: apps/laboratory/templates/laboratory/order_detail.html:58
 #: apps/radiology/templates/radiology/order_detail.html:65
+#: apps/radiology/views.py:60
 msgid "Ordering doctor"
 msgstr ""
 
@@ -7564,7 +7703,7 @@ msgstr ""
 msgid "Critical high"
 msgstr ""
 
-#: apps/laboratory/models.py:193 apps/reports/registry.py:167
+#: apps/laboratory/models.py:193 apps/reports/registry.py:172
 msgid "Abnormal"
 msgstr ""
 
@@ -7690,6 +7829,7 @@ msgstr ""
 #: apps/laboratory/templates/laboratory/_visit_orders.html:34
 #: apps/radiology/templates/radiology/order_detail.html:66
 #: apps/radiology/templates/radiology/pdf/report.html:10
+#: apps/radiology/views.py:64
 msgid "Clinical information"
 msgstr ""
 
@@ -7764,7 +7904,7 @@ msgstr ""
 
 #: apps/laboratory/templates/laboratory/order_detail.html:38
 #: apps/laboratory/templates/laboratory/pdf/report.html:12
-#: apps/reports/registry.py:165
+#: apps/laboratory/views.py:94 apps/reports/registry.py:170
 msgid "Test"
 msgstr ""
 
@@ -7894,6 +8034,14 @@ msgstr ""
 
 #: apps/laboratory/templates/laboratory/worklist.html:27
 msgid "Any priority"
+msgstr ""
+
+#: apps/laboratory/views.py:99
+msgid "Reference ranges"
+msgstr ""
+
+#: apps/laboratory/views.py:106
+msgid "Add reference range"
 msgstr ""
 
 #: apps/laboratory/views.py:172 apps/radiology/views.py:156
@@ -8440,7 +8588,7 @@ msgstr ""
 
 #: apps/patients/templates/patients/tabs/radiology.html:3
 #: apps/radiology/templates/radiology/_worklist_table.html:3
-#: apps/reports/registry.py:205
+#: apps/reports/registry.py:217
 msgid "Exam"
 msgstr ""
 
@@ -8477,6 +8625,14 @@ msgstr ""
 
 #: apps/patients/templates/patients/tabs/visits.html:22
 msgid "No visits yet"
+msgstr ""
+
+#: apps/patients/views.py:37
+msgid "Registered"
+msgstr ""
+
+#: apps/patients/views.py:42
+msgid "Register the first patient to start booking appointments."
 msgstr ""
 
 #: apps/patients/views.py:89
@@ -9059,6 +9215,18 @@ msgstr ""
 msgid "Send a new code"
 msgstr ""
 
+#: apps/portal/views.py:31
+msgid "Mobile number"
+msgstr ""
+
+#: apps/portal/views.py:33
+msgid "ID number or date of birth"
+msgstr ""
+
+#: apps/portal/views.py:33
+msgid "Date as YYYY-MM-DD"
+msgstr ""
+
 #: apps/portal/views.py:120
 msgid "The code is wrong or has expired."
 msgstr ""
@@ -9353,6 +9521,7 @@ msgstr ""
 
 #: apps/radiology/templates/radiology/order_new.html:7
 #: apps/radiology/templates/radiology/worklist.html:7
+#: apps/radiology/views.py:57
 msgid "Exams"
 msgstr ""
 
@@ -9507,172 +9676,164 @@ msgstr ""
 msgid "New patients by month"
 msgstr ""
 
-#: apps/reports/registry.py:144 apps/reports/views.py:83
+#: apps/reports/registry.py:146 apps/reports/views.py:83
 msgid "New patients"
 msgstr ""
 
-#: apps/reports/registry.py:160
+#: apps/reports/registry.py:165
 msgid "Laboratory workload and turnaround"
 msgstr ""
 
-#: apps/reports/registry.py:163
+#: apps/reports/registry.py:168
 msgid "Turnaround is from order to result."
 msgstr ""
 
-#: apps/reports/registry.py:168
+#: apps/reports/registry.py:173
 msgid "Critical"
 msgstr ""
 
-#: apps/reports/registry.py:169 apps/reports/registry.py:208
+#: apps/reports/registry.py:174 apps/reports/registry.py:220
 msgid "Average turnaround (h)"
 msgstr ""
 
-#: apps/reports/registry.py:200
+#: apps/reports/registry.py:212
 msgid "Imaging workload and turnaround"
 msgstr ""
 
-#: apps/reports/registry.py:203
+#: apps/reports/registry.py:215
 msgid "Turnaround is from order to verified report."
 msgstr ""
 
-#: apps/reports/registry.py:206
+#: apps/reports/registry.py:218
 msgid "Orders"
 msgstr ""
 
-#: apps/reports/registry.py:242
+#: apps/reports/registry.py:254
 msgid "Revenue by service"
 msgstr ""
 
-#: apps/reports/registry.py:245
+#: apps/reports/registry.py:257
 msgid "Billed lines on invoices issued in the period, before VAT."
 msgstr ""
 
-#: apps/reports/registry.py:253 apps/reports/registry.py:361
+#: apps/reports/registry.py:265 apps/reports/registry.py:391
 msgid "Insurers' share"
 msgstr ""
 
-#: apps/reports/registry.py:275
+#: apps/reports/registry.py:295
 msgid "Revenue by doctor"
 msgstr ""
 
-#: apps/reports/registry.py:282
+#: apps/reports/registry.py:302
 msgid "Commission earned"
 msgstr ""
 
-#: apps/reports/registry.py:313
+#: apps/reports/registry.py:333
 msgid "Daily collections"
 msgstr ""
 
-#: apps/reports/registry.py:316
+#: apps/reports/registry.py:336
 msgid "Money received at the cashier by method, less refunds paid out."
 msgstr ""
 
-#: apps/reports/registry.py:320
+#: apps/reports/registry.py:340
 msgid "Card"
 msgstr ""
 
-#: apps/reports/registry.py:321
+#: apps/reports/registry.py:341
 msgid "Transfer"
 msgstr ""
 
-#: apps/reports/registry.py:322
+#: apps/reports/registry.py:342
 msgid "Wallet"
 msgstr ""
 
-#: apps/reports/registry.py:354
+#: apps/reports/registry.py:384
 msgid "Insurance by company"
 msgstr ""
 
-#: apps/reports/registry.py:357
+#: apps/reports/registry.py:387
 msgid ""
 "Insured invoices issued in the period, and claims whose period starts in it."
 msgstr ""
 
-#: apps/reports/registry.py:398
+#: apps/reports/registry.py:428
 msgid "Patient balances by age"
 msgstr ""
 
-#: apps/reports/registry.py:402
+#: apps/reports/registry.py:432
 msgid "Unpaid patient share on issued invoices, by days since issue."
 msgstr ""
 
-#: apps/reports/registry.py:407
+#: apps/reports/registry.py:437
 msgid "0–30 days"
 msgstr ""
 
-#: apps/reports/registry.py:408
+#: apps/reports/registry.py:438
 msgid "31–60 days"
 msgstr ""
 
-#: apps/reports/registry.py:409
+#: apps/reports/registry.py:439
 msgid "61–90 days"
 msgstr ""
 
-#: apps/reports/registry.py:410
+#: apps/reports/registry.py:440
 msgid "Over 90 days"
 msgstr ""
 
-#: apps/reports/registry.py:439
+#: apps/reports/registry.py:469
 msgid "Pharmacy sales and margin"
 msgstr ""
 
-#: apps/reports/registry.py:442
+#: apps/reports/registry.py:472
 msgid "Prescription and counter sales, net of returns, before VAT."
 msgstr ""
 
-#: apps/reports/registry.py:446
+#: apps/reports/registry.py:476
 msgid "Sales"
 msgstr ""
 
-#: apps/reports/registry.py:448
+#: apps/reports/registry.py:478
 msgid "Margin"
 msgstr ""
 
-#: apps/reports/registry.py:449
+#: apps/reports/registry.py:479
 msgid "Margin %"
 msgstr ""
 
-#: apps/reports/registry.py:482
+#: apps/reports/registry.py:519
 msgid "Stock on hand and value"
 msgstr ""
 
-#: apps/reports/registry.py:507
+#: apps/reports/registry.py:552
 msgid "Batches near expiry"
 msgstr ""
 
-#: apps/reports/registry.py:511
+#: apps/reports/registry.py:556
 msgid "Batches in stock that expire within 90 days, or already have."
 msgstr ""
 
-#: apps/reports/registry.py:515
+#: apps/reports/registry.py:560
 msgid "Store"
 msgstr ""
 
-#: apps/reports/registry.py:519
+#: apps/reports/registry.py:564
 msgid "Value at cost"
 msgstr ""
 
-#: apps/reports/registry.py:542
+#: apps/reports/registry.py:587
 msgid "Professional licences"
 msgstr ""
 
-#: apps/reports/registry.py:546
+#: apps/reports/registry.py:591
 msgid "Active staff whose licence expires within 90 days, or already has."
 msgstr ""
 
-#: apps/reports/registry.py:547
-msgid "Job"
-msgstr ""
-
-#: apps/reports/registry.py:547
+#: apps/reports/registry.py:595
 msgid "Licence number"
 msgstr ""
 
-#: apps/reports/registry.py:570
-msgid "Lines"
-msgstr ""
-
-#: apps/reports/registry.py:570
+#: apps/reports/registry.py:630
 msgid "Base"
 msgstr ""
 
@@ -9833,6 +9994,26 @@ msgstr ""
 msgid "Try a wider date range."
 msgstr ""
 
+#: apps/reports/views.py:18
+msgid "Today"
+msgstr ""
+
+#: apps/reports/views.py:19
+msgid "Last 7 days"
+msgstr ""
+
+#: apps/reports/views.py:20
+msgid "This month"
+msgstr ""
+
+#: apps/reports/views.py:21
+msgid "This quarter"
+msgstr ""
+
+#: apps/reports/views.py:22
+msgid "This year"
+msgstr ""
+
 #: apps/reports/views.py:59
 msgid "Before VAT"
 msgstr ""
@@ -9849,11 +10030,11 @@ msgstr ""
 msgid "Paid by patients"
 msgstr ""
 
-#: config/settings/base.py:169
+#: config/settings/base.py:170
 msgid "Arabic"
 msgstr ""
 
-#: config/settings/base.py:169
+#: config/settings/base.py:170
 msgid "English"
 msgstr ""
 

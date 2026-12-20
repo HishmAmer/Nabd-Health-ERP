@@ -1,4 +1,6 @@
+from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
+from django.utils import translation
 
 from apps.core.demo.data import DEMO_PASSWORD
 from apps.core.demo.seed import Seeder
@@ -18,5 +20,7 @@ class Command(BaseCommand):
 
         if Patient.objects.exists() or User.objects.filter(username="admin").exists():
             raise CommandError("The database already has data. seed_demo only runs on a fresh, migrated database.")
-        Seeder(days=days, patients=patients, seed=seed, log=self.stdout.write).run()
+        # Commands run with translations off; stored texts (charge lines, messages) follow the site language.
+        with translation.override(settings.LANGUAGE_CODE):
+            Seeder(days=days, patients=patients, seed=seed, log=self.stdout.write).run()
         self.stdout.write(self.style.SUCCESS(f"Demo ready. Every demo user's password is {DEMO_PASSWORD}"))
