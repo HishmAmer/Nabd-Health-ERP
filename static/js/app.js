@@ -106,6 +106,10 @@
       tooltip: { trigger: "axis", backgroundColor: token("surface"), borderColor: token("border"), textStyle: { color: token("ink"), fontSize: 13 } },
     };
     const out = Object.assign({}, base, option);
+    // A chart's own legend or tooltip settings add to the theme instead of dropping its colours.
+    for (const key of ["legend", "tooltip"]) {
+      if (option[key] && !Array.isArray(option[key])) out[key] = Object.assign({}, base[key], option[key]);
+    }
     if (option.xAxis) out.xAxis = Array.isArray(option.xAxis) ? option.xAxis.map(axis) : axis(Object.assign({ inverse: rtl && option.xAxis.type !== "value" }, option.xAxis));
     if (option.yAxis) out.yAxis = Array.isArray(option.yAxis) ? option.yAxis.map(axis) : axis(Object.assign({ position: rtl ? "right" : "left" }, option.yAxis));
     return out;
