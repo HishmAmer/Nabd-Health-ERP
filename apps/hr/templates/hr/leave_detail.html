@@ -1,0 +1,30 @@
+{% extends "core/crud/detail.html" %}{% load i18n %}
+{% block detail_body %}
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+  <div class="card min-w-0"><div class="card-body"><dl class="dl">
+    <div><dt>{% translate "Employee" %}</dt><dd><a class="link" href="{% url 'hr:employee_detail' object.employee_id %}">{{ object.employee }}</a></dd></div>
+    <div><dt>{% translate "Leave type" %}</dt><dd>{{ object.leave_type }}</dd></div>
+    <div><dt>{% translate "Period" %}</dt><dd class="num">{{ object.start_date|date:"Y-m-d" }} → {{ object.end_date|date:"Y-m-d" }}</dd></div>
+    <div><dt>{% translate "Working days" %}</dt><dd class="num">{{ object.days }}</dd></div>
+    <div><dt>{% translate "Reason" %}</dt><dd>{{ object.reason|default:"—" }}</dd></div>
+    <div><dt>{% translate "Attachment" %}</dt><dd>{% if object.attachment %}<a class="link" href="{{ object.attachment.url }}" target="_blank" rel="noopener">{% icon "paperclip" 14 %}{% translate "Open" %}</a>{% else %}—{% endif %}</dd></div>
+    {% if object.decided_by %}<div><dt>{% translate "Decided by" %}</dt><dd>{{ object.decided_by }} · <span class="num">{{ object.decided_at|date:"Y-m-d H:i" }}</span></dd></div>
+    <div><dt>{% translate "Note" %}</dt><dd>{{ object.decision_note|default:"—" }}</dd></div>{% endif %}
+  </dl></div>
+  {% if can_decide or can_cancel %}<div class="px-4 py-3 border-t border-line">
+    {% if can_decide %}<form method="post" action="{% url 'hr:leave_decide' object.pk %}" class="flex flex-wrap items-end gap-2">{% csrf_token %}
+      <div class="flex-1 min-w-48">{% field decision_form.note %}</div>
+      <button name="decision" value="reject" class="btn-ghost text-danger">{% icon "x" 16 %}{% translate "Reject" %}</button>
+      <button name="decision" value="approve" class="btn-primary">{% icon "check" 16 %}{% translate "Approve" %}</button></form>{% endif %}
+    {% if can_cancel and not can_decide %}<form method="post" action="{% url 'hr:leave_cancel' object.pk %}" class="flex justify-end" data-confirm="{% translate 'Cancel this leave? Its attendance days are cleared.' %}">{% csrf_token %}
+      <button class="btn-ghost text-danger">{% icon "ban" 16 %}{% translate "Cancel leave" %}</button></form>{% endif %}
+  </div>{% endif %}</div>
+  <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Balance" %}</h2><span class="text-sm text-muted num">{{ object.start_date.year }}</span></div>
+    <dl class="dl px-4 py-3">
+      <div><dt>{% translate "Entitled" %}</dt><dd class="num">{{ balance.entitled|default:"—" }}</dd></div>
+      <div><dt>{% translate "Used" %}</dt><dd class="num">{{ balance.used }}</dd></div>
+      <div><dt>{% translate "Pending" %}</dt><dd class="num">{{ balance.pending }}</dd></div>
+      <div><dt>{% translate "Left" %}</dt><dd class="num font-semibold">{% if balance.remaining is None %}—{% else %}{{ balance.remaining }}{% endif %}</dd></div>
+    </dl></div>
+</div>
+{% endblock %}

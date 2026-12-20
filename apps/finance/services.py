@@ -1,10 +1,13 @@
 """Double-entry posting: every money event elsewhere ends up here as a balanced journal entry."""
 
+import calendar
+import datetime as dt
 from collections import defaultdict
 from decimal import Decimal
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.db.models import Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -430,4 +433,51 @@ def post_return_cost(ret):
         lines=[{"account": "INVENTORY", "debit": value}, {"account": "COGS", "credit": value}],
         source=("pharmacy.pharmacyreturn", ret.pk),
         reference=ret.number,
+    )
+
+
+def post_payroll(run, user=None):
+    """Accrue the month: salary and commission expense, employer GOSI; net pay and GOSI become payables."""
+    t = run.slips.aggregate(
+        earnings=Sum("basic") + Sum("housing") + Sum("transport") + Sum("other_allowance"),
+        overtime=Sum("overtime_amount"),
+        bonus=Sum("bonus"),
+        absence=Sum("absence_deduction"),
+        other=Sum("other_deduction"),
+        commission=Sum("commission"),
+        gosi_emp=Sum("gosi_employee"),
+        gosi_er=Sum("gosi_employer"),
+        net=Sum("net"),
+    )
+    t = {k: v or ZERO for k, v in t.items()}
+    salaries = t["earnings"] + t["overtime"] + t["bonus"] - t["absence"] - t["other"]
+    month_end = dt.date(run.year, run.month, calendar.monthrange(run.year, run.month)[1])
+    return post_entry(
+        branch=run.branch,
+        date=month_end,
+        description=_("Payroll %(p)s") % {"p": run.period},
+        lines=[
+            {"account": "SALARIES", "debit": salaries},
+            {"account": "COMMISSIONS", "debit": t["commission"]},
+            {"account": "GOSI_EXPENSE", "debit": t["gosi_er"]},
+            {"account": "GOSI_PAYABLE", "credit": t["gosi_emp"] + t["gosi_er"]},
+            {"account": "SALARIES_PAYABLE", "credit": t["net"]},
+        ],
+        source=("hr.payrollrun", run.pk),
+        reference=run.number,
+        user=user,
+    )
+
+
+def post_payroll_payment(run, user=None, account_key="BANK"):
+    return post_entry(
+        branch=run.branch,
+        description=_("Salaries paid %(p)s") % {"p": run.period},
+        lines=[
+            {"account": "SALARIES_PAYABLE", "debit": run.net},
+            {"account": account_key, "credit": run.net},
+        ],
+        source=("hr.payrollrun.payment", run.pk),
+        reference=run.payment_reference or run.number,
+        user=user,
     )

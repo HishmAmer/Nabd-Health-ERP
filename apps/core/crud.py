@@ -5,6 +5,7 @@ behaviour (branch scoping, permissions, HTMX tables, soft delete) identical ever
 """
 
 import contextlib
+import datetime
 from dataclasses import dataclass, field
 from decimal import Decimal
 
@@ -169,8 +170,11 @@ def format_value(value):
         return badge("active" if value else "cancelled", _("Yes") if value else _("No"))
     if isinstance(value, Decimal):
         return formats.number_format(value, 2, use_l10n=True, force_grouping=True)
-    if hasattr(value, "tzinfo") and hasattr(value, "hour"):
-        return formats.date_format(timezone.localtime(value), "Y-m-d H:i")
+    if isinstance(value, datetime.datetime):
+        value = timezone.localtime(value) if timezone.is_aware(value) else value
+        return formats.date_format(value, "Y-m-d H:i")
+    if isinstance(value, datetime.time):
+        return formats.time_format(value, "H:i")
     if hasattr(value, "year") and hasattr(value, "day"):
         return formats.date_format(value, "Y-m-d")
     if hasattr(value, "all"):

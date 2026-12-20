@@ -1,3 +1,4 @@
+from decimal import Decimal
 from pathlib import Path
 
 import environ
@@ -221,6 +222,7 @@ CELERY_BEAT_SCHEDULE = {
     },
     "expiry-alerts": {"task": "apps.pharmacy.tasks.expiry_and_reorder_alerts", "schedule": crontab(hour=6, minute=0)},
     "license-alerts": {"task": "apps.hr.tasks.license_expiry_alerts", "schedule": crontab(hour=6, minute=15)},
+    "attendance-close": {"task": "apps.hr.tasks.close_attendance_day", "schedule": crontab(hour=0, minute=40)},
     "maintenance-due": {"task": "apps.assets.tasks.preventive_maintenance_due", "schedule": crontab(hour=6, minute=30)},
     "retry-notifications": {"task": "apps.notifications.tasks.retry_failed", "schedule": crontab(minute="*/15")},
     "daily-backup": {"task": "apps.core.tasks.backup_database", "schedule": crontab(hour=2, minute=0)},
@@ -262,6 +264,17 @@ BILLING_VAT_EXEMPT_NATIONALITIES = env.list(
 BILLING_VAT_EXEMPT_CATEGORIES = env.list(
     "BILLING_VAT_EXEMPT_CATEGORIES", default=["consultation", "procedure", "lab", "radiology", "other"]
 )
+
+# Payroll policy defaults (Saudi GOSI and labour law); see "Open decisions" in the README.
+HR_LOCAL_NATIONALITIES = env.list("HR_LOCAL_NATIONALITIES", default=["sa", "saudi", "سعودي", "سعودية", "السعودية"])
+HR_GOSI_LOCAL_EMPLOYEE_PERCENT = Decimal(env.str("HR_GOSI_LOCAL_EMPLOYEE_PERCENT", default="9.75"))
+HR_GOSI_LOCAL_EMPLOYER_PERCENT = Decimal(env.str("HR_GOSI_LOCAL_EMPLOYER_PERCENT", default="11.75"))
+HR_GOSI_FOREIGN_EMPLOYER_PERCENT = Decimal(env.str("HR_GOSI_FOREIGN_EMPLOYER_PERCENT", default="2"))
+HR_GOSI_SALARY_CAP = Decimal(env.str("HR_GOSI_SALARY_CAP", default="45000"))
+HR_OVERTIME_RATE = Decimal(env.str("HR_OVERTIME_RATE", default="1.5"))
+HR_WORK_HOURS_PER_DAY = env.int("HR_WORK_HOURS_PER_DAY", default=8)
+HR_LICENSE_ALERT_DAYS = env.int("HR_LICENSE_ALERT_DAYS", default=60)
+HR_DEFAULT_COMMISSION_PERCENT = Decimal(env.str("HR_DEFAULT_COMMISSION_PERCENT", default="0"))
 
 BACKUP_DIR = env.path("BACKUP_DIR", default=BASE_DIR / "backups")
 BACKUP_KEEP_DAYS = env.int("BACKUP_KEEP_DAYS", default=14)

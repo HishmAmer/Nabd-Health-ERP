@@ -6,3 +6,6 @@ class HrConfig(AppConfig):
     name = "apps.hr"
     label = "hr"
     verbose_name = _("Human resources")
+
+    def ready(self):
+        from . import receivers  # noqa: F401

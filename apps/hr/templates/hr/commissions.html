@@ -1,0 +1,12 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Doctor commissions" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div>
+  <a href="{% url 'hr:home' %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-1">{% icon "chevron-left" 14 %}{% translate "Human resources" %}</a>
+  <h1 class="page-title">{% translate "Doctor commissions" %}</h1><p class="page-sub">{% translate "Earned on settled invoices and not yet paid in a payroll." %}</p></div>
+  <div class="flex gap-2"><a class="btn-secondary" href="{% url 'hr:commission_list' %}">{% icon "list" 16 %}{% translate "All lines" %}</a>
+  {% if perms.hr.view_commissionrule %}<a class="btn-secondary" href="{% url 'hr:commissionrule_list' %}">{% icon "percent" 16 %}{% translate "Rules" %}</a>{% endif %}</div></div>
+<div class="card">{% if rows %}<table class="table"><thead><tr><th>{% translate "Doctor" %}</th><th class="num">{% translate "Services" %}</th><th class="num">{% translate "Amount due" %}</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td><a class="link" href="{% url 'hr:commission_list' %}?doctor={{ r.doctor }}">{{ r.doctor__name_ar }}</a></td><td class="num">{{ r.lines }}</td><td class="num font-medium">{{ r.total|money }}</td></tr>{% endfor %}</tbody></table>
+  {% else %}{% translate "Nothing due" as t %}{% include "core/partials/empty.html" with title=t icon="hand-coins" %}{% endif %}</div>
+{% endblock %}

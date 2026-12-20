@@ -2,26 +2,54 @@
 {% block title %}{% translate "Human resources" %}{% endblock %}
 {% block content %}
 <div class="page-header">
-  <div><h1 class="page-title">{% translate "Human resources" %}</h1></div>
+  <div><h1 class="page-title">{% translate "Human resources" %}</h1><p class="page-sub num">{{ today|date:"Y-m-d" }}</p></div>
   <div class="flex flex-wrap gap-2">
-    {% block hr_links %}
-    <a class="btn-secondary" href="{% url 'hr:department_list' %}">{% icon "network" 16 %}{% translate "Departments" %}</a>
-    <a class="btn-secondary" href="{% url 'hr:jobtitle_list' %}">{% icon "briefcase" 16 %}{% translate "Job titles" %}</a>
-    {% for label, ic, name in extra_links %}<a class="btn-secondary" href="{% url name %}">{% icon ic 16 %}{{ label }}</a>{% endfor %}
-    {% endblock %}
+    {% if perms.hr.add_attendance %}<a class="btn-secondary" href="{% url 'hr:attendance_import' %}">{% icon "upload" 16 %}{% translate "Import attendance" %}</a>{% endif %}
+    {% if perms.hr.add_payrollrun %}<a class="btn-secondary" href="{% url 'hr:payroll_generate' %}">{% icon "wallet" 16 %}{% translate "Run payroll" %}</a>{% endif %}
     {% if perms.hr.add_employee %}<a class="btn-primary" href="{% url 'hr:employee_create' %}">{% icon "plus" 16 %}{% translate "New employee" %}</a>{% endif %}
   </div>
 </div>
 <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-  <div class="kpi"><p class="kpi-label">{% translate "Active staff" %}</p><p class="kpi-value">{{ headcount }}</p></div>
-  {% for k in by_kind|slice:":3" %}<div class="kpi"><p class="kpi-label">{{ k.kind }}</p><p class="kpi-value">{{ k.n }}</p></div>{% endfor %}
+  <div class="kpi"><p class="kpi-label">{% translate "Active staff" %}</p><p class="kpi-value num">{{ headcount }}</p>
+    <p class="text-xs text-muted mt-1 flex flex-wrap gap-x-3">{% for k in by_kind|slice:":3" %}<span class="inline-flex gap-1">{{ k.kind }} <span class="num">{{ k.n }}</span></span>{% endfor %}</p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Present today" %}</p><p class="kpi-value num">{{ attendance.present }}</p>
+    <p class="text-xs text-muted mt-1"><span class="inline-flex gap-1">{% translate "Late" %} <span class="num">{{ attendance.late }}</span></span></p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Absent today" %}</p><p class="kpi-value num {% if attendance.absent %}text-danger{% endif %}">{{ attendance.absent }}</p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "On leave today" %}</p><p class="kpi-value num">{{ attendance.leave }}</p>
+    <p class="text-xs text-muted mt-1"><span class="inline-flex gap-1">{% translate "Pending requests" %} <span class="num">{{ pending_leave|length }}</span></span></p></div>
 </div>
-<div class="grid gap-6 lg:grid-cols-2">
-  <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Licenses expiring within 60 days" %}</h2></div>
-    {% if expiring %}<table class="table"><thead><tr><th>{% translate "Employee" %}</th><th>{% translate "License" %}</th><th>{% translate "Expires" %}</th></tr></thead><tbody>
-    {% for e in expiring %}<tr><td><a class="link" href="{% url 'hr:employee_detail' e.pk %}">{{ e }}</a></td><td class="num">{{ e.license_number }}</td><td class="num {% if e.license_expiry < today %}text-danger{% else %}text-warning{% endif %}">{{ e.license_expiry|date:"Y-m-d" }}</td></tr>{% endfor %}
-    </tbody></table>{% else %}<p class="px-4 py-6 text-sm text-muted">{% translate "No licenses are close to expiry." %}</p>{% endif %}</div>
-  <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Departments" %}</h2></div>
-    <table class="table"><tbody>{% for d in departments %}<tr><td>{{ d.name }}</td><td class="num">{{ d.n }}</td></tr>{% empty %}<tr><td class="text-muted">{% translate "No departments yet." %}</td></tr>{% endfor %}</tbody></table></div>
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+  <div class="space-y-6 min-w-0">
+    <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Leave awaiting a decision" %}</h2><a class="link text-sm" href="{% url 'hr:leaverequest_list' %}?status=requested">{% translate "All" %}</a></div>
+      {% if pending_leave %}<div class="overflow-x-auto"><table class="table table-dense"><thead><tr><th>{% translate "Number" %}</th><th>{% translate "Employee" %}</th><th>{% translate "Type" %}</th><th>{% translate "From" %}</th><th>{% translate "To" %}</th><th class="num">{% translate "Days" %}</th></tr></thead><tbody>
+      {% for r in pending_leave %}<tr><td><a class="link num" href="{% url 'hr:leaverequest_detail' r.pk %}">{{ r.number }}</a></td><td>{{ r.employee }}</td><td>{{ r.leave_type }}</td><td class="num">{{ r.start_date|date:"Y-m-d" }}</td><td class="num">{{ r.end_date|date:"Y-m-d" }}</td><td class="num">{{ r.days }}</td></tr>{% endfor %}
+      </tbody></table></div>{% else %}{% translate "No pending requests" as t %}{% include "core/partials/empty.html" with title=t icon="plane" %}{% endif %}</div>
+    <div class="card"><div class="card-header"><h2 class="card-title">{% blocktranslate with d=alert_days %}Licenses expiring within {{ d }} days{% endblocktranslate %}</h2></div>
+      {% if expiring %}<div class="overflow-x-auto"><table class="table table-dense"><thead><tr><th>{% translate "Employee" %}</th><th>{% translate "License" %}</th><th>{% translate "Expires" %}</th><th class="num">{% translate "Days left" %}</th></tr></thead><tbody>
+      {% for e in expiring %}<tr><td><a class="link" href="{% url 'hr:employee_detail' e.pk %}">{{ e }}</a></td><td class="num">{{ e.license_number|default:"—" }}</td><td class="num">{{ e.license_expiry|date:"Y-m-d" }}</td>
+        <td class="num">{% if e.license_expiry < today %}<span class="badge badge-danger">{% translate "Expired" %}</span>{% else %}<span class="text-warning">{{ e.license_days_left }}</span>{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div>{% else %}{% translate "No licenses are close to expiry" as t %}{% include "core/partials/empty.html" with title=t icon="badge-check" %}{% endif %}</div>
+  </div>
+  <div class="space-y-6">
+    <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Payroll" %}</h2>{% if payroll %}{% status_badge payroll.status payroll.get_status_display %}{% endif %}</div>
+      {% if payroll %}<a class="block px-4 py-3 hover:bg-page" href="{% url 'hr:payroll_detail' payroll.pk %}"><p class="text-sm text-muted">{{ payroll.number }} · <span class="num">{{ payroll.period }}</span></p>
+        <p class="text-2xl font-semibold num mt-1">{{ payroll.net|money }}</p><p class="text-xs text-muted">{% translate "Net pay" %}</p></a>
+      {% else %}<p class="px-4 py-6 text-sm text-muted">{% translate "No payroll yet." %}</p>{% endif %}</div>
+    <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Manage" %}</h2></div>
+      <ul class="divide-y divide-line text-sm">
+        {% if perms.hr.view_attendance %}<li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'hr:attendance_list' %}">{% icon "fingerprint" 16 %}{% translate "Attendance" %}</a></li>{% endif %}
+        {% if perms.hr.view_shiftassignment %}<li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'hr:assignment_list' %}">{% icon "calendar-clock" 16 %}{% translate "Shift roster" %}</a></li>{% endif %}
+        {% if perms.hr.view_shift %}<li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'hr:shift_list' %}">{% icon "clock" 16 %}{% translate "Shifts" %}</a></li>{% endif %}
+        {% if perms.hr.view_leaverequest %}<li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'hr:leaverequest_list' %}">{% icon "plane" 16 %}{% translate "Leave requests" %}</a></li>{% endif %}
+        {% if perms.hr.view_payrollrun %}<li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'hr:payroll_list' %}">{% icon "wallet" 16 %}{% translate "Payroll" %}</a></li>{% endif %}
+        {% if perms.hr.view_commission %}<li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'hr:commissions_due' %}">{% icon "hand-coins" 16 %}{% translate "Doctor commissions" %}</a></li>{% endif %}
+        {% if perms.hr.view_department %}<li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'hr:department_list' %}">{% icon "network" 16 %}{% translate "Departments" %}</a></li>{% endif %}
+        {% if perms.hr.view_jobtitle %}<li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'hr:jobtitle_list' %}">{% icon "briefcase" 16 %}{% translate "Job titles" %}</a></li>{% endif %}
+        {% if perms.hr.view_holiday %}<li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'hr:holiday_list' %}">{% icon "calendar-heart" 16 %}{% translate "Public holidays" %}</a></li>{% endif %}
+        {% if perms.hr.view_leavetype %}<li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'hr:leavetype_list' %}">{% icon "tags" 16 %}{% translate "Leave types" %}</a></li>{% endif %}
+      </ul></div>
+    <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Departments" %}</h2></div>
+      <table class="table table-dense"><tbody>{% for d in departments %}<tr><td>{{ d.name }}</td><td class="num">{{ d.n }}</td></tr>{% empty %}<tr><td class="text-muted">{% translate "No departments yet." %}</td></tr>{% endfor %}</tbody></table></div>
+  </div>
 </div>
 {% endblock %}

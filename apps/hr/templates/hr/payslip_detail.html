@@ -1,0 +1,37 @@
+{% extends "core/crud/detail.html" %}{% load i18n %}
+{% block detail_body %}
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+  <div class="card min-w-0">
+    <div class="card-header"><h2 class="card-title"><a class="link" href="{% url 'hr:employee_detail' object.employee_id %}">{{ object.employee }}</a></h2>
+      <span class="flex items-center gap-3"><a class="link text-sm num" href="{% url 'hr:payroll_detail' object.run_id %}">{{ object.run.number }}</a>{% status_badge object.run.status object.run.get_status_display %}
+      {% if perms.hr.print_payslip %}<a class="btn-ghost btn-sm" href="{% url 'hr:payslip_pdf' object.pk %}" target="_blank">{% icon "printer" 16 %}{% translate "Print" %}</a>{% endif %}</span></div>
+    <div class="grid sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-line">
+      <table class="table table-dense"><thead><tr><th>{% translate "Earnings" %}</th><th class="num"></th></tr></thead><tbody>
+        <tr><td>{% translate "Basic salary" %}</td><td class="num">{{ object.basic|money }}</td></tr>
+        <tr><td>{% translate "Housing allowance" %}</td><td class="num">{{ object.housing|money }}</td></tr>
+        <tr><td>{% translate "Transport allowance" %}</td><td class="num">{{ object.transport|money }}</td></tr>
+        <tr><td>{% translate "Other allowances" %}</td><td class="num">{{ object.other_allowance|money }}</td></tr>
+        <tr><td>{% translate "Overtime" %} <span class="text-xs text-muted num">({{ object.overtime_hours }} h)</span></td><td class="num">{{ object.overtime_amount|money }}</td></tr>
+        <tr><td>{% translate "Commission" %}</td><td class="num">{{ object.commission|money }}</td></tr>
+        <tr><td>{% translate "Bonus" %}</td><td class="num">{{ object.bonus|money }}</td></tr>
+        <tr class="font-semibold"><td>{% translate "Gross" %}</td><td class="num">{{ object.gross|money }}</td></tr></tbody></table>
+      <table class="table table-dense"><thead><tr><th>{% translate "Deductions" %}</th><th class="num"></th></tr></thead><tbody>
+        <tr><td>{% translate "Absence and unpaid days" %} <span class="text-xs text-muted num">({{ object.absent_days }} + {{ object.unpaid_leave_days }})</span></td><td class="num">{{ object.absence_deduction|money }}</td></tr>
+        <tr><td>{% translate "GOSI (employee)" %}</td><td class="num">{{ object.gosi_employee|money }}</td></tr>
+        <tr><td>{% translate "Other deductions" %}</td><td class="num">{{ object.other_deduction|money }}</td></tr>
+        <tr class="font-semibold"><td>{% translate "Total deductions" %}</td><td class="num">{{ object.deductions|money }}</td></tr></tbody></table>
+    </div>
+    <div class="px-4 py-3 border-t border-line flex items-center justify-between"><span class="text-sm text-muted flex flex-wrap gap-x-4"><span class="inline-flex gap-1">{% translate "Payable days" %} <span class="num">{{ object.worked_days }}/{{ object.days_in_month }}</span></span><span class="inline-flex gap-1">{% translate "Late minutes" %} <span class="num">{{ object.late_minutes }}</span></span><span class="inline-flex gap-1">{% translate "Employer GOSI" %} <span class="num">{{ object.gosi_employer|money }}</span></span></span>
+      <span class="text-lg font-semibold inline-flex gap-2">{% translate "Net pay" %} <span class="num">{{ object.net|money }}</span></span></div>
+  </div>
+  <div class="space-y-6">
+    {% if form and perms.hr.change_payslip %}<form method="post" action="{% url 'hr:payslip_adjust' object.pk %}" class="card" novalidate>{% csrf_token %}
+      <div class="card-header"><h2 class="card-title">{% translate "Adjust" %}</h2></div>
+      <div class="card-body grid gap-4">{% field form.overtime_hours %}{% field form.bonus %}{% field form.other_deduction %}{% field form.note %}</div>
+      <div class="px-4 py-3 border-t border-line flex justify-end"><button class="btn-primary">{% icon "check" 16 %}{% translate "Save" %}</button></div></form>
+    {% elif object.note %}<div class="card"><div class="card-body text-sm">{{ object.note }}</div></div>{% endif %}
+    {% if commissions %}<div class="card"><div class="card-header"><h2 class="card-title">{% translate "Commission lines" %}</h2></div>
+      <table class="table table-dense"><tbody>{% for c in commissions %}<tr><td class="num">{{ c.invoice.number }}</td><td class="max-w-40 truncate">{{ c.charge }}</td><td class="num">{{ c.amount|money }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

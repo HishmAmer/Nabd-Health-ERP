@@ -1,0 +1,9 @@
+{% extends "core/crud/list.html" %}{% load i18n %}
+{% block extra_actions %}
+  {% if perms.hr.add_attendance %}
+  <form method="post" action="{% url 'hr:attendance_close' %}" class="flex items-center gap-2" data-confirm="{% translate 'Mark staff with no record on this day as absent, off or on a holiday?' %}">{% csrf_token %}
+    <input type="date" name="date" class="input w-40" aria-label="{% translate 'Day' %}" required>
+    <button class="btn-secondary">{% icon "calendar-x" 16 %}{% translate "Close day" %}</button></form>
+  <a class="btn-secondary" href="{% url 'hr:attendance_import' %}">{% icon "upload" 16 %}{% translate "Import" %}</a>
+  {% endif %}
+{% endblock %}

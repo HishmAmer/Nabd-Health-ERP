@@ -1,0 +1,28 @@
+{% extends "core/crud/detail.html" %}{% load i18n %}
+{% block detail_body %}
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+  <div class="card min-w-0"><div class="card-body"><dl class="dl">
+    {% for label, value in fields %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+  </dl></div></div>
+  <div class="space-y-6">
+    <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Current shift" %}</h2>
+      {% if perms.hr.add_shiftassignment %}<a class="link text-sm" href="{% url 'hr:assignment_create' %}?employee={{ object.pk }}">{% translate "Assign" %}</a>{% endif %}</div>
+      {% if assignment %}<p class="px-4 py-3 text-sm">{{ assignment.shift }} · <span class="num">{{ assignment.shift.start_time|time:"H:i" }}–{{ assignment.shift.end_time|time:"H:i" }}</span></p>
+      {% else %}<p class="px-4 py-3 text-sm text-muted">{% translate "No shift assigned." %}</p>{% endif %}</div>
+    <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Leave balance" %}</h2></div>{% include "hr/_balances.html" %}</div>
+  </div>
+</div>
+<div class="grid gap-6 lg:grid-cols-2 mt-6">
+  <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Recent attendance" %}</h2><a class="link text-sm" href="{% url 'hr:attendance_list' %}?q={{ object.number }}">{% translate "All" %}</a></div>
+    {% if recent_attendance %}<table class="table table-dense"><tbody>{% for a in recent_attendance %}<tr><td class="num">{{ a.date|date:"Y-m-d" }}</td><td class="num">{{ a.check_in|time:"H:i"|default:"—" }} – {{ a.check_out|time:"H:i"|default:"—" }}</td><td>{% status_badge a.status a.get_status_display %}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="px-4 py-6 text-sm text-muted">{% translate "No attendance yet." %}</p>{% endif %}</div>
+  <div class="space-y-6">
+    <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Leave requests" %}</h2></div>
+      {% if leaves %}<table class="table table-dense"><tbody>{% for r in leaves %}<tr><td><a class="link num" href="{% url 'hr:leaverequest_detail' r.pk %}">{{ r.number }}</a></td><td>{{ r.leave_type }}</td><td class="num">{{ r.start_date|date:"Y-m-d" }}</td><td class="num">{{ r.days }}</td><td>{% status_badge r.status r.get_status_display %}</td></tr>{% endfor %}</tbody></table>
+      {% else %}<p class="px-4 py-6 text-sm text-muted">{% translate "No leave requests." %}</p>{% endif %}</div>
+    {% if perms.hr.view_payslip %}<div class="card"><div class="card-header"><h2 class="card-title">{% translate "Payslips" %}</h2></div>
+      {% if payslips %}<table class="table table-dense"><tbody>{% for s in payslips %}<tr><td><a class="link num" href="{% url 'hr:payslip_detail' s.pk %}">{{ s.run.period }}</a></td><td class="num">{{ s.net|money }}</td><td>{% status_badge s.run.status s.run.get_status_display %}</td></tr>{% endfor %}</tbody></table>
+      {% else %}<p class="px-4 py-6 text-sm text-muted">{% translate "No payslips yet." %}</p>{% endif %}</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

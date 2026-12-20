@@ -1,0 +1,27 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Import attendance" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div>
+  <a href="{% url 'hr:attendance_list' %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-1">{% icon "chevron-left" 14 %}{% translate "Attendance" %}</a>
+  <h1 class="page-title">{% translate "Import attendance" %}</h1></div>
+  <a class="btn-secondary" href="?sample=1">{% icon "download" 16 %}{% translate "Sample file" %}</a></div>
+<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+  <form method="post" enctype="multipart/form-data" class="card" novalidate>{% csrf_token %}
+    <div class="card-body space-y-4">
+      {% if form.non_field_errors %}<div class="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">{{ form.non_field_errors.0 }}</div>{% endif %}
+      {% field form.file %}</div>
+    <div class="px-4 py-3 border-t border-line flex justify-end"><button class="btn-primary">{% icon "upload" 16 %}{% translate "Import" %}</button></div>
+  </form>
+  <div class="card"><div class="card-header"><h2 class="card-title">{% translate "File layout" %}</h2></div>
+    <div class="card-body text-sm space-y-3">
+      <div><p class="font-medium">{% translate "Daily rows" %}</p><code class="ltr block text-xs bg-page rounded px-2 py-1 mt-1" dir="ltr">employee,date,check_in,check_out</code></div>
+      <div><p class="font-medium">{% translate "Device punches" %}</p><code class="ltr block text-xs bg-page rounded px-2 py-1 mt-1" dir="ltr">employee,timestamp</code>
+        <p class="text-muted mt-1">{% translate "The first punch of the day is the check-in and the last is the check-out." %}</p></div>
+      <p class="text-muted">{% translate "Employee is the employee number or ID number. Existing days are updated." %}</p></div></div>
+</div>
+{% if result %}<div class="card mt-6"><div class="card-header"><h2 class="card-title">{% translate "Result" %}</h2>
+  <span class="text-sm num">{% blocktranslate with c=result.created u=result.updated %}{{ c }} added · {{ u }} updated{% endblocktranslate %}</span></div>
+  {% if result.errors %}<div class="overflow-x-auto"><table class="table table-dense"><thead><tr><th class="num">{% translate "Row" %}</th><th>{% translate "Problem" %}</th></tr></thead>
+  <tbody>{% for n, msg in result.errors|slice:":200" %}<tr><td class="num">{{ n }}</td><td class="text-danger">{{ msg }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="px-4 py-4 text-sm text-success">{% translate "All rows were read." %}</p>{% endif %}</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,3 @@
+{% load i18n %}<div class="overflow-x-auto"><table class="table table-dense"><thead><tr><th>{% translate "Leave type" %}</th><th class="num">{% translate "Entitled" %}</th><th class="num">{% translate "Used" %}</th><th class="num">{% translate "Pending" %}</th><th class="num">{% translate "Left" %}</th></tr></thead>
+<tbody>{% for b in balances %}<tr><td>{{ b.type }}</td><td class="num">{{ b.entitled|default:"—" }}</td><td class="num">{{ b.used }}</td><td class="num">{{ b.pending }}</td>
+<td class="num font-medium">{% if b.remaining is None %}—{% else %}{{ b.remaining }}{% endif %}</td></tr>{% endfor %}</tbody></table></div>

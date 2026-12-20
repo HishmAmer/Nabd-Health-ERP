@@ -1,0 +1,35 @@
+{% extends "core/pdf/base.html" %}{% load i18n %}
+{% block style %}.slip { page-break-after: always; } .slip:last-child { page-break-after: auto; }
+.cols { display: flex; gap: 16px; } .cols > table { flex: 1; } .net { margin-top: 12px; padding: 8px 10px; background: #E6F2F1; display: flex; justify-content: space-between; font-weight: 600; font-size: 12pt; }
+.sign { margin-top: 30px; display: flex; justify-content: space-between; } .sign div { width: 40%; border-top: 1px solid #5B6B76; padding-top: 4px; text-align: center; color: #5B6B76; }{% endblock %}
+{% block head_right %}<div><b>{% translate "Payslip" %}</b></div>{% if slips|length == 1 %}<div class="ltr">{{ slips.0.run.period }}</div>{% endif %}{% endblock %}
+{% block content %}{% for s in slips %}<div class="slip">
+  <h1>{{ s.employee.name_ar }}{% if s.employee.name_en %} · <span class="ltr">{{ s.employee.name_en }}</span>{% endif %}</h1>
+  <div class="grid">
+    <div><span class="muted">{% translate "Employee number" %}:</span> <span class="ltr">{{ s.employee.number }}</span></div>
+    <div><span class="muted">{% translate "Month" %}:</span> <span class="ltr">{{ s.run.period }}</span></div>
+    <div><span class="muted">{% translate "Department" %}:</span> {{ s.employee.department|default:"—" }}</div>
+    <div><span class="muted">{% translate "Job title" %}:</span> {{ s.employee.job_title|default:"—" }}</div>
+    <div><span class="muted">{% translate "IBAN" %}:</span> <span class="ltr">{{ s.employee.bank_iban|default:"—" }}</span></div>
+    <div><span class="muted">{% translate "Payable days" %}:</span> <span class="ltr">{{ s.worked_days }}/{{ s.days_in_month }}</span></div>
+  </div>
+  <div class="cols">
+    <table><tr><th colspan="2">{% translate "Earnings" %}</th></tr>
+      <tr><td>{% translate "Basic salary" %}</td><td class="num">{{ s.basic|money }}</td></tr>
+      <tr><td>{% translate "Housing allowance" %}</td><td class="num">{{ s.housing|money }}</td></tr>
+      <tr><td>{% translate "Transport allowance" %}</td><td class="num">{{ s.transport|money }}</td></tr>
+      {% if s.other_allowance %}<tr><td>{% translate "Other allowances" %}</td><td class="num">{{ s.other_allowance|money }}</td></tr>{% endif %}
+      {% if s.overtime_amount %}<tr><td>{% translate "Overtime" %} (<span class="ltr">{{ s.overtime_hours }} h</span>)</td><td class="num">{{ s.overtime_amount|money }}</td></tr>{% endif %}
+      {% if s.commission %}<tr><td>{% translate "Commission" %}</td><td class="num">{{ s.commission|money }}</td></tr>{% endif %}
+      {% if s.bonus %}<tr><td>{% translate "Bonus" %}</td><td class="num">{{ s.bonus|money }}</td></tr>{% endif %}
+      <tr style="font-weight:600"><td>{% translate "Gross" %}</td><td class="num">{{ s.gross|money }}</td></tr></table>
+    <table><tr><th colspan="2">{% translate "Deductions" %}</th></tr>
+      {% if s.absence_deduction %}<tr><td>{% translate "Absence and unpaid days" %}</td><td class="num">{{ s.absence_deduction|money }}</td></tr>{% endif %}
+      <tr><td>{% translate "GOSI (employee)" %}</td><td class="num">{{ s.gosi_employee|money }}</td></tr>
+      {% if s.other_deduction %}<tr><td>{% translate "Other deductions" %}</td><td class="num">{{ s.other_deduction|money }}</td></tr>{% endif %}
+      <tr style="font-weight:600"><td>{% translate "Total deductions" %}</td><td class="num">{{ s.deductions|money }}</td></tr></table>
+  </div>
+  <div class="net"><span>{% translate "Net pay" %}</span><span class="num">{{ s.net|money }}</span></div>
+  {% if s.note %}<p class="muted">{{ s.note }}</p>{% endif %}
+  <div class="sign"><div>{% translate "Prepared by" %}</div><div>{% translate "Employee" %}</div></div>
+</div>{% endfor %}{% endblock %}

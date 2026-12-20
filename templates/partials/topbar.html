@@ -47,6 +47,7 @@
         <div class="text-xs text-muted">{{ request.user.role_labels|join:"، " }}</div>
       </div>
       <a class="menu-item" href="{% url 'accounts:profile' %}">{% icon "user" 16 %}{% translate "My account" %}</a>
+      {% if request.user.employee %}<a class="menu-item" href="{% url 'hr:me' %}">{% icon "id-card" 16 %}{% translate "Leave and payslips" %}</a>{% endif %}
       <a class="menu-item" href="{% url 'mfa_index' %}">{% icon "shield-check" 16 %}{% translate "Two-factor authentication" %}</a>
       <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}
         <button class="menu-item">{% icon "log-out" 16 %}{% translate "Sign out" %}</button>

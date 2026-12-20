@@ -1,0 +1,42 @@
+{% extends "core/crud/detail.html" %}{% load i18n %}
+{% block detail_body %}
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
+  <div class="kpi"><p class="kpi-label">{% translate "Gross" %}</p><p class="kpi-value num">{{ object.gross|money }}</p><p class="text-xs text-muted mt-1"><span class="inline-flex gap-1">{% translate "Employees" %} <span class="num">{{ slips|length }}</span></span></p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Deductions" %}</p><p class="kpi-value num">{{ object.deductions|money }}</p><p class="text-xs text-muted mt-1 flex flex-wrap gap-x-3"><span class="inline-flex gap-1">{% translate "GOSI" %} <span class="num">{{ sums.gosi|money }}</span></span><span class="inline-flex gap-1">{% translate "Absence" %} <span class="num">{{ sums.absence|money }}</span></span></p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Net pay" %}</p><p class="kpi-value num">{{ object.net|money }}</p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Employer GOSI" %}</p><p class="kpi-value num">{{ object.employer_gosi|money }}</p><p class="text-xs text-muted mt-1"><span class="inline-flex gap-1">{% translate "Commission" %} <span class="num">{{ sums.commission|money }}</span></span></p></div>
+</div>
+<div class="card mb-6"><div class="px-4 py-3 flex flex-wrap items-center gap-2">
+  <div class="flex flex-wrap gap-2 me-auto text-sm text-muted">
+    <span class="num">{{ object.period }}</span> · {{ object.branch }}
+    {% if object.approved_by %}· {% translate "Approved by" %} {{ object.approved_by }} <span class="num">{{ object.approved_at|date:"Y-m-d" }}</span>{% endif %}
+    {% if object.entry %}· <a class="link num" href="{% url 'finance:journal_detail' object.entry_id %}">{{ object.entry.number }}</a>{% endif %}
+    {% if object.payment_entry %}· <a class="link num" href="{% url 'finance:journal_detail' object.payment_entry_id %}">{{ object.payment_entry.number }}</a>{% endif %}
+  </div>
+  {% if perms.hr.print_payrollrun %}
+    <a class="btn-ghost" href="{% url 'hr:payroll_export' object.pk 'register' %}" target="_blank">{% icon "file-text" 16 %}{% translate "Register" %}</a>
+    <a class="btn-ghost" href="{% url 'hr:payroll_export' object.pk 'payslips' %}" target="_blank">{% icon "printer" 16 %}{% translate "Payslips" %}</a>
+    <a class="btn-ghost" href="{% url 'hr:payroll_export' object.pk 'xlsx' %}">{% icon "file-spreadsheet" 16 %}{% translate "Excel" %}</a>
+    {% if object.status != "draft" %}<a class="btn-ghost" href="{% url 'hr:payroll_export' object.pk 'bank' %}">{% icon "landmark" 16 %}{% translate "Bank file" %}</a>{% endif %}
+  {% endif %}
+  {% if object.status == "draft" %}
+    {% if perms.hr.change_payrollrun %}<form method="post" action="{% url 'hr:payroll_action' object.pk 'recalc' %}">{% csrf_token %}<button class="btn-secondary">{% icon "refresh-cw" 16 %}{% translate "Recalculate" %}</button></form>
+    <form method="post" action="{% url 'hr:payroll_action' object.pk 'cancel' %}" data-confirm="{% translate 'Cancel this payroll run?' %}" data-danger>{% csrf_token %}<button class="btn-ghost text-danger">{% icon "ban" 16 %}{% translate "Cancel payroll" %}</button></form>{% endif %}
+    {% if perms.hr.approve_payrollrun %}<form method="post" action="{% url 'hr:payroll_action' object.pk 'approve' %}" data-confirm="{% translate 'Approve and post the payroll entry? Payslips can no longer be edited.' %}">{% csrf_token %}<button class="btn-primary">{% icon "check" 16 %}{% translate "Approve" %}</button></form>{% endif %}
+  {% elif object.status == "approved" %}
+    {% if perms.hr.approve_payrollrun %}<form method="post" action="{% url 'hr:payroll_action' object.pk 'cancel' %}" data-confirm="{% translate 'Cancel the payroll and reverse its entry?' %}" data-danger>{% csrf_token %}<button class="btn-ghost text-danger">{% icon "ban" 16 %}{% translate "Cancel payroll" %}</button></form>{% endif %}
+    {% if perms.finance.add_journalentry %}<form method="post" action="{% url 'hr:payroll_action' object.pk 'pay' %}" class="flex items-end gap-2" data-confirm="{% translate 'Record the salary payment?' %}">{% csrf_token %}
+      <div class="w-36">{% field pay_form.account %}</div><div class="w-44">{% field pay_form.reference %}</div><button class="btn-primary">{% icon "banknote" 16 %}{% translate "Mark paid" %}</button></form>{% endif %}
+  {% endif %}
+</div></div>
+<div class="card"><div class="overflow-x-auto max-h-[70vh]"><table class="table table-dense">
+  <thead class="sticky top-0 bg-surface"><tr><th>{% translate "Employee" %}</th><th class="num">{% translate "Days" %}</th><th class="num">{% translate "Basic" %}</th><th class="num">{% translate "Allowances" %}</th><th class="num">{% translate "Overtime" %}</th><th class="num">{% translate "Commission" %}</th><th class="num">{% translate "Bonus" %}</th><th class="num">{% translate "Absence" %}</th><th class="num">{% translate "GOSI" %}</th><th class="num">{% translate "Other" %}</th><th class="num">{% translate "Net" %}</th></tr></thead>
+  <tbody>{% for s in slips %}<tr>
+    <td><a class="link" href="{% url 'hr:payslip_detail' s.pk %}">{{ s.employee }}</a><div class="text-xs text-muted num">{{ s.employee.number }}</div></td>
+    <td class="num">{{ s.worked_days }}</td><td class="num">{{ s.basic|money }}</td><td class="num">{{ s.housing|add:s.transport|add:s.other_allowance|money }}</td>
+    <td class="num">{% if s.overtime_amount %}{{ s.overtime_amount|money }}{% endif %}</td><td class="num">{% if s.commission %}{{ s.commission|money }}{% endif %}</td><td class="num">{% if s.bonus %}{{ s.bonus|money }}{% endif %}</td>
+    <td class="num {% if s.absence_deduction %}text-danger{% endif %}">{% if s.absence_deduction %}{{ s.absence_deduction|money }}{% endif %}</td><td class="num">{% if s.gosi_employee %}{{ s.gosi_employee|money }}{% endif %}</td><td class="num">{% if s.other_deduction %}{{ s.other_deduction|money }}{% endif %}</td>
+    <td class="num font-semibold">{{ s.net|money }}</td></tr>{% endfor %}</tbody>
+  <tfoot><tr class="font-semibold"><td class="px-3 py-2">{% translate "Total" %}</td><td></td><td class="num px-3">{{ sums.basic|money }}</td><td class="num px-3">{{ sums.allowances|money }}</td><td class="num px-3">{{ sums.overtime|money }}</td><td class="num px-3">{{ sums.commission|money }}</td><td class="num px-3">{{ sums.bonus|money }}</td><td class="num px-3">{{ sums.absence|money }}</td><td class="num px-3">{{ sums.gosi|money }}</td><td class="num px-3">{{ sums.other|money }}</td><td class="num px-3">{{ object.net|money }}</td></tr></tfoot>
+</table></div></div>
+{% endblock %}

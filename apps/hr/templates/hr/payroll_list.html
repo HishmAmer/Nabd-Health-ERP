@@ -1,0 +1,5 @@
+{% extends "core/crud/list.html" %}{% load i18n %}
+{% block extra_actions %}
+  {% if perms.hr.view_payslip %}<a class="btn-secondary" href="{% url 'hr:payslip_list' %}">{% icon "receipt" 16 %}{% translate "Payslips" %}</a>{% endif %}
+  {% if perms.hr.add_payrollrun %}<a class="btn-primary" href="{% url 'hr:payroll_generate' %}">{% icon "plus" 16 %}{% translate "Run payroll" %}</a>{% endif %}
+{% endblock %}
