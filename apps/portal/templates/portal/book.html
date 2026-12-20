@@ -1,0 +1,20 @@
+{% extends "portal/base.html" %}{% load i18n %}
+{% block title %}{% translate "Book an appointment" %}{% endblock %}
+{% block content %}
+<a href="{% url 'portal:appointments' %}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-1">{% icon "chevron-left" 14 %}{% translate "Appointments" %}</a>
+<h1 class="page-title mb-6">{% translate "Book an appointment" %}</h1>
+<div class="card"><div class="card-body space-y-5">
+  <form method="get" class="grid gap-4 sm:grid-cols-2">
+    <div><label class="label" for="clinic">{% translate "Clinic" %}</label>
+      <select id="clinic" name="clinic" class="select" onchange="this.form.submit()"><option value="">{% translate "Choose a clinic" %}</option>
+        {% for c in clinics %}<option value="{{ c.pk }}" {% if clinic and c.pk == clinic.pk %}selected{% endif %}>{{ c.name }} · {{ c.branch }}</option>{% endfor %}</select></div>
+    {% if clinic %}<div><label class="label" for="doctor">{% translate "Doctor" %}</label>
+      <select id="doctor" name="doctor" class="select" onchange="this.form.submit()"><option value="">{% translate "Choose a doctor" %}</option>
+        {% for d in doctors %}<option value="{{ d.pk }}" {% if doctor and d.pk == doctor.pk %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></div>{% endif %}
+  </form>
+  {% if doctor %}<div><label class="label" for="day">{% translate "Day" %}</label>
+    <input id="day" type="date" class="input max-w-xs" name="date" min="{{ today|date:'Y-m-d' }}" max="{{ last_day|date:'Y-m-d' }}" value="{{ today|date:'Y-m-d' }}"
+      hx-get="{% url 'portal:slots' %}?clinic={{ clinic.pk }}&doctor={{ doctor.pk }}" hx-trigger="load, change" hx-target="#slots" hx-include="this"></div>
+  <div id="slots" aria-live="polite"><div class="grid grid-cols-3 sm:grid-cols-6 gap-2">{% for i in "123456" %}<div class="skeleton h-9"></div>{% endfor %}</div></div>{% endif %}
+</div></div>
+{% endblock %}

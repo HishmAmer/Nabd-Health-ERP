@@ -1,11 +1,14 @@
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 
 from apps.core.crud import Action, Column, Crud
 
+from .forms import MessageTemplateForm
 from .models import InAppNotification, Message, MessageTemplate
 from .services import deliver
 
@@ -22,7 +25,14 @@ def open_notification(request, pk):
     if not note.read_at:
         note.read_at = timezone.now()
         note.save(update_fields=["read_at"])
-    return redirect(note.url or "core:home")
+    local = note.url and url_has_allowed_host_and_scheme(note.url, allowed_hosts={request.get_host()})
+    return redirect(note.url if local else "notifications:all")
+
+
+@login_required
+def all_notifications(request):
+    page = Paginator(request.user.in_app_notifications.all(), 30).get_page(request.GET.get("page"))
+    return render(request, "notifications/all.html", {"page": page})
 
 
 @login_required
@@ -81,7 +91,8 @@ class MessageCrud(Crud):
 class MessageTemplateCrud(Crud):
     model = MessageTemplate
     namespace = "notifications"
-    fields = ["code", "channel", "subject_ar", "subject_en", "body_ar", "body_en", "is_active"]
+    form_class = MessageTemplateForm
+    detail_template = "notifications/template_detail.html"
     columns = [
         Column("code", link=True, ltr=True),
         Column("channel"),
@@ -91,3 +102,8 @@ class MessageTemplateCrud(Crud):
     search_fields = ["code", "body_ar", "body_en"]
     filters = ["channel", "is_active"]
     ordering = ["code"]
+
+    def extra_detail_context(self, request, obj):
+        from .services import SAMPLE_CONTEXT, render_text
+
+        return {"preview": [(lang, *render_text(obj, SAMPLE_CONTEXT, lang)) for lang in ("ar", "en")]}

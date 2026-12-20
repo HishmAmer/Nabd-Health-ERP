@@ -1,0 +1,9 @@
+{% extends "core/pdf/base.html" %}{% load i18n %}
+{% block page_size %}A4 landscape{% endblock %}
+{% block style %}td, th { font-size: 8pt; padding: 4px; }{% endblock %}
+{% block head_right %}<div><b>{% translate "Asset register" %}</b></div><div class="ltr">{{ as_of|date:"Y-m-d" }}</div>{% endblock %}
+{% block content %}
+<table><thead><tr><th>{% translate "Number" %}</th><th>{% translate "Name" %}</th><th>{% translate "Category" %}</th><th>{% translate "Location" %}</th><th>{% translate "Serial number" %}</th><th>{% translate "In service from" %}</th><th class="num">{% translate "Cost" %}</th><th class="num">{% translate "Accumulated depreciation" %}</th><th class="num">{% translate "Book value" %}</th><th>{% translate "Status" %}</th></tr></thead>
+<tbody>{% for a in assets %}<tr><td class="ltr">{{ a.number }}</td><td>{{ a.name_ar }}</td><td>{{ a.category }}</td><td>{{ a.clinic|default:"" }}</td><td class="ltr">{{ a.serial_no }}</td><td class="ltr">{{ a.in_service_date|date:"Y-m-d" }}</td><td class="num">{{ a.cost|money }}</td><td class="num">{{ a.accumulated_depreciation|money }}</td><td class="num">{{ a.book_value|money }}</td><td>{{ a.get_status_display }}</td></tr>
+{% empty %}<tr><td colspan="10" class="muted">{% translate "No assets." %}</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

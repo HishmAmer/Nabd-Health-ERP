@@ -1,0 +1,24 @@
+{% extends "core/crud/detail.html" %}{% load i18n %}
+{% block detail_body %}
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+  <div class="card min-w-0"><div class="card-body"><dl class="dl">
+    <div><dt>{% translate "Asset" %}</dt><dd><a class="link" href="{% url 'assets:asset_detail' object.asset_id %}">{{ object.asset }}</a> {% status_badge object.asset.status object.asset.get_status_display %}</dd></div>
+    <div><dt>{% translate "Type" %}</dt><dd>{{ object.get_kind_display }} · {{ object.get_priority_display }}</dd></div>
+    <div><dt>{% translate "Problem or task" %}</dt><dd>{{ object.description|linebreaksbr }}</dd></div>
+    <div><dt>{% translate "Reported" %}</dt><dd><span class="num">{{ object.created_at|date:"Y-m-d H:i" }}</span>{% if object.reported_by %} · {{ object.reported_by }}{% endif %}</dd></div>
+    {% if object.scheduled_for %}<div><dt>{% translate "Scheduled for" %}</dt><dd class="num">{{ object.scheduled_for|date:"Y-m-d" }}</dd></div>{% endif %}
+    <div><dt>{% translate "Technician or company" %}</dt><dd>{{ object.assigned_to|default:object.vendor|default:"—" }}</dd></div>
+    <div><dt>{% translate "Asset out of service" %}</dt><dd>{% if object.takes_out_of_service %}{% translate "Yes" %}{% if object.downtime_hours is not None %} · <span class="num">{{ object.downtime_hours }}</span> {% translate "hours" %}{% endif %}{% else %}{% translate "No" %}{% endif %}</dd></div>
+    {% if object.status == "done" %}<div><dt>{% translate "Work done" %}</dt><dd>{{ object.resolution|linebreaksbr }}</dd></div>
+    <div><dt>{% translate "Cost" %}</dt><dd><span class="num">{{ object.cost|money }}</span>{% if object.entry %} · <a class="link num" href="{% url 'finance:journal_detail' object.entry_id %}">{{ object.entry.number }}</a>{% endif %}</dd></div>{% endif %}
+  </dl></div>
+  {% if object.is_open and perms.assets.change_maintenanceticket %}<div class="px-4 py-3 border-t border-line flex flex-wrap justify-end gap-2">
+    <form method="post" action="{% url 'assets:ticket_action' object.pk 'cancel' %}" data-confirm="{% translate 'Cancel this ticket?' %}">{% csrf_token %}<button class="btn-ghost text-danger">{% icon "ban" 16 %}{% translate "Cancel ticket" %}</button></form>
+    {% if object.status == "open" %}<form method="post" action="{% url 'assets:ticket_action' object.pk 'start' %}">{% csrf_token %}<button class="btn-secondary">{% icon "play" 16 %}{% translate "Start work" %}</button></form>{% endif %}
+  </div>{% endif %}</div>
+  {% if object.is_open and perms.assets.change_maintenanceticket %}<form method="post" action="{% url 'assets:ticket_action' object.pk 'complete' %}" class="card" novalidate>{% csrf_token %}
+    <div class="card-header"><h2 class="card-title">{% translate "Close ticket" %}</h2></div>
+    <div class="card-body grid gap-4">{% field complete_form.resolution %}<div class="grid grid-cols-2 gap-4">{% field complete_form.cost %}{% field complete_form.paid_from %}</div></div>
+    <div class="px-4 py-3 border-t border-line flex justify-end"><button class="btn-primary">{% icon "check" 16 %}{% translate "Close" %}</button></div></form>{% endif %}
+</div>
+{% endblock %}

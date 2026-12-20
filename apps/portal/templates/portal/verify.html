@@ -1,0 +1,13 @@
+{% extends "layouts/auth.html" %}{% load i18n %}
+{% block title %}{% translate "Enter code" %}{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold">{% translate "Enter code" %}</h1>
+<p class="text-sm text-muted mt-1 mb-6">{% if hint %}{% blocktranslate %}If your details match our records, a 6-digit code was sent to the number ending <span dir="ltr">{{ hint }}</span>.{% endblocktranslate %}{% endif %}
+  {% blocktranslate %}It is valid for {{ ttl }} minutes.{% endblocktranslate %}</p>
+<form method="post" class="space-y-4" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">{{ form.non_field_errors.0 }}</div>{% endif %}
+  {% field form.code %}
+  <button class="btn-primary w-full justify-center">{% translate "Sign in" %}</button>
+</form>
+<a class="link text-sm mt-6 inline-block" href="{% url 'portal:login' %}">{% translate "Send a new code" %}</a>
+{% endblock %}

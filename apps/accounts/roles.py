@@ -34,6 +34,7 @@ ROLE_GRANTS = {
         "inventory.purchaserequest:p",
         "hr.leaverequest:p",
         "hr.payrollrun:p",
+        "assets.*:vac",
         "finance.fiscalperiod:vacp",
         "notifications.messagetemplate:vac",
         "reports.reportaccess:v",
@@ -106,7 +107,9 @@ ROLE_GRANTS = {
         "inventory.*:vacr",
         "inventory.stockcount:p",
         "inventory.stocktransfer:p",
-        "assets.asset:v",
+        "assets.asset:vac",
+        "assets.assetcategory:v",
+        "assets.maintenanceticket:vac",
     ],
     "accountant": [
         "finance.*:vacpr",
@@ -119,6 +122,7 @@ ROLE_GRANTS = {
         "hr.payslip:vr",
         "hr.commission:v",
         "assets.*:vr",
+        "assets.asset:p",
         "assets.depreciationentry:vac",
         "reports.reportaccess:v",
         "patients.patient:v",
@@ -137,3 +141,7 @@ ROLE_GRANTS = {
         "pharmacy.dispense:v",
     ],
 }
+
+# Whoever works with equipment can report a fault; the storekeeper and manager handle the repair.
+for _role in ("doctor", "nurse", "reception", "lab_tech", "radiology_tech", "pharmacist", "cashier"):
+    ROLE_GRANTS[_role] += ["assets.asset:v", "assets.maintenanceticket:va"]

@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load i18n %}{% get_current_language as LANG %}
+{% block body_class %}bg-page{% endblock %}
+{% block body %}
+<header class="bg-surface border-b border-line">
+  <div class="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+    <a href="{% url 'portal:home' %}" class="flex items-center gap-2 text-primary min-w-0">{% include "partials/logo.html" with size=28 %}
+      <span class="text-ink min-w-0"><span class="block text-sm font-semibold leading-tight truncate">{{ clinic.name }}</span><span class="block text-xs text-muted">{% translate "Patient portal" %}</span></span></a>
+    <div class="flex items-center gap-1">
+      <form action="{% url 'set_language' %}" method="post">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="language" value="{% if LANG == 'ar' %}en{% else %}ar{% endif %}">
+        <button class="btn-icon text-sm font-medium" title="{% translate 'Language' %}">{% if LANG == 'ar' %}EN{% else %}ع{% endif %}</button></form>
+      {% if request.patient %}<form method="post" action="{% url 'portal:logout' %}">{% csrf_token %}<button class="btn-ghost btn-sm">{% icon "log-out" 16 %}<span class="hidden sm:inline">{% translate "Sign out" %}</span></button></form>{% endif %}
+    </div>
+  </div>
+  {% if request.patient %}{% url 'portal:home' as u_home %}{% url 'portal:appointments' as u_appt %}{% url 'portal:results' as u_res %}{% url 'portal:invoices' as u_inv %}{% url 'portal:prescriptions' as u_rx %}
+  <nav class="max-w-4xl mx-auto px-2 flex gap-1 overflow-x-auto text-sm" aria-label="{% translate 'Portal' %}">
+    <a href="{{ u_home }}" class="px-3 py-2.5 border-b-2 whitespace-nowrap {% if request.path == u_home %}border-primary text-primary font-medium{% else %}border-transparent text-muted hover:text-ink{% endif %}">{% translate "Home" %}</a>
+    <a href="{{ u_appt }}" class="px-3 py-2.5 border-b-2 whitespace-nowrap {% if u_appt in request.path %}border-primary text-primary font-medium{% else %}border-transparent text-muted hover:text-ink{% endif %}">{% translate "Appointments" %}</a>
+    <a href="{{ u_res }}" class="px-3 py-2.5 border-b-2 whitespace-nowrap {% if u_res in request.path %}border-primary text-primary font-medium{% else %}border-transparent text-muted hover:text-ink{% endif %}">{% translate "Results" %}</a>
+    <a href="{{ u_rx }}" class="px-3 py-2.5 border-b-2 whitespace-nowrap {% if u_rx in request.path %}border-primary text-primary font-medium{% else %}border-transparent text-muted hover:text-ink{% endif %}">{% translate "Prescriptions" %}</a>
+    <a href="{{ u_inv }}" class="px-3 py-2.5 border-b-2 whitespace-nowrap {% if u_inv in request.path %}border-primary text-primary font-medium{% else %}border-transparent text-muted hover:text-ink{% endif %}">{% translate "Invoices" %}</a>
+  </nav>{% endif %}
+</header>
+<main class="max-w-4xl mx-auto px-4 py-6">{% block content %}{% endblock %}</main>
+<footer class="max-w-4xl mx-auto px-4 pb-8 text-xs text-muted">{{ clinic.name }}{% if clinic.phone %} · <span dir="ltr">{{ clinic.phone }}</span>{% endif %}</footer>
+{% endblock %}

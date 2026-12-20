@@ -1,0 +1,11 @@
+{% extends "portal/base.html" %}{% load i18n %}
+{% block title %}{% translate "Invoices" %}{% endblock %}
+{% block content %}
+<h1 class="page-title mb-6">{% translate "Invoices" %}</h1>
+<div class="card">{% if invoices %}<div class="overflow-x-auto"><table class="table">
+  <thead><tr><th>{% translate "Invoice" %}</th><th>{% translate "Date" %}</th><th class="num">{% translate "Your share" %}</th><th class="num">{% translate "Balance" %}</th><th>{% translate "Status" %}</th><th></th></tr></thead>
+  <tbody>{% for i in invoices %}<tr><td class="num">{{ i.number }}</td><td class="num">{{ i.issued_at|date:"Y-m-d" }}</td><td class="num">{{ i.patient_share|money }}</td>
+    <td class="num {% if i.balance > 0 %}text-danger font-medium{% endif %}">{{ i.balance|money }}</td><td>{% status_badge i.status i.get_status_display %}</td>
+    <td><a class="btn-ghost btn-sm" href="{% url 'portal:invoice_pdf' i.pk %}" target="_blank">{% icon "download" 16 %}<span class="hidden sm:inline">PDF</span></a></td></tr>{% endfor %}</tbody></table></div>
+  {% else %}{% translate "No invoices" as t %}{% include "core/partials/empty.html" with title=t icon="receipt" %}{% endif %}</div>
+{% endblock %}

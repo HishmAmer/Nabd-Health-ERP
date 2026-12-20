@@ -1,0 +1,17 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Notifications" %}{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">{% translate "Notifications" %}</h1></div>
+  <form method="post" action="{% url 'notifications:mark_all_read' %}" hx-post="{% url 'notifications:mark_all_read' %}" hx-swap="none" hx-on::after-request="location.reload()">{% csrf_token %}<button class="btn-secondary">{% icon "check-check" 16 %}{% translate "Mark all read" %}</button></form></div>
+<div class="card max-w-3xl">
+  {% for n in page %}<a href="{% url 'notifications:open' n.pk %}" class="flex gap-3 px-4 py-3 hover:bg-page border-b border-line last:border-0">
+    <span class="mt-1.5 h-2 w-2 rounded-full shrink-0 {% if n.read_at %}bg-line{% elif n.level == 'critical' or n.level == 'error' or n.level == 'danger' %}bg-danger{% elif n.level == 'warning' %}bg-warning{% else %}bg-primary{% endif %}"></span>
+    <span class="min-w-0 flex-1"><span class="block text-sm {% if not n.read_at %}font-medium{% endif %}">{{ n.title }}</span>
+      {% if n.body %}<span class="block text-sm text-muted">{{ n.body }}</span>{% endif %}</span>
+    <span class="text-xs text-muted num whitespace-nowrap">{{ n.created_at|date:"Y-m-d H:i" }}</span></a>
+  {% empty %}{% translate "You're all caught up." as t %}{% include "core/partials/empty.html" with title=t icon="bell" %}{% endfor %}
+</div>
+{% if page.has_other_pages %}<div class="flex justify-center gap-2 mt-4 max-w-3xl">
+  {% if page.has_previous %}<a class="btn-secondary btn-sm" href="?page={{ page.previous_page_number }}">{% translate "Newer" %}</a>{% endif %}
+  {% if page.has_next %}<a class="btn-secondary btn-sm" href="?page={{ page.next_page_number }}">{% translate "Older" %}</a>{% endif %}</div>{% endif %}
+{% endblock %}

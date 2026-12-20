@@ -5,7 +5,7 @@
 </div>
 {% for n in items %}
   <a href="{% url 'notifications:open' n.pk %}" class="flex gap-2.5 px-3 py-2.5 hover:bg-page border-b border-line last:border-0">
-    <span class="mt-1.5 h-2 w-2 rounded-full shrink-0 {% if n.read_at %}bg-transparent{% elif n.level == 'critical' or n.level == 'error' %}bg-danger{% else %}bg-primary{% endif %}"></span>
+    <span class="mt-1.5 h-2 w-2 rounded-full shrink-0 {% if n.read_at %}bg-transparent{% elif n.level == 'critical' or n.level == 'error' or n.level == 'danger' %}bg-danger{% else %}bg-primary{% endif %}"></span>
     <span class="min-w-0">
       <span class="block text-sm {% if not n.read_at %}font-medium{% endif %}">{{ n.title }}</span>
       {% if n.body %}<span class="block text-xs text-muted truncate">{{ n.body }}</span>{% endif %}
@@ -15,3 +15,4 @@
 {% empty %}
   <p class="px-4 py-8 text-center text-sm text-muted">{% translate "You're all caught up." %}</p>
 {% endfor %}
+{% if items %}<a href="{% url 'notifications:all' %}" class="block text-center text-xs link py-2 border-t border-line">{% translate "See all" %}</a>{% endif %}

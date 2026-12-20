@@ -87,6 +87,8 @@ STATUS_TONES = {
         "void",
         "terminated",
         "out_of_service",
+        "out_of_order",
+        "disposed",
         "refunded",
         "stat",
     },

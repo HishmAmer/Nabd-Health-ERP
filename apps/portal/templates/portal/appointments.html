@@ -1,0 +1,15 @@
+{% extends "portal/base.html" %}{% load i18n %}
+{% block title %}{% translate "Appointments" %}{% endblock %}
+{% block content %}
+<div class="flex items-end justify-between gap-3 mb-6"><h1 class="page-title">{% translate "Appointments" %}</h1>
+  <a class="btn-primary" href="{% url 'portal:book' %}">{% icon "calendar-plus" 16 %}{% translate "Book" %}</a></div>
+<div class="card mb-6"><div class="card-header"><h2 class="card-title">{% translate "Upcoming" %}</h2></div>
+  {% if upcoming %}<ul class="divide-y divide-line">{% for a in upcoming %}<li class="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div><p class="font-medium num">{{ a.start|date:"l Y-m-d" }} · {{ a.start|time:"H:i" }}</p><p class="text-sm text-muted">{{ a.doctor }} · {{ a.clinic }} · {{ a.branch }}</p></div>
+    {% if a.portal_can_cancel %}<form method="post" action="{% url 'portal:appointment_cancel' a.pk %}" data-confirm="{% translate 'Cancel this appointment?' %}" data-danger>{% csrf_token %}<button class="btn-ghost btn-sm text-danger">{% translate "Cancel appointment" %}</button></form>
+    {% else %}<span class="text-xs text-muted">{% blocktranslate with h=cancel_hours %}To cancel within {{ h }} hours, please call us.{% endblocktranslate %}</span>{% endif %}
+  </li>{% endfor %}</ul>
+  {% else %}{% translate "No upcoming appointments" as t %}{% include "core/partials/empty.html" with title=t icon="calendar" %}{% endif %}</div>
+{% if past %}<div class="card"><div class="card-header"><h2 class="card-title">{% translate "Earlier" %}</h2></div>
+  <table class="table table-dense"><tbody>{% for a in past %}<tr><td class="num">{{ a.start|date:"Y-m-d H:i" }}</td><td>{{ a.doctor }}</td><td class="hidden sm:table-cell">{{ a.clinic }}</td><td>{% status_badge a.status a.get_status_display %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% endblock %}

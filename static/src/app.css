@@ -32,6 +32,8 @@
   ::selection { background: rgb(var(--c-primary) / 0.2); }
   /* Numbers, codes and phone numbers stay left-to-right inside RTL text. */
   .ltr-inline, .num { direction: ltr; unicode-bidi: isolate; }
+  /* A block-level .num switches to LTR, which would also flip its alignment; keep it on the page's start side. */
+  [dir="rtl"] dd.num, [dir="rtl"] p.num, [dir="rtl"] div.num { text-align: right; }
   .num, td.num, th.num { font-variant-numeric: tabular-nums; }
   [dir="rtl"] .icon-dir { transform: scaleX(-1); }
 }
@@ -92,7 +94,8 @@
   .table tbody td { @apply px-3 h-11 border-b border-line align-middle; }
   .table tbody tr:last-child td { @apply border-b-0; }
   .table tbody tr:hover td { background: rgb(var(--c-primary) / 0.03); }
-  .table th.num, .table td.num { @apply text-end; }
+  .table th.num, .table td.num { @apply text-end whitespace-nowrap; }
+  .table td > .num { @apply whitespace-nowrap; }
   .table .sort-link { @apply inline-flex items-center gap-1 hover:text-ink; }
   .table-dense tbody td { @apply h-9; }
 

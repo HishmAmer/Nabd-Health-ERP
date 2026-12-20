@@ -272,6 +272,11 @@ def report_pdf(request, pk):
     order = get_object_or_404(_orders(request), pk=pk)
     if order.status not in ("reported", "verified"):
         raise Http404
+    return report_response(request, order)
+
+
+def report_response(request, order):
+    """Shared with the patient portal."""
     verify_url = request.build_absolute_uri(reverse("radiology:verify", args=[services.verification_token(order)]))
     return pdf_response(
         order.number,

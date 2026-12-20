@@ -49,7 +49,7 @@ NAVIGATION = [
         _("Administration"),
         [
             (_("Human resources"), "id-card", "hr:home", "hr.view_employee"),
-            (_("Assets"), "wrench", "assets:asset_list", "assets.view_asset"),
+            (_("Assets"), "wrench", "assets:home", "assets.view_asset"),
             (_("Reports"), "chart-column", "reports:index", "reports.view_reportaccess"),
             (_("Notifications"), "bell-ring", "notifications:message_list", "notifications.view_message"),
             (_("Users"), "user-cog", "accounts:user_list", "accounts.view_user"),

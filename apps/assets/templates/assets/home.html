@@ -1,0 +1,49 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Assets and maintenance" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">{% translate "Assets and maintenance" %}</h1></div>
+  <div class="flex flex-wrap gap-2">
+    {% if perms.assets.add_maintenanceticket %}<a class="btn-secondary" href="{% url 'assets:ticket_create' %}">{% icon "hammer" 16 %}{% translate "Report a fault" %}</a>{% endif %}
+    {% if perms.assets.add_asset %}<a class="btn-primary" href="{% url 'assets:asset_create' %}">{% icon "plus" 16 %}{% translate "New asset" %}</a>{% endif %}
+  </div>
+</div>
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
+  <div class="kpi"><p class="kpi-label">{% translate "Assets in use" %}</p><p class="kpi-value num">{{ summary.count }}</p>
+    <p class="text-xs text-muted mt-1"><span class="inline-flex gap-1">{% translate "Cost" %} <span class="num">{{ summary.cost|money }}</span></span></p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Book value" %}</p><p class="kpi-value num">{{ summary.book_value|money }}</p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Out of service" %}</p><p class="kpi-value num {% if summary.down %}text-danger{% endif %}">{{ summary.down }}</p>
+    <p class="text-xs text-muted mt-1"><span class="inline-flex gap-1">{% translate "Open tickets" %} <span class="num">{{ summary.open_tickets }}</span></span></p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Maintenance due this week" %}</p><p class="kpi-value num {% if summary.due %}text-warning{% endif %}">{{ summary.due }}</p>
+    <p class="text-xs text-muted mt-1"><span class="inline-flex gap-1">{% translate "Warranties ending" %} <span class="num">{{ summary.warranty_ending }}</span></span></p></div>
+</div>
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+  <div class="space-y-6 min-w-0">
+    <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Open tickets" %}</h2><a class="link text-sm" href="{% url 'assets:ticket_list' %}?status=open">{% translate "All" %}</a></div>
+      {% if open_tickets %}<div class="overflow-x-auto"><table class="table table-dense"><thead><tr><th>{% translate "Number" %}</th><th>{% translate "Asset" %}</th><th>{% translate "Type" %}</th><th>{% translate "Priority" %}</th><th>{% translate "Status" %}</th></tr></thead><tbody>
+      {% for t in open_tickets %}<tr><td><a class="link num" href="{% url 'assets:ticket_detail' t.pk %}">{{ t.number }}</a></td><td>{{ t.asset.name }}</td><td>{{ t.get_kind_display }}</td>
+        <td>{% if t.priority == "urgent" %}<span class="badge badge-danger">{{ t.get_priority_display }}</span>{% elif t.priority == "high" %}<span class="badge badge-warning">{{ t.get_priority_display }}</span>{% else %}<span class="text-sm text-muted">{{ t.get_priority_display }}</span>{% endif %}</td>
+        <td>{% status_badge t.status t.get_status_display %}</td></tr>{% endfor %}
+      </tbody></table></div>{% else %}{% translate "No open tickets" as t %}{% include "core/partials/empty.html" with title=t icon="hammer" %}{% endif %}</div>
+    <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Maintenance due in 30 days" %}</h2></div>
+      {% if due %}<div class="overflow-x-auto"><table class="table table-dense"><thead><tr><th>{% translate "Asset" %}</th><th>{% translate "Location" %}</th><th>{% translate "Last" %}</th><th>{% translate "Due" %}</th></tr></thead><tbody>
+      {% for a in due %}<tr><td><a class="link" href="{% url 'assets:asset_detail' a.pk %}">{{ a.name }}</a><div class="text-xs text-muted num">{{ a.number }}</div></td><td>{{ a.clinic|default:"—" }}</td><td class="num">{{ a.last_maintenance|date:"Y-m-d"|default:"—" }}</td>
+        <td class="num {% if a.next_maintenance < today %}text-danger{% else %}text-warning{% endif %}">{{ a.next_maintenance|date:"Y-m-d" }}</td></tr>{% endfor %}
+      </tbody></table></div>{% else %}{% translate "Nothing due" as t %}{% include "core/partials/empty.html" with title=t icon="calendar-check" %}{% endif %}</div>
+  </div>
+  <div class="space-y-6">
+    <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Manage" %}</h2></div>
+      <ul class="divide-y divide-line text-sm">
+        <li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'assets:asset_list' %}">{% icon "wrench" 16 %}{% translate "Asset list" %}</a></li>
+        <li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'assets:ticket_list' %}">{% icon "hammer" 16 %}{% translate "Maintenance tickets" %}</a></li>
+        {% if perms.assets.view_depreciationentry %}<li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'assets:depreciation_list' %}">{% icon "trending-down" 16 %}{% translate "Depreciation" %}</a></li>{% endif %}
+        {% if perms.assets.view_assetcategory %}<li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'assets:category_list' %}">{% icon "tags" 16 %}{% translate "Categories" %}</a></li>{% endif %}
+        {% if perms.assets.print_asset %}<li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'assets:register' %}">{% icon "file-spreadsheet" 16 %}{% translate "Asset register (Excel)" %}</a></li>
+        <li><a class="px-4 py-3 flex items-center gap-3 hover:bg-page" href="{% url 'assets:register' %}?export=pdf" target="_blank">{% icon "file-text" 16 %}{% translate "Asset register (PDF)" %}</a></li>{% endif %}
+      </ul></div>
+    <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Warranties ending" %}</h2></div>
+      {% if warranty %}<table class="table table-dense"><tbody>{% for a in warranty %}<tr><td><a class="link" href="{% url 'assets:asset_detail' a.pk %}">{{ a.name }}</a></td><td class="num">{{ a.warranty_until|date:"Y-m-d" }}</td></tr>{% endfor %}</tbody></table>
+      {% else %}<p class="px-4 py-6 text-sm text-muted">{% translate "None in the next 60 days." %}</p>{% endif %}</div>
+  </div>
+</div>
+{% endblock %}

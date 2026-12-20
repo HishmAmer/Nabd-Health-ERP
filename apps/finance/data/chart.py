@@ -38,6 +38,7 @@ CHART = [
     ("4104", "إيرادات الأشعة", "Radiology revenue", "revenue", "REV_RADIOLOGY"),
     ("4105", "إيرادات الصيدلية", "Pharmacy revenue", "revenue", "REV_PHARMACY"),
     ("4106", "إيرادات أخرى", "Other revenue", "revenue", "REV_OTHER"),
+    ("4107", "أرباح وخسائر استبعاد الأصول", "Gain or loss on asset disposal", "revenue", "ASSET_DISPOSAL"),
     ("42", "الخصومات والمردودات", "Discounts and returns", "revenue", None),
     ("4201", "خصومات مسموح بها", "Discounts allowed", "revenue", "DISCOUNTS"),
     ("4202", "مردودات ومرتجعات", "Refunds and returns", "revenue", "SALES_RETURNS"),

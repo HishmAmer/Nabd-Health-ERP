@@ -1,0 +1,22 @@
+{% extends "portal/base.html" %}{% load i18n %}
+{% block title %}{% translate "Patient portal" %}{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+  <div><h1 class="page-title">{% blocktranslate with name=request.patient.display_name %}Hello, {{ name }}{% endblocktranslate %}</h1>
+    <p class="page-sub">{% translate "File number" %} <span class="num">{{ request.patient.mrn }}</span></p></div>
+  <a class="btn-primary" href="{% url 'portal:book' %}">{% icon "calendar-plus" 16 %}{% translate "Book an appointment" %}</a>
+</div>
+{% if due %}<div class="mb-6 rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm flex items-center gap-2">{% icon "receipt" 16 %}
+  {% blocktranslate count n=due|length %}You have {{ n }} invoice with a balance due.{% plural %}You have {{ n }} invoices with a balance due.{% endblocktranslate %} <a class="link" href="{% url 'portal:invoices' %}">{% translate "View" %}</a></div>{% endif %}
+<div class="grid gap-6 md:grid-cols-2">
+  <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Next appointments" %}</h2><a class="link text-sm" href="{% url 'portal:appointments' %}">{% translate "All" %}</a></div>
+    {% if upcoming %}<ul class="divide-y divide-line">{% for a in upcoming %}<li class="px-4 py-3"><p class="font-medium num">{{ a.start|date:"l Y-m-d" }} · {{ a.start|time:"H:i" }}</p><p class="text-sm text-muted">{{ a.doctor }} · {{ a.clinic }}</p></li>{% endfor %}</ul>
+    {% else %}{% translate "No upcoming appointments" as t %}{% include "core/partials/empty.html" with title=t icon="calendar" %}{% endif %}</div>
+  <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Latest results" %}</h2><a class="link text-sm" href="{% url 'portal:results' %}">{% translate "All" %}</a></div>
+    {% if lab or rad %}<ul class="divide-y divide-line text-sm">
+      {% for o in lab %}<li><a class="px-4 py-3 flex items-center justify-between hover:bg-page" href="{% url 'portal:lab_pdf' o.pk %}" target="_blank"><span class="flex items-center gap-2">{% icon "flask-conical" 16 %}{% translate "Lab tests" %} <span class="num text-muted">{{ o.number }}</span></span><span class="num text-muted">{{ o.created_at|date:"Y-m-d" }}</span></a></li>{% endfor %}
+      {% for o in rad %}<li><a class="px-4 py-3 flex items-center justify-between hover:bg-page" href="{% url 'portal:rad_pdf' o.pk %}" target="_blank"><span class="flex items-center gap-2">{% icon "scan-line" 16 %}{{ o.exam }}</span><span class="num text-muted">{{ o.created_at|date:"Y-m-d" }}</span></a></li>{% endfor %}
+    </ul>{% else %}{% translate "No results yet" as t %}{% include "core/partials/empty.html" with title=t icon="flask-conical" %}{% endif %}</div>
+</div>
+{% if active_rx %}<a href="{% url 'portal:prescriptions' %}" class="card mt-6 px-4 py-3 flex items-center justify-between hover:bg-page"><span class="flex items-center gap-2 text-sm">{% icon "pill" 16 %}{% blocktranslate count n=active_rx %}{{ n }} active prescription{% plural %}{{ n }} active prescriptions{% endblocktranslate %}</span>{% icon "chevron-left" 16 %}</a>{% endif %}
+{% endblock %}

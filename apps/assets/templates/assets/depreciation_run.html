@@ -1,0 +1,14 @@
+{% extends "layouts/app.html" %}{% load i18n %}
+{% block title %}{% translate "Run depreciation" %}{% endblock %}
+{% block content %}
+{% url 'assets:depreciation_list' as back %}{% translate "Depreciation" as back_label %}{% translate "Run depreciation" as t %}
+{% include "core/partials/page_header.html" with title=t back=back back_label=back_label sub=branch %}
+<form method="post" class="card max-w-xl" novalidate>{% csrf_token %}
+  <div class="card-body space-y-4">
+    {% if form.non_field_errors %}<div class="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">{{ form.non_field_errors.0 }}</div>{% endif %}
+    <div class="grid gap-4 sm:grid-cols-2">{% field form.year %}{% field form.month %}</div>
+    <p class="text-sm text-muted">{% translate "Straight line, from the month after an asset enters service. Assets already charged for the month are skipped. This also runs by itself on the first of each month." %}</p>
+  </div>
+  <div class="px-4 py-3 border-t border-line flex justify-end gap-2"><a class="btn-secondary" href="{{ back }}">{% translate "Cancel" %}</a><button class="btn-primary">{% icon "calculator" 16 %}{% translate "Post" %}</button></div>
+</form>
+{% endblock %}

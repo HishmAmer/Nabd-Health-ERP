@@ -1,0 +1,4 @@
+{% extends "core/crud/list.html" %}{% load i18n %}
+{% block extra_actions %}
+  {% if perms.assets.add_depreciationentry %}<a class="btn-primary" href="{% url 'assets:depreciation_run' %}">{% icon "calculator" 16 %}{% translate "Run depreciation" %}</a>{% endif %}
+{% endblock %}

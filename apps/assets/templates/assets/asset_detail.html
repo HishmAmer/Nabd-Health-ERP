@@ -1,0 +1,54 @@
+{% extends "core/crud/detail.html" %}{% load i18n %}
+{% block detail_body %}
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
+  <div class="kpi"><p class="kpi-label">{% translate "Cost" %}</p><p class="kpi-value num">{{ object.cost|money }}</p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Accumulated depreciation" %}</p><p class="kpi-value num">{{ object.accumulated_depreciation|money }}</p>
+    <p class="text-xs text-muted mt-1"><span class="inline-flex gap-1">{% translate "Per month" %} <span class="num">{{ object.monthly_depreciation|money }}</span></span></p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Book value" %}</p><p class="kpi-value num">{{ object.book_value|money }}</p></div>
+  <div class="kpi"><p class="kpi-label">{% translate "Next maintenance" %}</p><p class="kpi-value num">{{ object.next_maintenance|date:"Y-m-d"|default:"—" }}</p>
+    <p class="text-xs text-muted mt-1">{% if object.under_warranty %}<span class="inline-flex gap-1">{% translate "Warranty until" %} <span class="num">{{ object.warranty_until|date:"Y-m-d" }}</span></span>{% else %}{% translate "Out of warranty" %}{% endif %}</p></div>
+</div>
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+  <div class="space-y-6 min-w-0">
+    <div class="card"><div class="card-body"><dl class="dl">
+      <div><dt>{% translate "Category" %}</dt><dd>{{ object.category }}</dd></div>
+      <div><dt>{% translate "Location" %}</dt><dd>{{ object.clinic|default:"—" }}</dd></div>
+      <div><dt>{% translate "Custodian" %}</dt><dd>{{ object.custodian|default:"—" }}</dd></div>
+      <div><dt>{% translate "Serial number" %}</dt><dd class="num">{{ object.serial_no|default:"—" }}</dd></div>
+      <div><dt>{% translate "Make and model" %}</dt><dd>{{ object.manufacturer|default:"—" }} {{ object.model_name }}</dd></div>
+      <div><dt>{% translate "Supplier" %}</dt><dd>{{ object.supplier|default:"—" }}</dd></div>
+      <div><dt>{% translate "Bought" %}</dt><dd class="num">{{ object.purchase_date|date:"Y-m-d" }}</dd></div>
+      <div><dt>{% translate "In service from" %}</dt><dd class="num">{{ object.in_service_date|date:"Y-m-d" }}</dd></div>
+      <div><dt>{% translate "Useful life" %}</dt><dd><span class="inline-flex gap-1"><span class="num">{{ object.useful_life_months }}</span><span>{% translate "months" %}</span></span></dd></div>
+      <div><dt>{% translate "Salvage value" %}</dt><dd class="num">{{ object.salvage_value|money }}</dd></div>
+      <div><dt>{% translate "Purchase entry" %}</dt><dd>{% if object.acquisition_entry %}<a class="link num" href="{% url 'finance:journal_detail' object.acquisition_entry_id %}">{{ object.acquisition_entry.number }}</a>{% else %}<span class="text-muted">{% translate "Not recorded" %}</span>{% endif %}</dd></div>
+      {% if object.status == "disposed" %}<div><dt>{% translate "Disposed" %}</dt><dd><span class="num">{{ object.disposed_on|date:"Y-m-d" }}</span> · {{ object.disposal_reason }} · <span class="num">{{ object.disposal_proceeds|money }}</span>
+        {% if object.disposal_entry %} · <a class="link num" href="{% url 'finance:journal_detail' object.disposal_entry_id %}">{{ object.disposal_entry.number }}</a>{% endif %}</dd></div>{% endif %}
+      {% if object.notes %}<div><dt>{% translate "Notes" %}</dt><dd>{{ object.notes|linebreaksbr }}</dd></div>{% endif %}
+    </dl></div></div>
+    <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Maintenance history" %}</h2>
+      {% if perms.assets.add_maintenanceticket and object.status != "disposed" %}<a class="link text-sm" href="{% url 'assets:ticket_create' %}?asset={{ object.pk }}">{% translate "Report a fault" %}</a>{% endif %}</div>
+      {% if tickets %}<div class="overflow-x-auto"><table class="table table-dense"><tbody>{% for t in tickets %}<tr><td><a class="link num" href="{% url 'assets:ticket_detail' t.pk %}">{{ t.number }}</a></td><td>{{ t.get_kind_display }}</td><td class="max-w-sm truncate">{{ t.description }}</td><td class="num">{{ t.created_at|date:"Y-m-d" }}</td><td class="num">{% if t.cost %}{{ t.cost|money }}{% endif %}</td><td>{% status_badge t.status t.get_status_display %}</td></tr>{% endfor %}</tbody></table></div>
+      {% else %}<p class="px-4 py-6 text-sm text-muted">{% translate "No maintenance yet." %}</p>{% endif %}</div>
+  </div>
+  <div class="space-y-6">
+    {% if can_approve and object.status != "disposed" %}<div class="card" x-data="{ open: '' }">
+      <div class="card-header"><h2 class="card-title">{% translate "Accounting" %}</h2></div>
+      <div class="px-4 py-3 flex flex-wrap gap-2">
+        {% if not object.acquisition_entry %}<button type="button" class="btn-secondary" @click="open = open == 'cap' ? '' : 'cap'">{% icon "book-plus" 16 %}{% translate "Record purchase" %}</button>{% endif %}
+        <button type="button" class="btn-ghost text-danger" @click="open = open == 'dis' ? '' : 'dis'">{% icon "archive-x" 16 %}{% translate "Dispose" %}</button></div>
+      <form x-show="open == 'cap'" x-cloak method="post" action="{% url 'assets:asset_capitalize' object.pk %}" class="px-4 pb-4 space-y-3" data-confirm="{% translate 'Post the purchase entry?' %}">{% csrf_token %}
+        {% field capitalize_form.paid_from %}<button class="btn-primary w-full justify-center">{% translate "Post" %}</button></form>
+      <form x-show="open == 'dis'" x-cloak method="post" action="{% url 'assets:asset_dispose' object.pk %}" class="px-4 pb-4 space-y-3" data-confirm="{% translate 'Dispose of this asset? This posts the disposal entry and cannot be undone here.' %}" data-danger>{% csrf_token %}
+        {% field dispose_form.date %}{% field dispose_form.proceeds %}{% field dispose_form.received_in %}{% field dispose_form.reason %}<button class="btn-danger w-full justify-center">{% translate "Dispose" %}</button></form>
+    </div>{% endif %}
+    {% if perms.assets.print_asset %}<a class="btn-secondary w-full justify-center" href="{% url 'assets:asset_label' object.pk %}" target="_blank">{% icon "qr-code" 16 %}{% translate "Print asset label" %}</a>{% endif %}
+    <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Depreciation" %}</h2></div>
+      {% if history or upcoming %}<div class="overflow-x-auto"><table class="table table-dense"><thead><tr><th>{% translate "Month" %}</th><th class="num">{% translate "Amount" %}</th><th class="num">{% translate "Book value" %}</th><th>{% translate "Entry" %}</th></tr></thead><tbody>
+        {% for d in history %}<tr><td class="num">{{ d.period }}</td><td class="num">{{ d.amount|money }}</td><td class="num">{{ d.book_value|money }}</td><td>{% if d.entry %}<a class="link num text-xs" href="{% url 'finance:journal_detail' d.entry.pk %}">{{ d.entry.number }}</a>{% endif %}</td></tr>{% endfor %}
+        {% for d in upcoming %}<tr class="text-muted"><td class="num">{{ d.period }}</td><td class="num">{{ d.amount|money }}</td><td class="num">{{ d.book_value|money }}</td><td></td></tr>{% endfor %}
+      </tbody></table></div>{% if upcoming %}<p class="px-4 py-2 text-xs text-muted border-t border-line">{% translate "Grey rows are upcoming months." %}</p>{% endif %}
+      {% else %}<p class="px-4 py-6 text-sm text-muted">{% translate "Nothing to depreciate." %}</p>{% endif %}</div>
+  </div>
+</div>
+{% endblock %}

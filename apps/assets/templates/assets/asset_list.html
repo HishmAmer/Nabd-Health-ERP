@@ -1,0 +1,5 @@
+{% extends "core/crud/list.html" %}{% load i18n %}
+{% block extra_actions %}
+  {% if perms.assets.print_asset %}<a class="btn-secondary" href="{% url 'assets:register' %}?export=pdf" target="_blank">{% icon "file-text" 16 %}{% translate "Register" %}</a>{% endif %}
+  {% if perms.assets.add_maintenanceticket %}<a class="btn-secondary" href="{% url 'assets:ticket_create' %}">{% icon "hammer" 16 %}{% translate "Report a fault" %}</a>{% endif %}
+{% endblock %}

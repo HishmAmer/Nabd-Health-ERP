@@ -1,0 +1,5 @@
+{% extends "core/pdf/base.html" %}{% load i18n %}
+{% block page_size %}70mm 40mm{% endblock %}
+{% block style %}@page { margin: 3mm; } .head { display: none; } body { font-size: 7.5pt; }
+.label { display: flex; gap: 6px; align-items: center; } .label svg { width: 26mm; height: 26mm; }{% endblock %}
+{% block content %}<div class="label"><div>{{ qr|safe }}</div><div><b>{{ clinic.name }}</b><div style="font-size:10pt;font-weight:600" class="ltr">{{ asset.number }}</div><div>{{ asset.name_ar }}</div>{% if asset.serial_no %}<div class="ltr muted">S/N {{ asset.serial_no }}</div>{% endif %}<div class="muted">{% translate "Scan to report a fault" %}</div></div></div>{% endblock %}

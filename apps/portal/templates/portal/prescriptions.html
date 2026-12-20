@@ -1,0 +1,10 @@
+{% extends "portal/base.html" %}{% load i18n %}
+{% block title %}{% translate "Prescriptions" %}{% endblock %}
+{% block content %}
+<h1 class="page-title mb-6">{% translate "Prescriptions" %}</h1>
+{% for rx in prescriptions %}<div class="card mb-4"><div class="card-header"><h2 class="card-title"><span class="num">{{ rx.created_at|date:"Y-m-d" }}</span> · {{ rx.visit.doctor }}</h2>{% status_badge rx.status rx.get_status_display %}</div>
+  <ul class="divide-y divide-line text-sm">{% for it in rx.items.all %}<li class="px-4 py-3"><p class="font-medium">{{ it.item }}</p>
+    <p class="text-muted">{{ it.dose }} · {{ it.get_frequency_display }} · {{ it.get_route_display }} · {% blocktranslate count n=it.duration_days %}{{ n }} day{% plural %}{{ n }} days{% endblocktranslate %}</p>
+    {% if it.instructions %}<p class="text-muted">{{ it.instructions }}</p>{% endif %}</li>{% endfor %}</ul></div>
+{% empty %}<div class="card">{% translate "No prescriptions" as t %}{% include "core/partials/empty.html" with title=t icon="pill" %}</div>{% endfor %}
+{% endblock %}

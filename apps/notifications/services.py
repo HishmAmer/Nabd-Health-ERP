@@ -1,7 +1,7 @@
 from asgiref.sync import async_to_sync
 from django.conf import settings
 from django.db import transaction
-from django.template import Context, Template
+from django.template import Context, Template, TemplateSyntaxError
 from django.utils import timezone
 from django.utils.module_loading import import_string
 
@@ -11,20 +11,38 @@ from .models import InAppNotification, Message, MessageTemplate
 
 MAX_ATTEMPTS = 5
 
+# Example values for template previews; the keys match what the senders pass.
+SAMPLE_CONTEXT = {
+    "patient": "محمد أحمد",
+    "doctor": "د. سارة العتيبي",
+    "clinic": "عيادة الباطنة",
+    "date": "2026-12-24",
+    "time": "10:30",
+    "number": "APT-2026-000123",
+    "code": "482913",
+    "total": "345.00",
+}
+
 
 def get_backend(channel):
     return import_string(settings.NOTIFICATION_BACKENDS[channel])()
 
 
+def render_text(tpl, context, language="ar"):
+    body = tpl.body_en if language == "en" and tpl.body_en else tpl.body_ar
+    subject = tpl.subject_en if language == "en" and tpl.subject_en else tpl.subject_ar
+    return Template(subject).render(Context(context)), Template(body).render(Context(context))
+
+
 def render_template(code, channel, context, language="ar"):
     tpl = MessageTemplate.objects.filter(code=code, channel=channel, is_active=True).first()
     if tpl:
-        body = tpl.body_en if language == "en" and tpl.body_en else tpl.body_ar
-        subject = tpl.subject_en if language == "en" and tpl.subject_en else tpl.subject_ar
-    else:
-        texts = DEFAULT_TEMPLATES.get(code, {"ar": code, "en": code})
-        body, subject = texts.get(language) or texts["ar"], ""
-    return Template(subject).render(Context(context)), Template(body).render(Context(context))
+        try:
+            return render_text(tpl, context, language)
+        except TemplateSyntaxError:
+            pass  # a broken custom template must not stop the message; fall back to the built-in text
+    texts = DEFAULT_TEMPLATES.get(code, {"ar": code, "en": code})
+    return "", Template(texts.get(language) or texts["ar"]).render(Context(context))
 
 
 def queue_message(channel, recipient, code, context, language="ar", user=None):

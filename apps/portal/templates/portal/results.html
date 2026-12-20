@@ -1,0 +1,16 @@
+{% extends "portal/base.html" %}{% load i18n %}
+{% block title %}{% translate "Results" %}{% endblock %}
+{% block content %}
+<h1 class="page-title mb-6">{% translate "Results" %}</h1>
+<div class="grid gap-6 md:grid-cols-2">
+  <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Lab tests" %}</h2></div>
+    {% if lab %}<ul class="divide-y divide-line text-sm">{% for o in lab %}<li><a class="px-4 py-3 flex items-center justify-between hover:bg-page" href="{% url 'portal:lab_pdf' o.pk %}" target="_blank">
+      <span class="flex items-center gap-2">{% icon "file-text" 16 %}<span class="num">{{ o.number }}</span></span><span class="num text-muted">{{ o.created_at|date:"Y-m-d" }}</span></a></li>{% endfor %}</ul>
+    {% else %}{% translate "No lab results yet" as t %}{% include "core/partials/empty.html" with title=t icon="flask-conical" %}{% endif %}</div>
+  <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Imaging" %}</h2></div>
+    {% if rad %}<ul class="divide-y divide-line text-sm">{% for o in rad %}<li><a class="px-4 py-3 flex items-center justify-between hover:bg-page" href="{% url 'portal:rad_pdf' o.pk %}" target="_blank">
+      <span class="flex items-center gap-2">{% icon "file-text" 16 %}{{ o.exam }}</span><span class="num text-muted">{{ o.created_at|date:"Y-m-d" }}</span></a></li>{% endfor %}</ul>
+    {% else %}{% translate "No imaging reports yet" as t %}{% include "core/partials/empty.html" with title=t icon="scan-line" %}{% endif %}</div>
+</div>
+<p class="text-xs text-muted mt-6">{% translate "Only results reviewed by the doctor or specialist are shown. Discuss them with your doctor." %}</p>
+{% endblock %}

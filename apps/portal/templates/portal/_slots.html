@@ -1,0 +1,9 @@
+{% load i18n %}{% if slots %}
+<form method="post" action="{% url 'portal:book' %}?clinic={{ clinic.pk }}" x-data="{ pick: '' }">{% csrf_token %}
+  <input type="hidden" name="doctor" value="{{ doctor.pk }}"><input type="hidden" name="start" :value="pick">
+  <p class="label">{% translate "Available times" %}</p>
+  <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">{% for s in slots %}
+    <button type="button" class="btn-secondary justify-center num" :class="pick === '{{ s.start.isoformat }}' && 'ring-2 ring-primary text-primary'" @click="pick = '{{ s.start.isoformat }}'">{{ s.start|time:"H:i" }}</button>{% endfor %}</div>
+  <div class="mt-4 flex justify-end"><button class="btn-primary" :disabled="!pick">{% icon "check" 16 %}{% translate "Confirm booking" %}</button></div>
+</form>
+{% else %}{% translate "No free times this day" as t %}{% translate "Try another day." as d %}{% include "core/partials/empty.html" with title=t text=d icon="calendar-x" %}{% endif %}

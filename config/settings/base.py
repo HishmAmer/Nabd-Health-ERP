@@ -224,6 +224,10 @@ CELERY_BEAT_SCHEDULE = {
     "license-alerts": {"task": "apps.hr.tasks.license_expiry_alerts", "schedule": crontab(hour=6, minute=15)},
     "attendance-close": {"task": "apps.hr.tasks.close_attendance_day", "schedule": crontab(hour=0, minute=40)},
     "maintenance-due": {"task": "apps.assets.tasks.preventive_maintenance_due", "schedule": crontab(hour=6, minute=30)},
+    "depreciation-monthly": {
+        "task": "apps.assets.tasks.monthly_depreciation",
+        "schedule": crontab(day_of_month=1, hour=2, minute=10),
+    },
     "retry-notifications": {"task": "apps.notifications.tasks.retry_failed", "schedule": crontab(minute="*/15")},
     "daily-backup": {"task": "apps.core.tasks.backup_database", "schedule": crontab(hour=2, minute=0)},
 }
@@ -281,6 +285,9 @@ BACKUP_KEEP_DAYS = env.int("BACKUP_KEEP_DAYS", default=14)
 
 PORTAL_OTP_TTL_SECONDS = 300
 PORTAL_OTP_MAX_PER_HOUR = 5
+PORTAL_SESSION_IDLE_MINUTES = env.int("PORTAL_SESSION_IDLE_MINUTES", default=20)
+PORTAL_CANCEL_HOURS = env.int("PORTAL_CANCEL_HOURS", default=4)
+PORTAL_BOOKING_DAYS_AHEAD = env.int("PORTAL_BOOKING_DAYS_AHEAD", default=30)
 
 LOGGING = {
     "version": 1,

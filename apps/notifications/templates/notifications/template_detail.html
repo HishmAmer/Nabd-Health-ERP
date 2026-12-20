@@ -1,0 +1,9 @@
+{% extends "core/crud/detail.html" %}{% load i18n %}
+{% block detail_body %}
+<div class="grid gap-6 lg:grid-cols-2">
+  <div class="card"><div class="card-body"><dl class="dl">{% for label, value in fields %}<div><dt>{{ label }}</dt><dd class="whitespace-pre-line">{{ value }}</dd></div>{% endfor %}</dl></div></div>
+  <div class="card"><div class="card-header"><h2 class="card-title">{% translate "Preview with sample data" %}</h2></div>
+    <div class="card-body space-y-4">{% for lang, subject, body in preview %}<div dir="{% if lang == 'ar' %}rtl{% else %}ltr{% endif %}" class="rounded-md bg-page px-3 py-2 text-sm">
+      {% if subject %}<p class="font-medium">{{ subject }}</p>{% endif %}<p class="whitespace-pre-line">{{ body }}</p></div>{% endfor %}</div></div>
+</div>
+{% endblock %}

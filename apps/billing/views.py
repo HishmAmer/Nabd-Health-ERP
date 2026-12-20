@@ -246,7 +246,11 @@ def invoice_pay(request, pk):
 @login_required
 @permission_required("billing.print_invoice", raise_exception=True)
 def invoice_pdf(request, pk):
-    inv = _invoice(request, pk)
+    return invoice_pdf_response(request, _invoice(request, pk))
+
+
+def invoice_pdf_response(request, inv):
+    """Shared with the patient portal."""
     ctx = {
         "inv": inv,
         "lines": inv.lines.exclude(status="cancelled"),
